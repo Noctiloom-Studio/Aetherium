@@ -1,3 +1,4 @@
+import {verifierSucces,partageAutorise} from './noctiloom-succes.js';
 import {mountConfrontations} from './confrontations.js?v=1';
 import {mountTrialMobilePlay} from './trial-mobile-play.js?v=2';
 import {ARCANE_CIRCUITS,createCircuitSession} from './arcane-circuits.js?v=1';
@@ -72,7 +73,10 @@ function openSheet(kind){
   target.classList.add('is-open');
   // Native popover top layer is always in front of backdrop-filter and the
   // animated Codex page; its content never receives background blur.
-  if(kind==='inspector'&&typeof target.showPopover==='function')target.showPopover();
+  if(kind==='inspector'&&typeof target.showPopover==='function'){
+    if(target.getAttribute('popover')!=='manual')target.setAttribute('popover','manual');
+    if(!target.matches(':popover-open'))target.showPopover();
+  }
   sheetScrim.hidden=false;
   document.body.classList.add('sheet-open');
   if(kind==='filters')$('#filter-open').setAttribute('aria-expanded','true');
@@ -169,10 +173,26 @@ function showSaveWarning(message=''){
   warning.textContent=message;
   warning.hidden=!message;
 }
+let succesTimer;
+function notifierSucces(titres){
+  if(!titres.length)return;
+  const toast=$('#noctiloom-success-toast');
+  if(!toast)return;
+  const visibles=titres.slice(0,2).join(' · ');
+  toast.textContent=(titres.length===1?'Succès débloqué : ':'Succès débloqués : ')+visibles+(titres.length>2?' · +'+(titres.length-2):'');
+  toast.hidden=false;
+  clearTimeout(succesTimer);
+  succesTimer=setTimeout(()=>{toast.hidden=true;toast.textContent=''},4000);
+}
 function save(){
   synchronizeFinishCounts(state);
   try{saveSession.write(state);showSaveWarning()}
-  catch(error){showSaveWarning(error.message)}
+  catch(error){showSaveWarning(error.message);return}
+  // Le chargement initial, les imports (rechargement) et les actions enregistrées
+  // passent ici. Aucune publication si la sauvegarde a échoué.
+  if(partageAutorise(DEV_PREVIEW,location.origin)&&typeof NoctiloomProfil!=='undefined'){
+    notifierSucces(verifierSucces(CARDS,state,NoctiloomProfil));
+  }
 }
 window.addEventListener('storage',event=>{
   if(event.key!==null&&event.key!==SAVE)return;
