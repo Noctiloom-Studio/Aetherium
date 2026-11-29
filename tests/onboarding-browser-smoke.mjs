@@ -106,6 +106,13 @@ assert.deepEqual(first,{coins:200,opened:1,copies:5});
 await evaluate("document.querySelector('#booster-codex-action').click()");
 await until(()=>evaluate("document.querySelector('#page-collection').classList.contains('active')&&!document.querySelector('#booster-dialog').open"),'Codex shortcut');
 assert.ok(await evaluate("document.querySelectorAll('#card-grid .card:not(.is-sealed)').length>0"));
+// Reproduire le décalage entre matchMedia et la mise à jour des attributs.
+// La carte doit rester accessible, sans exception, même si popover manque.
+await until(()=>evaluate("matchMedia('(max-width:850px)').matches"),'Vue mobile du Codex');
+await evaluate("(()=>{const shell=document.querySelector('#inspector-shell');shell.removeAttribute('popover');document.querySelector('#card-grid .card:not(.is-sealed)').click();return true})()");
+assert.ok(await evaluate("document.querySelector('#inspector-shell').getAttribute('popover')==='manual'&&document.querySelector('#inspector-shell').matches(':popover-open')"),'Inspecteur ouvert dans la couche native malgré un attribut manquant');
+await evaluate("document.querySelector('#inspect-close').click()");
+
 await evaluate("document.querySelector('nav [data-page=\"jouer\"]').click()");
 assert.ok(await evaluate("document.querySelector('#guide-copy').textContent.includes('Gagne des Couronnes')"));
 await evaluate("document.querySelector('#guide-action').click()");
