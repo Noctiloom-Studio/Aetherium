@@ -70,7 +70,12 @@ function openSheet(kind){
   target.classList.add('is-open');
   // Native popover top layer is always in front of backdrop-filter and the
   // animated Codex page; its content never receives background blur.
-  if(kind==='inspector'&&typeof target.showPopover==='function')target.showPopover();
+  if(kind==='inspector'&&typeof target.showPopover==='function'){
+    // Un changement de largeur peut précéder la notification du media query.
+    // Garantir l’attribut avant l’ouverture, même dans cette fenêtre de transition.
+    if(target.getAttribute('popover')!=='manual')target.setAttribute('popover','manual');
+    if(!target.matches(':popover-open'))target.showPopover();
+  }
   sheetScrim.hidden=false;
   document.body.classList.add('sheet-open');
   if(kind==='filters')$('#filter-open').setAttribute('aria-expanded','true');
