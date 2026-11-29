@@ -49,3 +49,6 @@ assert.ok(main.includes("'chemin-runique.webp'")&&main.includes("art.addEventLis
 assert.ok(css.includes('.game-choice.has-trial-art::before{')&&css.includes('visibility:hidden;filter:none')&&css.includes('position:absolute;inset:0;width:100%;height:100%')&&css.includes('object-fit:cover'),'Individual artwork does not change the tile grid');
 
 assert.ok(main.includes("el('span','trial-art-shade')")&&css.includes('.trial-art-shade'),'Full-card art keeps a contrast layer behind real text');
+
+// Ce contrôle est exécuté par le workflow dev existant : inclure le contrat de succès.
+await import('./noctiloom-succes-smoke.mjs');

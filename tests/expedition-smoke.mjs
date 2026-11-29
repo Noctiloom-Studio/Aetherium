@@ -138,7 +138,7 @@ assert.ok(html.includes('data-go="jouer"')&&html.includes('expedition-back'),
   'A return control remains visible on the separate expedition page');
 assert.ok(main.includes("const APP_PAGES=[...MAIN_PAGES,'succes','expeditions'];"));
 assert.ok(main.includes("if(page==='expeditions')renderExpedition()"));
-assert.ok(main.includes("navigate('jouer');\n    const target=mini[stage.game].card;"),
+assert.ok(main.includes("navigate('jouer');\n    openTrial();\n    const target=mini[stage.game].card;"),
   'The journey launches the original mini-games on their proper page');
 assert.ok(main.includes("g.actions?.append(button('✧ Suite de l’expédition'"),
   'A qualifying victory offers a manual return to the adventure');
