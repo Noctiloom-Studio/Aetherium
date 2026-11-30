@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(path,'utf8');
@@ -91,7 +92,7 @@ assert.ok(main.includes('function inspectSealed('),'Undiscovered cards still hav
 assert.ok(main.includes('function addCodexNavigation('),'Inspection supports turning pages');
 assert.ok(main.includes('filterCodex(availableCards,'),'Gallery filters selected release only');
 assert.ok(main.includes("if(reallyLocked)inspectSealed(c)"),'Sealed cards do not reveal artwork');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'Existing save key preserved');
+assertProductionSave(main);
 assert.ok(css.includes('@media(max-width:850px)'),'Mobile season navigation exists');
 assert.ok(css.includes('prefers-reduced-motion'),'Reduced motion supported');
 assert.ok(css.includes('#page-collection .codex-season-list'),'Season selector styled');
@@ -100,7 +101,7 @@ assert.ok(css.includes('#page-collection #collection-layout[hidden]'),
 assert.ok(css.includes('.codex-sealed-art'),'Existing card silhouettes preserved');
 assert.ok(main.includes("target.showPopover()")&&main.includes("inspectorShell.hidePopover()"),
  'Codex inspector still uses top-layer popover on mobile');
-assert.ok(html.includes('<section id="page-collection" class="page"><div id="sheet-scrim"'),
+assert.match(html,/<section id="page-collection" class="page">\s*<div id="sheet-scrim"/,
  'Mobile scrim retained in correct context');
 assert.ok(!html.includes('</main><div id="sheet-scrim"'),
  'Scrim cannot cover inspected image');

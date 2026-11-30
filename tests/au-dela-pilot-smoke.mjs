@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {AU_DELA_DU_VERRE_DRAFT} from '../src/au-dela-du-verre-catalog.js';
@@ -55,5 +56,5 @@ assert.ok(read('src/collection-data.js').includes('au-dela-du-verre-catalog'),
  'A pilot preview must not create a third pack');
 assert.ok(!read('src/card-art.js').includes('passeur-des-aubes'),
  'Pilot preview must not fake a collectible artwork entry before launch');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(main);
 console.log('AETHERIUM Au-delà du Verre : Passeur des Aubes HD WebP + mobile thumbnail in original HD art; 72 published Codex cards and old saves intact');

@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import {createSaveSession} from '../src/save-session.js';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -19,15 +20,15 @@ for(const card of drawPack(()=>0.54))
  assert.ok(RARITIES[CARDS[card.id-1].rarity],'Rarity distribution is unchanged');
 
 const main=read('src/main.js'),html=read('index.html'),css=read('src/chromatic.css'),art=read('src/card-art.js');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'Legacy localStorage key unchanged');
+assertProductionSave(main);
 assert.ok(main.includes('state.shiny[card.id]=true'),'Existing Shiny save flags are maintained and reused');
 assert.ok(main.includes("'✧ CHROMATIQUE'"),'Chromatic badge is distinct');
 assert.ok(main.includes('is-chromatic'),'Chromatic gallery / booster uses foil');
 assert.ok(main.includes("filterFinish==='chromatic'"),'Chromatic collection filter active');
 assert.ok(main.includes("filterFinish==='normal'"),'Normal collection filter active');
-assert.ok(html.includes('id="codex-chromatic-count"')&&html.includes('id="mobile-chromatic-count"'),'Desktop and mobile Chromatique counts exist');
+assert.ok((html.match(/id="codex-chromatic-count"/g)||[]).length===1,'Compteur chromatique partagé entre mobile et bureau');
 assert.ok(main.includes('finishObjective(CARDS,state.finishCounts,finish)'),'All finish counts use attainable objectives');
-assert.ok(main.includes("document.querySelector('#codex-'+finish+'-count')")&&main.includes("document.querySelector('#mobile-'+finish+'-count')"),'Desktop and mobile counts share the same finish inventory');
+assert.ok(main.includes("document.querySelector('#codex-'+finish+'-count')"),'Les compteurs partagés sont actualisés pour chaque finition');
 assert.ok(main.includes("const picker=el('div','finish-picker')"),'Inspector can select owned Chromatiques');
 assert.ok(main.includes("tile.classList.add('chromatic-unveiling')"),'Special reveal triggers after flipping');
 assert.ok(main.includes('item.shiny?950:420'),'Reveals remain player-controlled with a slightly longer chromatic pause');

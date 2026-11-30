@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {AU_DELA_GALLERY_ART,mountAuDelaGallery} from '../src/au-dela-gallery.js';
@@ -77,7 +78,7 @@ for(const fixed of [0,.05,.3,.62,.9,.999]){
 }
 assert.ok(!read('src/collection-data.js').includes('au-dela-gallery'));
 assert.ok(!read('src/card-art.js').includes('mousse-de-l-entreverre'));
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(main);
 assert.ok(html.includes('id="au-dela-gallery" class="au-dela-gallery" hidden'));
 assert.ok(html.includes('id="au-dela-gallery-grid"'));
 assert.ok(html.includes('au-dela-gallery.css?v=au-dela-lot-1'));

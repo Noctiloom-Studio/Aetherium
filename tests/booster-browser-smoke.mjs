@@ -227,7 +227,7 @@ for(const width of [320,360,390,760,1280]){
  assert.ok(strip.previousNav&&strip.saveControls,'Main navigation and backups unchanged');
 }
 
-for(const [width,columns] of [[390,2],[760,3],[1280,3]]){
+for(const [width,columns] of [[390,3],[760,3],[1280,3]]){
  await command('Emulation.setDeviceMetricsOverride',{
   width,height:900,deviceScaleFactor:1,mobile:width<760
  });
@@ -373,7 +373,7 @@ for(const [width,columns] of [[390,2],[760,3],[1280,3]]){
 // Exercise an actual draw in the ephemeral CI browser, never a real save.
 await evaluate("document.querySelector('.booster-choice[data-booster=\"origines\"]').click()");
 const before=await evaluate(`(()=>{
- const save=JSON.parse(localStorage.getItem('aetherium-save-v1'));
+ const save=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));
  return {coins:save.coins,opened:save.opened,
   total:Object.values(save.owned||{}).reduce((a,b)=>a+b,0),
   canBuy:!document.querySelector('#buy').disabled}
@@ -383,7 +383,7 @@ await evaluate("document.querySelector('#buy').click()");
 await until(()=>evaluate("document.querySelector('#booster-dialog').classList.contains('has-results')"),'reveal stage opened');
 await sleep(1500);
 console.log('Reveal debug',JSON.stringify(await evaluate(`(()=>{
- const s=JSON.parse(localStorage.getItem('aetherium-save-v1'));
+ const s=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));
  const root=document.querySelector('#booster-dialog');
  const grid=document.querySelector('#pulls');
  return {opened:s.opened,coins:s.coins,modalOpen:root.open,modalClass:root.className,
@@ -397,7 +397,7 @@ await until(()=>evaluate("document.querySelector('#pulls .recto-lab-illustration
 assert.equal(await evaluate("document.querySelector('#pulls .recto-lab-stat-copy strong')!==null"),true);
 await evaluate("document.querySelector('#reveal-all').click()");
 const after=await evaluate(`(()=>{
- const save=JSON.parse(localStorage.getItem('aetherium-save-v1'));
+ const save=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));
  const dialog=document.querySelector('#booster-dialog');
  return {coins:save.coins,opened:save.opened,
   total:Object.values(save.owned||{}).reduce((a,b)=>a+b,0),
@@ -465,7 +465,7 @@ console.log('Sealed Codex protected on 390, 760 and 1280px; no preview toggle.')
 // Production players still have to earn or forge their cards normally.
 // This preserves the existing HD rendering checks for Cerf, Archiviste, Astra.
 await evaluate(`(()=>{
- const key='aetherium-save-v1';
+ const key='aetherium-dev-save-v1';
  const save=JSON.parse(localStorage.getItem(key));
  for(const id of [7,8,22])save.owned[id]=Math.max(1,save.owned[id]||0);
  delete save.finishCounts;
@@ -477,7 +477,7 @@ await until(()=>evaluate("Boolean(document.querySelector('#page-collection.activ
 assert.equal(await evaluate("Boolean(document.querySelector('#preview-art'))"),false,
  'The obsolete preview toggle never reappears after reload');
 const ownedFixture=await evaluate(`(()=>{
- const save=JSON.parse(localStorage.getItem('aetherium-save-v1'));
+ const save=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));
  const tile=document.querySelector('#card-grid [data-card-id="8"]');
  return {savedOwned:save?.owned?.[8],tileClass:tile?.className,
    tileText:tile?.innerText?.slice(0,150),

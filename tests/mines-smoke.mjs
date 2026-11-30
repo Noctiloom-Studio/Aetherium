@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import {readFileSync,statSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const read=path=>readFileSync(path,'utf8');
@@ -10,7 +11,7 @@ assert.ok(css.includes('prefers-reduced-motion'),'Reduced motion supported');
 assert.ok(statSync('assets/minigames/excavation-atlas.webp').size>100_000,'HD WebP sprite exists');
 assert.ok(main.includes("name:'Fouilles interdites'"),'Original mini-game stays available');
 assert.ok(main.includes('reward:65'),'Reward is unchanged');
-assert.ok(main.includes('aetherium-save-v1'),'Save structure unchanged');
+assertProductionSave(main);
 const start=main.indexOf('function startMines()'),end=main.indexOf('const ingredients=',start);
 assert.ok(start>=0&&end>start,'Excavation function present');
 const game=main.slice(start,end);

@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
@@ -43,6 +44,6 @@ assert.ok(main.includes("if($('#page-atelier').classList.contains('active'))rend
 assert.ok(main.includes("if(page==='atelier')renderAtelier()"));
 assert.ok(main.includes("if(page==='succes')renderAchievements()"));
 // Save format and game loops stay unchanged.
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(main);
 assert.ok(main.includes('function openOriginesBooster()'));
 console.log('AETHERIUM: ergonomie épurée, surprises protégées, affichage adaptatif et sauvegarde conservés');

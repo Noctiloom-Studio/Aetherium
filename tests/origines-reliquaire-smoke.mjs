@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 
@@ -30,5 +31,5 @@ for(const edition of ['reflets-brises','au-dela-du-verre']){
 assert.ok(html.includes('reflets-brises-unified-v5.webp'));
 assert.ok(html.includes('au-dela-du-verre-unified-v5.webp'));
 assert.ok(html.includes('id="buy"')&&html.includes('id="reveal-all"'));
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(main);
 console.log('AETHERIUM — sachet Reliquaire Origines optimisé, galerie + fenêtre, autres éditions et sauvegardes intactes');

@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
@@ -90,5 +91,5 @@ assert.ok(html.includes('main.js?v=au-dela-lot-3'),'The browser loads fresh chan
 assert.ok(main.includes("from './trial-progress.js?v=mastery-balance-2'"));
 assert.ok(main.includes("complete(3,'Fouille accomplie ! '+safeTarget+' dalles sûres ont été explorées.',{hints:sondes})"),
   'The game sends real probe usage to scoring');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'No migration is needed');
+assertProductionSave(main);
 console.log('AETHERIUM Maîtrise / Forge: adjusted expert bonus, excavation probe scoring, stable crafting and saved progression');

@@ -17,11 +17,9 @@ assert.ok(html.includes('src/shell.css'),'Nouvelle interface chargée');
 const styleLinks=[...html.matchAll(/href="\.\/src\/([^" ]+\.css)(?:\?[^" ]+)?"/g)].map(x=>x[1]);
 assert.ok(styleLinks.indexOf('chromatic.css')<styleLinks.indexOf('codex.css'),
  'La finition Chromatique reste chargée avant le Codex');
-assert.equal(styleLinks.at(-4),'codex.css','Le Codex garde ses styles dédiés');
-assert.equal(styleLinks.at(-3),'living-archives.css','La vitrine des Archives Vivantes est chargée après le Codex');
-assert.equal(styleLinks.at(-2),'trial-progress.css','Les Épreuves chargent leurs styles de progression après le Codex');
+const cascade=['codex.css','living-archives.css','trial-progress.css','ui-harmony.css','trial-hub.css','confrontations.css','compact-layout.css','codex-navigation.css'];
+assert.deepEqual(styleLinks.filter(sheet=>cascade.includes(sheet)),cascade,'Ordre des styles communs et des adaptations par écran');
 assert.ok(!styleLinks.includes('audio.css'),'La feuille audio a été retirée');
-assert.equal(styleLinks.at(-1),'ui-harmony.css','Le style transversal harmonise tous les écrans en dernier');
 assert.ok(styleLinks.includes('crafting.css'),'La Forge existante est conservée');
 assert.ok(!html.includes('id="chromatic-showcase"'),'Le panneau de comparaison Chromatique a été retiré du Codex');
 assert.ok(styleLinks.includes('navigation.css'),'La navigation validée reste intégrée');
@@ -31,7 +29,7 @@ for(const sheet of ['runes.css','memory.css','lock.css','mines.css','alchemy.css
 }
 assert.ok(html.includes('class="play-stage"')&&html.includes('class="trial-setup"'),'Scène de jeu et choix compacts');
 assert.ok(!html.includes('class="play-lore"')&&!html.includes('class="intro"'),'Les panneaux narratifs redondants ne retardent plus les mini-jeux');
-assert.ok(html.includes('class="collection-header"'),'Codex avec en-tête');
+assert.ok(html.includes('class="codex-masthead"'),'Codex avec en-tête');
 const mobileCSS=read('src/mobile.css');
 const codexOpen=html.indexOf('<section id="page-collection" class="page">');
 const codexEnd=html.indexOf('</section>\n<section id="page-atelier"',codexOpen);
@@ -61,14 +59,14 @@ assert.ok(html.includes('SAISON I · LES MARCHES DE VERRE · PARTIE I'),'Booster
 assert.ok(html.includes('Chroniques & Succès'),'Registre des succès');
 assert.ok(main.includes('const trialSubtitles='),'Sélecteur de jeux enrichi');
 assert.ok(main.includes("el('span','game-choice-name'"),'Titres des jeux conservés');
-assert.ok(main.includes("el('span','game-choice-hint'"),'Descriptions du sélecteur');
+assert.ok(main.includes("$('#trial-preview-hint').textContent=trialSubtitles[selectedGame]"),'Descriptions du sélecteur');
 assert.ok(main.includes("item.card.classList.toggle('mobile-active'"),'Épreuve unique affichée par sélection');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'Sauvegarde préservée');
+assert.ok(main.includes("const SAVE=GAME_SAVE_KEY;"),'Sauvegarde préservée');
 assert.ok(main.includes('function openOriginesBooster()'),'Ouverture des boosters conservée');
 assert.ok(main.includes('function renderCollection()'),'Collection conservée');
 assert.ok(main.includes('function startAlchemy()'),'Tous les mini-jeux conservés');
 assert.ok(css.includes('.game-choice')&&css.includes('.play-stage'),'Nouvelle interface Jouer');
-assert.ok(css.includes('.collection-header')&&css.includes('.inspector-shell'),'Nouvelle interface Collection');
+assert.ok(read('src/codex-navigation.css').includes('.codex-masthead')&&css.includes('.inspector-shell'),'Nouvelle interface Collection');
 assert.ok(css.includes('.pack-side')&&css.includes('.opening'),'Nouvelle interface Boosters');
 assert.ok(css.includes('.achievement'),'Nouvelle interface Succès');
 assert.ok(css.includes('@media(max-width:850px)'),'Version mobile prévue');

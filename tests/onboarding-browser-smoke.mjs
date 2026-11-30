@@ -63,11 +63,12 @@ await command('Page.enable');
 await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
 await command('Page.navigate',{url:'http://127.0.0.1:8765/?onboarding-e2e=1#jouer'});
 await until(()=>evaluate("document.readyState==='complete'&&!!document.querySelector('#guide-action')"),'Initial app loaded');
-await evaluate("localStorage.removeItem('aetherium-save-v1');localStorage.removeItem('aetherium-guide-dismissed-v1');location.reload();true");
+await evaluate("localStorage.removeItem('aetherium-dev-save-v1');localStorage.removeItem('aetherium-dev-guide-dismissed-v1');location.reload();true");
 await until(()=>evaluate("document.readyState==='complete'&&document.querySelector('#arcane-launch')?.hidden===false&&document.querySelectorAll('#game-picker .game-choice').length===5"),'Fresh player');
 await evaluate("document.querySelector('#launch-play').click()");
 await until(()=>evaluate("document.querySelector('#arcane-launch').hidden"),'Enter game');
-const welcome=await evaluate("(()=>{const g=document.querySelector('#beginner-guide');return {hidden:g.hidden,text:g.textContent,coins:JSON.parse(localStorage.getItem('aetherium-save-v1')).coins,modal:document.querySelector('dialog[open]')!==null}})()");
+await evaluate("document.querySelector('#trial-guide-shortcut').click()");
+const welcome=await evaluate("(()=>{const g=document.querySelector('#beginner-guide');return {hidden:g.hidden,text:g.textContent,coins:JSON.parse(localStorage.getItem('aetherium-dev-save-v1')).coins,modal:document.querySelector('dialog[open]')!==null}})()");
 assert.equal(welcome.hidden,false);assert.equal(welcome.coins,300);assert.ok(welcome.text.includes('3 boosters'));assert.equal(welcome.modal,false);
 for(const [width,height] of [[320,740],[390,844],[768,1024],[1280,900]]){
  await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=850});
@@ -82,10 +83,11 @@ const sealedLore=await evaluate("(()=>{const b=document.querySelector('#lore-boo
 assert.equal(sealedLore.count,'0 / 23 récits retrouvés');assert.equal(sealedLore.sealed,23);assert.equal(sealedLore.pages,0);assert.equal(sealedLore.links,0);
 assert.ok(!sealedLore.text.includes('Cœur des Marches')&&!sealedLore.text.includes('Les lanternes du sentier')&&!sealedLore.text.includes('Le premier éclat'));
 await evaluate("document.querySelector('nav [data-page=\"jouer\"]').click()");
-const original=await evaluate("localStorage.getItem('aetherium-save-v1')");
+await evaluate("document.querySelector('#trial-guide-shortcut').click()");
+const original=await evaluate("localStorage.getItem('aetherium-dev-save-v1')");
 await evaluate("document.querySelector('#guide-dismiss').click()");
 assert.equal(await evaluate("document.querySelector('#beginner-guide').hidden"),true);
-assert.equal(await evaluate("localStorage.getItem('aetherium-save-v1')"),original);
+assert.equal(await evaluate("localStorage.getItem('aetherium-dev-save-v1')"),original);
 await evaluate("location.reload();true");
 await until(()=>evaluate("document.readyState==='complete'&&document.querySelector('#arcane-launch')?.hidden===false&&document.querySelectorAll('#game-picker .game-choice').length===5"),'Dismissed reload');
 await evaluate("document.querySelector('#launch-play').click()");
@@ -101,7 +103,7 @@ await evaluate("document.querySelector('#buy').click()");
 await until(()=>evaluate("document.querySelector('#booster-actions').hidden===false"),'First booster purchased');
 await evaluate("document.querySelector('#reveal-all').click()");
 await until(()=>evaluate("document.querySelector('#booster-codex-action').hidden===false"),'Recap shortcut');
-const first=await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-save-v1'));return {coins:s.coins,opened:s.opened,copies:Object.values(s.owned).reduce((a,b)=>a+b,0)}})()");
+const first=await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));return {coins:s.coins,opened:s.opened,copies:Object.values(s.owned).reduce((a,b)=>a+b,0)}})()");
 assert.deepEqual(first,{coins:200,opened:1,copies:5});
 await evaluate("document.querySelector('#booster-codex-action').click()");
 await until(()=>evaluate("document.querySelector('#page-collection').classList.contains('active')&&!document.querySelector('#booster-dialog').open"),'Codex shortcut');
@@ -114,16 +116,17 @@ assert.ok(await evaluate("document.querySelector('#inspector-shell').getAttribut
 await evaluate("document.querySelector('#inspect-close').click()");
 
 await evaluate("document.querySelector('nav [data-page=\"jouer\"]').click()");
+await evaluate("document.querySelector('.footer-tools').open=true;document.querySelector('#guide-reopen').click()");
 assert.ok(await evaluate("document.querySelector('#guide-copy').textContent.includes('Gagne des Couronnes')"));
 await evaluate("document.querySelector('#guide-action').click()");
 await evaluate("document.querySelector('[data-difficulty=\"initiation\"]').click();document.querySelector('#game-picker .game-choice').click()");
 await evaluate("(()=>{for(let i=1;i<=12;i++){const tile=[...document.querySelectorAll('#trial-panel-0 .rune-tile')].find(t=>t.getAttribute('aria-label').startsWith('Rune '+i+' sur'));if(!tile)throw Error('Missing rune '+i);tile.click()}return true})()");
-const win=await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-save-v1'));return {coins:s.coins,wins:s.wins,opened:s.opened}})()");
+const win=await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));return {coins:s.coins,wins:s.wins,opened:s.opened}})()");
 assert.deepEqual(win,{coins:235,wins:1,opened:1});
 assert.equal(await evaluate("document.querySelector('#beginner-guide').hidden"),true,'Completion hides the guide immediately even after reopening an incomplete guide');
 // Permanent journey reflects actual purchases and victories without modifying saves.
 await evaluate("document.querySelector('#chroniques-link').click()");
-const journey=await evaluate("(()=>{const root=document.querySelector('#journey-groups'),s=JSON.parse(localStorage.getItem('aetherium-save-v1'));const values=Object.fromEntries([...root.querySelectorAll('[data-journey-track]')].map(t=>[t.dataset.journeyTrack,Number(t.querySelector('.journey-meter').getAttribute('aria-valuenow'))]));return {groups:root.children.length,tracks:Object.keys(values).length,values,discovered:Object.keys(s.owned).length,open:root.firstElementChild.open,oldSuccess:document.querySelectorAll('#achievements .achievement').length,titles:document.querySelectorAll('#honorific-list .honorific').length,save:localStorage.getItem('aetherium-save-v1')}})()");
+const journey=await evaluate("(()=>{const root=document.querySelector('#journey-groups'),s=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));const values=Object.fromEntries([...root.querySelectorAll('[data-journey-track]')].map(t=>[t.dataset.journeyTrack,Number(t.querySelector('.journey-meter').getAttribute('aria-valuenow'))]));return {groups:root.children.length,tracks:Object.keys(values).length,values,discovered:Object.keys(s.owned).length,open:root.firstElementChild.open,oldSuccess:document.querySelectorAll('#achievements .achievement').length,titles:document.querySelectorAll('#honorific-list .honorific').length,save:localStorage.getItem('aetherium-dev-save-v1')}})()");
 assert.equal(journey.groups,3);assert.equal(journey.tracks,8);assert.equal(journey.values['marches-de-verre-cards'],journey.discovered);
 assert.equal(journey.values.wins,1);assert.equal(journey.values.versatility,1);assert.equal(journey.values.medals,1);
 assert.equal(journey.values.routes,0);assert.equal(journey.values.fragments,0);
@@ -131,12 +134,18 @@ assert.equal(journey.open,true);assert.equal(journey.oldSuccess,9);assert.equal(
 for(const [width,height] of [[320,740],[390,844],[768,1024],[1280,900]]){
  await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=850});
  await sleep(100);
- const fits=await evaluate("(()=>{document.querySelectorAll('.journey-group').forEach(g=>g.open=true);const panel=document.querySelector('.journey-panel');return panel.getBoundingClientRect().right<=innerWidth+2&&document.documentElement.scrollWidth<=innerWidth+2&&[...panel.querySelectorAll('.journey-link')].every(b=>b.getBoundingClientRect().height>=44)})()");
- assert.ok(fits,'Journey fits at '+width+'px');
+ const layout=await evaluate(`(() => {
+  document.querySelectorAll('.journey-group').forEach(group => group.open=true);
+  const panel=document.querySelector('.journey-panel');
+  return {right:panel.getBoundingClientRect().right,width:document.documentElement.scrollWidth,
+    viewport:innerWidth,targets:[...panel.querySelectorAll('.journey-link')].map(button=>button.getBoundingClientRect().height)};
+ })()`);
+ assert.ok(layout.right<=layout.viewport+2&&layout.width<=layout.viewport+2&&
+   layout.targets.length>0&&layout.targets.every(height=>height>=44), 'Chroniques à '+width+' px : '+JSON.stringify(layout));
 }
 await evaluate("document.querySelector('[data-journey-track=\"routes\"] .journey-link').click()");
 assert.equal(await evaluate("document.querySelector('#page-expeditions').classList.contains('active')"),true);
-assert.equal(await evaluate("localStorage.getItem('aetherium-save-v1')"),journey.save,'Viewing objectives and navigation do not alter saves');
+assert.equal(await evaluate("localStorage.getItem('aetherium-dev-save-v1')"),journey.save,'Viewing objectives and navigation do not alter saves');
 await evaluate("document.querySelector('nav [data-page=\"jouer\"]').click()");
 await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
 console.log('Journey Chromium: 8 tracks, real progress, existing titles and secrets, 4 viewports, expedition shortcut and unchanged save OK.');

@@ -66,53 +66,41 @@ await until(()=>evaluate("document.querySelectorAll('#game-picker .game-choice')
 await evaluate("document.querySelector('#launch-play').click()");
 await until(()=>evaluate("document.querySelector('#arcane-launch')?.hidden===true"),'Entrée en jeu');
 
-async function snapshot(width,height,mobile){
+const hubCheck = `(() => {
+  const root = document.documentElement;
+  const nav = document.querySelector('.top nav');
+  const limit = getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().top : innerHeight;
+  const controls = [...document.querySelectorAll('#game-picker .game-choice,#difficulty-options button,.expedition-portal-button')];
+  return {count:controls.length, fits:controls.every(control => {
+    const rect = control.getBoundingClientRect();
+    return rect.width > 0 && rect.left >= -2 && rect.right <= root.clientWidth + 2 && rect.bottom <= limit + 2;
+  }), scroll: root.scrollHeight - root.clientHeight, redundant:document.querySelectorAll('#page-jouer .intro,#page-jouer .play-lore').length};
+})()`;
+const playCheck = `(() => {
+  const page = document.querySelector('#page-jouer');
+  const panel = page.querySelector('.game.mobile-active');
+  const rect = panel.querySelector('.board').getBoundingClientRect();
+  const nav = document.querySelector('.top nav');
+  const limit = getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().top : innerHeight;
+  const actions = panel.querySelector('.small-actions').getBoundingClientRect();
+  const back = page.querySelector('#trial-return').getBoundingClientRect();
+  return {view:page.dataset.trialView, board:rect.width, fits:back.height >= 40 && back.top >= -2 && rect.height > 0 &&
+    actions.height > 0 && actions.bottom <= limit + 2, scroll:document.documentElement.scrollHeight-document.documentElement.clientHeight};
+})()`;
+for (const [width,height,mobile] of [[360,740,true],[390,844,true],[768,1024,true],[1366,768,false],[1440,900,false]]) {
   await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
-  await sleep(120);
-  return evaluate(`(()=>{
-    const $=selector=>document.querySelector(selector);
-    const picker=$('#game-picker');
-    const stage=$('#page-jouer .play-stage');
-    const active=$('#page-jouer .game.mobile-active');
-    const rect=selector=>$(selector).getBoundingClientRect();
-    return {
-      viewport:window.innerWidth,
-      docWidth:document.documentElement.scrollWidth,
-      visible:!!active&&getComputedStyle(active).display!=='none',
-      pickerCount:picker.children.length,
-      selected:picker.querySelectorAll('.game-choice[aria-pressed="true"]').length,
-      pickerScrollable:picker.scrollWidth>picker.clientWidth+3,
-      boardWidth:rect('#page-jouer .game.mobile-active .board').width,
-      stageWidth:stage.getBoundingClientRect().width,
-      boardBeforeRecords:rect('#page-jouer .game.mobile-active .board').top<rect('#page-jouer .game.mobile-active .trial-records').top,
-      actionsBeforeRecords:rect('#page-jouer .game.mobile-active .small-actions').top<rect('#page-jouer .game.mobile-active .trial-records').top,
-      difficultyFits:rect('#difficulty-options').right<=window.innerWidth+2,
-      portalBelowStage:rect('#page-jouer .expedition-portal').top>=stage.getBoundingClientRect().bottom,
-      redundantPanels:document.querySelectorAll('#page-jouer .intro, #page-jouer .play-lore').length
-    };
-  })()`);
+  await sleep(220);
+  const hub = await evaluate(hubCheck);
+  assert.deepEqual({count:hub.count, fits:hub.fits, redundant:hub.redundant}, {count:12,fits:true,redundant:0}, width+' : hub');
+  assert.ok(hub.scroll <= 2, width+' : hub sans défilement');
+  for (let index=0; index<5; index++) {
+    await evaluate(`document.querySelectorAll('#game-picker .game-choice')[${index}].click(); if(document.querySelector('#page-jouer').dataset.trialView==='hub')document.querySelector('#trial-launch').click()`);
+    await sleep(220);
+    const play = await evaluate(playCheck);
+    assert.ok(play.view==='play' && play.board>100 && play.fits && play.scroll<=2, width+' : plateau '+index+' '+JSON.stringify(play));
+    await evaluate("document.querySelector('#trial-return').click()");
+  }
 }
-
-for(const [width,height,mobile,label] of [
-  [360,740,true,'téléphone compact'],
-  [390,844,true,'téléphone'],
-  [768,1024,true,'tablette'],
-  [1440,900,false,'ordinateur']
-]){
-  const view=await snapshot(width,height,mobile);
-  console.log('Épreuves '+label,JSON.stringify(view));
-  assert.equal(view.pickerCount,5,label+' : les cinq choix existent');
-  assert.equal(view.selected,1,label+' : une seule épreuve sélectionnée');
-  assert.equal(view.redundantPanels,0,label+' : aucun panneau narratif inutile');
-  assert.ok(view.visible&&view.boardWidth>100,label+' : plateau visible');
-  assert.ok(view.boardBeforeRecords&&view.actionsBeforeRecords,label+' : jeu avant records');
-  assert.ok(view.portalBelowStage,label+' : Expéditions après jeu');
-  assert.ok(view.difficultyFits,label+' : difficultés à l’intérieur du viewport');
-  assert.ok(view.docWidth<=view.viewport+2,label+' : aucun débordement horizontal global');
-  if(width<1000)assert.ok(view.pickerScrollable,label+' : choix défilants');
-  else assert.ok(!view.pickerScrollable,label+' : les cinq choix tiennent en largeur');
-}
-
 await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 const selected=await evaluate(`(()=>{
   document.querySelectorAll('#game-picker .game-choice')[3].click();
@@ -130,6 +118,8 @@ assert.equal(selected.pressed,'true');
 assert.equal(selected.visible,'trial-panel-3');
 assert.equal(selected.difficulty,'true');
 
+await command('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+await sleep(220);
 const navigation=await evaluate(`(()=>{
   const current=document.querySelector('#trial-panel-3');
   const buttons=current.querySelectorAll('.trial-switch-button');
@@ -176,31 +166,31 @@ assert.ok(alchemyLabel.includes('3 ingrédients'));
 console.log('Trial variety Chromium: new rune sequences, two-bank memory layout, three-ingredient Mastery label OK.');
 // Play the complete Initiation circuit using real trial click handlers.
 await command('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
-await evaluate("document.querySelector('#arcane-circuits').open=true");
-const circuitFit=await evaluate("(()=>{const b=document.querySelector('#arcane-circuits');return {count:b.querySelectorAll('.circuit-choice').length,fit:b.getBoundingClientRect().right<=innerWidth+2&&document.documentElement.scrollWidth<=innerWidth+2,buttons:[...b.querySelectorAll('.circuit-select')].every(x=>x.getBoundingClientRect().height>=44)}})()");
+await evaluate("document.querySelector('#trial-return').click();document.querySelector('#circuit-shortcut').click()");
+const circuitFit=await evaluate("(()=>{const b=document.querySelector('#arcane-circuits');return {count:b.querySelectorAll('.circuit-route-choice').length,fit:b.getBoundingClientRect().right<=innerWidth+2&&document.documentElement.scrollWidth<=innerWidth+2,buttons:[...b.querySelectorAll('.circuit-route-choice')].every(x=>x.getBoundingClientRect().height>=44)}})()");
 assert.deepEqual(circuitFit,{count:3,fit:true,buttons:true});
 await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-const circuitBefore=await evaluate("JSON.parse(localStorage.getItem('aetherium-save-v1'))");
-await evaluate("document.querySelector('[data-circuit=\"lumieres\"] .circuit-select').click();document.querySelector('.circuit-play').click()");
+const circuitBefore=await evaluate("JSON.parse(localStorage.getItem('aetherium-dev-save-v1'))");
+await evaluate("document.querySelector('[data-circuit=\"lumieres\"]').click();document.querySelector('.circuit-play').click()");
 assert.equal(await evaluate("document.querySelector('#page-jouer .game.mobile-active').id"),'trial-panel-0');
 assert.equal(await evaluate("document.querySelector('[data-difficulty=\"initiation\"]').getAttribute('aria-pressed')"),'true');
-await evaluate("document.querySelector('.circuit-pause').click();document.querySelector('.circuit-play').click()");
+await evaluate("document.querySelector('#trial-return').click();document.querySelector('#circuit-shortcut').click();document.querySelector('.circuit-pause').click();document.querySelector('.circuit-play').click()");
 await evaluate("(()=>{const p=document.querySelector('#trial-panel-0');for(let i=1;i<=12;i++)[...p.querySelectorAll('button.tile')].find(t=>t.getAttribute('aria-label')?.startsWith('Rune '+i+' sur')).click();return true})()");
 assert.equal(await evaluate("document.querySelector('#circuit-summary').textContent"),'Étape 2/3');
 await evaluate("document.querySelector('.circuit-return').click();document.querySelector('.circuit-play').click()");
 await evaluate("(()=>{const tiles=[...document.querySelectorAll('#trial-panel-1 .memory-tile')];for(const id of new Set(tiles.map(t=>t.dataset.id)))tiles.filter(t=>t.dataset.id===id).forEach(t=>t.click());return true})()");
 assert.equal(await evaluate("document.querySelector('#circuit-summary').textContent"),'Étape 3/3');
-await evaluate("document.querySelector('.circuit-play').click()");
+await evaluate("document.querySelector('.circuit-return').click();document.querySelector('.circuit-play').click()");
 await evaluate("(()=>{const p=document.querySelector('#trial-panel-2'),tiles=[...p.querySelectorAll('.ether-crystal')],vals=tiles.map(t=>Number(t.querySelector('.ether-crystal-value').textContent)),target=Number(p.querySelector('.ether-target').textContent);for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)for(let c=b+1;c<6;c++)if(vals[a]+vals[b]+vals[c]===target){[a,b,c].forEach(i=>tiles[i].click());p.querySelector('.small-actions .primary').click();return true}throw Error('No valid lock solution')})()");
-assert.equal(await evaluate("document.querySelector('#circuit-summary').textContent"),'Circuit achevé · 300/300');
-const circuitAfter=await evaluate("JSON.parse(localStorage.getItem('aetherium-save-v1'))");
+assert.equal(await evaluate("document.querySelector('#circuit-summary').textContent"),'Achevé · 300/300');
+const circuitAfter=await evaluate("JSON.parse(localStorage.getItem('aetherium-dev-save-v1'))");
 assert.equal(circuitAfter.coins,circuitBefore.coins+130);assert.equal(circuitAfter.wins,circuitBefore.wins+3);
 assert.deepEqual(circuitAfter.expedition,circuitBefore.expedition);assert.deepEqual(circuitAfter.owned,circuitBefore.owned);
-await evaluate("document.querySelector('.circuit-replay').click()");
+await evaluate("document.querySelector('.circuit-return').click();document.querySelector('.circuit-replay').click()");
 assert.equal(await evaluate("document.querySelector('#circuit-summary').textContent"),'Étape 1/3');
 await evaluate("document.querySelector('.circuit-leave').click()");
 assert.ok(await evaluate("document.querySelector('[data-circuit=\"lumieres\"]').textContent.includes('300/300')"));
 console.log('Circuits Chromium: compact layout, actual three-trial sequence, pause/replay, 300/300, exactly 130 normal Crowns and unchanged expedition/collection OK.');
 assert.deepEqual(exceptions,[],'Aucune erreur JavaScript pendant la navigation des Épreuves');
 ws.close();
-console.log('Épreuves responsive : 360 / 390 / 768 / 1440 px, sélection et difficulté OK');
+console.log('Épreuves responsive : 360 / 390 / 768 / 1366 / 1440 px, sélection et difficulté OK');

@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=file=>readFileSync(file,'utf8');
@@ -76,7 +77,7 @@ assert.ok(main.includes("el('section','trial-challenges')"));
 assert.ok(main.includes("el('div','trial-challenges-list')"));
 assert.ok(main.includes("el('span','trial-challenges-summary')"));
 assert.ok(main.includes("medals.filter(item=>item.earned).length"));
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(main);
 assert.ok(!main.includes('state.trialChallenges='),
  'The medals are earned from existing records, not a second save system');
 assert.ok(main.includes('state.trialRecords=recordPersonalBest'));

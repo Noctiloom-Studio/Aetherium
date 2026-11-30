@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import {createSaveSession} from '../src/save-session.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -154,7 +155,7 @@ assert.ok(main.includes('state.collectionMilestones=result.claims'),
  'Claims are persisted with wallet updates');
 assert.ok(main.includes("s.collectionMilestones=sanitizeMilestoneClaims(raw.collectionMilestones)"),
  'Old saves can be loaded without losing a card');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'Save key unchanged');
+assertProductionSave(main);
 assert.ok(css.includes('#page-collection .codex-milestones'),
  'Midnight-violet journal design is present');
 assert.ok(css.includes('@media(max-width:390px)'),

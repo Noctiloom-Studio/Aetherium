@@ -64,7 +64,7 @@ await evaluate(`(()=>{
  const ids=Array.from({length:72},(_,i)=>i+1);
  const owned=Object.fromEntries(ids.map(id=>[id,1]));
  const shiny=Object.fromEntries(ids.map(id=>[id,true]));
- localStorage.setItem('aetherium-save-v1',JSON.stringify({
+ localStorage.setItem('aetherium-dev-save-v1',JSON.stringify({
   coins:300,dust:0,owned,shiny,opened:0,
   finishCounts:{normal:{},chromatic:owned,holographic:{},calligraphic:{}}
  }));
@@ -101,7 +101,7 @@ assert.equal(await evaluate("getComputedStyle(window.__codexTile.querySelector('
 assert.ok(await evaluate("window.__codexTile.querySelector('img').naturalWidth>0"));
 await evaluate("window.scrollTo({top:0,behavior:'instant'});true");
 await until(()=>evaluate("!window.__codexTile.classList.contains('codex-near-view')"),'Foil paused again');
-const retained=await evaluate("(()=>{const grid=document.querySelector('#card-grid'),old=grid.firstElementChild,side=document.querySelector('#codex-collection-list').firstElementChild,save=localStorage.getItem('aetherium-save-v1');const input=document.querySelector('#search');input.value='';input.dispatchEvent(new Event('input'));document.querySelector('[data-discovery=\"collected\"]').click();const result={tile:grid.firstElementChild===old,sidebar:document.querySelector('#codex-collection-list').firstElementChild===side,save:localStorage.getItem('aetherium-save-v1')===save};document.querySelector('[data-discovery=\"all\"]').click();return result})()");
+const retained=await evaluate("(()=>{const grid=document.querySelector('#card-grid'),old=grid.firstElementChild,side=document.querySelector('#codex-collection-list').firstElementChild,save=localStorage.getItem('aetherium-dev-save-v1');const input=document.querySelector('#search');input.value='';input.dispatchEvent(new Event('input'));document.querySelector('[data-discovery=\"collected\"]').click();const result={tile:grid.firstElementChild===old,sidebar:document.querySelector('#codex-collection-list').firstElementChild===side,save:localStorage.getItem('aetherium-dev-save-v1')===save};document.querySelector('[data-discovery=\"all\"]').click();return result})()");
 assert.deepEqual(retained,{tile:true,sidebar:true,save:true});
 console.log('Codex performance: natural loading, offscreen animation pause/resume, stable tiles and read-only filters OK.');
 for(const width of [360,768,1280]){
@@ -193,12 +193,12 @@ for(const width of [360,768,1280]){
 }
 // Verify Calligraphique against the real browser cascade, including inline art style.
 await evaluate(`(()=>{
- const save=JSON.parse(localStorage.getItem('aetherium-save-v1'));
+ const save=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));
  for(const id of [8,36,60]){
   save.owned[id]=4;
   for(const f of ['normal','calligraphic','chromatic','holographic'])save.finishCounts[f][id]=1;
  }
- localStorage.setItem('aetherium-save-v1',JSON.stringify(save));
+ localStorage.setItem('aetherium-dev-save-v1',JSON.stringify(save));
  location.reload();return true;
 })()`);
 await until(()=>evaluate("Boolean(document.querySelector('.codex-chapter[data-collection=\\\"origines\\\"]'))"),'Codex reload');
@@ -276,8 +276,8 @@ console.log('Signature targets and locked-finish explanations OK.');
 await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
 await evaluate("document.querySelector('.codex-chapter[data-collection=\"origines\"]').click();true");
 await until(()=>evaluate("document.querySelectorAll('#card-grid .card').length===24"),'Origines completion chapter');
-const saveBeforePlan=await evaluate("localStorage.getItem('aetherium-save-v1')");
-await evaluate("document.querySelector('#codex-completion').open=true");
+const saveBeforePlan=await evaluate("localStorage.getItem('aetherium-dev-save-v1')");
+await evaluate("document.querySelector('.codex-journal').open=true;document.querySelector('#codex-completion').open=true");
 const plan=await evaluate("(()=>{const rows=[...document.querySelectorAll('#codex-completion-rows .codex-completion-row')];const section=document.querySelector('#codex-completion');return {count:rows.length,progress:rows.map(r=>r.querySelector('.codex-completion-label small').textContent),fits:section.getBoundingClientRect().right<=innerWidth+2&&document.documentElement.scrollWidth<=innerWidth+2,action:rows[3].querySelector('button').textContent}})()");
 assert.equal(plan.count,4);
 assert.deepEqual(plan.progress,['1 / 24 obtenues','1 / 24 obtenues','24 / 24 obtenues','1 / 24 obtenues']);
@@ -292,7 +292,7 @@ await evaluate("document.querySelector('#inspector .codex-card-recipes').open=tr
 await until(()=>evaluate("document.querySelector('#page-atelier').classList.contains('active')"),'Targeted Forge recipe');
 const target=await evaluate("({mode:document.querySelector('#atelier-mode').value,card:document.querySelector('#atelier-card-list .is-selected')?.dataset.cardId,dialog:document.querySelector('#atelier-confirm').open})");
 assert.deepEqual(target,{mode:'holographic',card:'1',dialog:false});
-assert.equal(await evaluate("localStorage.getItem('aetherium-save-v1')"),saveBeforePlan,'Planning and recipe navigation do not spend or grant anything');
+assert.equal(await evaluate("localStorage.getItem('aetherium-dev-save-v1')"),saveBeforePlan,'Planning and recipe navigation do not spend or grant anything');
 await evaluate("document.querySelector('nav [data-page=\"collection\"]').click();document.querySelector('#codex-completion-clear').click()");
 assert.equal(await evaluate("document.querySelectorAll('#card-grid .card').length"),24);
 await evaluate("document.querySelector('.codex-chapter[data-collection=\"au-dela-du-verre\"]').click();document.querySelector('#card-grid [data-card-id=\"72\"]').click()");
@@ -301,7 +301,7 @@ await evaluate("document.querySelector('#inspect-close').click()");
 console.log('Collection completion browser: chapter counters, owned-art missing filter, targeted Forge, read-only navigation and Signature exclusion OK.');
 // Exercise a real Forge transaction, cancellation and reload on mobile.
 await command('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:2,mobile:true});
-await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-save-v1'));s.dust=1000;localStorage.setItem('aetherium-save-v1',JSON.stringify(s));location.reload();return true})()");
+await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));s.dust=1000;localStorage.setItem('aetherium-dev-save-v1',JSON.stringify(s));location.reload();return true})()");
 await until(()=>evaluate("document.readyState==='complete' && document.querySelector('#arcane-launch')?.hidden===false"),'Forge title ready');
 await evaluate("document.querySelector('#launch-play').click()");
 await until(()=>evaluate("document.querySelector('#arcane-launch')?.hidden===true"),'Enter Forge game');
@@ -315,24 +315,24 @@ await evaluate("document.querySelector('#atelier-card-list [data-card-id=\"1\"]'
 await evaluate("document.querySelector('.atelier-craft-action').click()");
 await until(()=>evaluate("document.querySelector('#atelier-confirm').open"),'Forge confirmation');
 await evaluate("document.querySelector('#atelier-confirm-cancel').click()");
-assert.equal(await evaluate("JSON.parse(localStorage.getItem('aetherium-save-v1')).dust"),1000);
+assert.equal(await evaluate("JSON.parse(localStorage.getItem('aetherium-dev-save-v1')).dust"),1000);
 await sleep(100);
 await evaluate("document.querySelector('.atelier-craft-action').click()");
 await evaluate("document.querySelector('#atelier-confirm-accept').click()");
-const forged=await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-save-v1'));return {dust:s.dust,owned:s.owned[1],holo:s.finishCounts.holographic[1],chroma:s.finishCounts.chromatic[1],visible:!!document.querySelector('#atelier-card-list [data-card-id=\"1\"]')}})()");
+const forged=await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));return {dust:s.dust,owned:s.owned[1],holo:s.finishCounts.holographic[1],chroma:s.finishCounts.chromatic[1],visible:!!document.querySelector('#atelier-card-list [data-card-id=\"1\"]')}})()");
 assert.deepEqual(forged,{dust:945,owned:2,holo:1,chroma:1,visible:false});
 await evaluate("location.reload();true");
 await until(()=>evaluate("document.readyState==='complete' && document.querySelector('#arcane-launch')?.hidden===false"),'Reload after Forge');
 await evaluate("document.querySelector('#launch-play').click()");
-assert.equal(await evaluate("JSON.parse(localStorage.getItem('aetherium-save-v1')).finishCounts.holographic[1]"),1);
+assert.equal(await evaluate("JSON.parse(localStorage.getItem('aetherium-dev-save-v1')).finishCounts.holographic[1]"),1);
 console.log('Finish Forge browser: mobile recipe, cancellation, exact cost, previous finish, reload OK.');
 // The anthology reads actual inventory, claimed fragments and completed routes.
-await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-save-v1'));s.collectionMilestones={'marches-de-verre/origines':[6]};s.expedition={route:null,step:0,mode:null,armed:false,completedRoutes:['verriers']};localStorage.setItem('aetherium-save-v1',JSON.stringify(s));location.reload();return true})()");
+await evaluate("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));s.collectionMilestones={'marches-de-verre/origines':[6]};s.expedition={route:null,step:0,mode:null,armed:false,completedRoutes:['verriers']};localStorage.setItem('aetherium-dev-save-v1',JSON.stringify(s));location.reload();return true})()");
 await until(()=>evaluate("document.readyState==='complete'&&document.querySelector('#arcane-launch')?.hidden===false"),'Annales fixture');
 await evaluate("document.querySelector('#launch-play').click()");
 await until(()=>evaluate("document.querySelector('#arcane-launch').hidden"),'Annales entry');
 await evaluate("document.querySelector('#chroniques-link').click();document.querySelector('#lore-book').open=true");
-const reading=await evaluate("(()=>{const b=document.querySelector('#lore-book');return {count:document.querySelector('#lore-count').textContent,pages:b.querySelectorAll('.lore-page').length,sealed:b.querySelectorAll('.lore-sealed').length,links:b.querySelectorAll('.lore-card-link').length,text:b.textContent,save:localStorage.getItem('aetherium-save-v1')}})()");
+const reading=await evaluate("(()=>{const b=document.querySelector('#lore-book');return {count:document.querySelector('#lore-count').textContent,pages:b.querySelectorAll('.lore-page').length,sealed:b.querySelectorAll('.lore-sealed').length,links:b.querySelectorAll('.lore-card-link').length,text:b.textContent,save:localStorage.getItem('aetherium-dev-save-v1')}})()");
 assert.equal(reading.count,'8 / 23 récits retrouvés');assert.equal(reading.pages,8);assert.equal(reading.sealed,15);assert.equal(reading.links,18);
 assert.ok(reading.text.includes('Les lanternes du sentier')&&reading.text.includes('Le premier éclat')&&reading.text.includes('Le Serment du Verre'));
 assert.ok(!reading.text.includes('Une page encore blanche')&&!reading.text.includes('Le Serment des Deux Rives'));
@@ -344,7 +344,7 @@ for(const [width,height] of [[320,740],[390,844],[768,1024],[1280,900]]){
  // Tolérance de 0,1 px : le navigateur peut mesurer 43,9998 px un bouton réglé à min-height:44px (arrondi interne).
  assert.ok(fit.right<=fit.viewport+2&&fit.docWidth<=fit.viewport+2&&fit.buttons.every(x=>x.height>=43.9&&x.right<=fit.viewport+2),'Annales fits '+width);
 }
-assert.equal(await evaluate("localStorage.getItem('aetherium-save-v1')"),reading.save,'Reading does not modify the save');
+assert.equal(await evaluate("localStorage.getItem('aetherium-dev-save-v1')"),reading.save,'Reading does not modify the save');
 await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
 await evaluate("document.querySelector('.lore-card-link').click()");
 assert.equal(await evaluate("document.querySelector('#page-collection').classList.contains('active')&&document.querySelector('#inspector').textContent.includes('Veilleuse de Nacre')"),true);

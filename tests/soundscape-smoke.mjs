@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -27,6 +28,6 @@ assert.ok(html.includes('id="immersive-toggle"'),'Le plein écran mobile reste d
 assert.ok(html.includes('id="backup-open"'),'La gestion des sauvegardes reste disponible');
 assert.ok(html.includes('id="reset"'),'Le bouton de réinitialisation est conservé');
 assert.ok(html.includes('id="booster-dialog"'),'Le système de boosters est conservé');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'Les sauvegardes restent compatibles');
+assertProductionSave(main);
 assert.ok(harmony.includes('#page-jouer .intro'),'Le style général reste intact');
 console.log('AETHERIUM — jeu silencieux, aucun bouton/audio ni asset sonore, sauvegardes intactes');

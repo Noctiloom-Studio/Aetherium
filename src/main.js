@@ -1,3 +1,6 @@
+import {verifierSucces,partageAutorise} from './noctiloom-succes.js';
+import {mountConfrontations} from './confrontations.js?v=1';
+import {mountTrialMobilePlay} from './trial-mobile-play.js?v=3';
 import {ARCANE_CIRCUITS,createCircuitSession} from './arcane-circuits.js?v=1';
 import {journeyProgress} from './journey-progress.js?v=1';
 import {loreArchive} from './lore-archive.js?v=1';
@@ -18,7 +21,7 @@ import {finishObjective} from './finish-objectives.js?v=signature-targets-1';
 import {FINISHES,FINISH_KEYS,restoreFinishCounts,synchronizeFinishCounts,finishQuantity,preferredFinish} from './finishes.js?v=finish-order-2';
 import {enableHolographicInspection} from './finish-interaction.js';
 import {sanitizeRecentFinds,recordRecentFind,buildLivingArchive} from './living-archives.js?v=seasons-09';
-import {createBackup,decodeBackup,installImportedSave,restorePreviousSave,PREVIOUS_SAVE_KEY,MAX_BACKUP_SIZE} from './save-backup.js';
+import {createBackup,decodeBackup,installImportedSave,restorePreviousSave,PREVIOUS_SAVE_KEY,MAX_BACKUP_SIZE,GAME_SAVE_KEY,DEV_PREVIEW} from './save-backup.js';
 import {createSaveSession,parseStoredSave} from './save-session.js?v=save-safety-1';
 import {SEASONS,seasonById,collectionById,cardsForCollection,collectionForCard,seasonProgress} from './seasons.js?v=seasons-09';
 import {mountRefletsGallery} from './reflets-gallery.js?v=reflets-final-24';
@@ -121,7 +124,12 @@ mobileView.addEventListener('change',syncMobileSheets);
 // The first art atlas uses twelve reference illustrations cropped from the
 // approved Collection mockup. These are *visual placeholders*, not final art
 // for the corresponding 24 catalogue entries. All gameplay/save data is unchanged.
-const SAVE='aetherium-save-v1';
+const SAVE=GAME_SAVE_KEY;
+if(DEV_PREVIEW){
+  document.title='[DEV] '+document.title;
+  const brand=document.querySelector('.brand-wordmark');
+  if(brand){brand.textContent='AETHERIUM · DEV';brand.title='Version de test : progression et monnaies isolées';}
+}
 const saveCardIds=CARDS.map(card=>card.id);
 const saveSession=createSaveSession(()=>localStorage,saveCardIds);
 const circuitSession=createCircuitSession();
@@ -151,6 +159,7 @@ function renderBeginnerGuide(){
  const guide=$('#beginner-guide');
  const progress=beginnerGuide(state,PACK_PRICE);
  guide.hidden=!!saveSession.problem||(!guideManual&&(guideDismissed||progress.complete));
+ $('#trial-guide-shortcut').hidden=guide.hidden;
  $('#guide-pack-step').textContent=progress.collected?'✓ Premières cartes':'◇ Découvrir des cartes';
  $('#guide-trial-step').textContent=progress.won?'✓ Première victoire':'◇ Remporter une épreuve';
  $('#guide-title').textContent=progress.complete?'Ton aventure continue':progress.collected?'Tes premières archives':'Bienvenue dans les Marches de Verre';
@@ -166,10 +175,26 @@ function showSaveWarning(message=''){
   warning.textContent=message;
   warning.hidden=!message;
 }
+let succesTimer;
+function notifierSucces(titres){
+  if(!titres.length)return;
+  const toast=$('#noctiloom-success-toast');
+  if(!toast)return;
+  const visibles=titres.slice(0,2).join(' · ');
+  toast.textContent=(titres.length===1?'Succès débloqué : ':'Succès débloqués : ')+visibles+(titres.length>2?' · +'+(titres.length-2):'');
+  toast.hidden=false;
+  clearTimeout(succesTimer);
+  succesTimer=setTimeout(()=>{toast.hidden=true;toast.textContent=''},4000);
+}
 function save(){
   synchronizeFinishCounts(state);
   try{saveSession.write(state);showSaveWarning()}
-  catch(error){showSaveWarning(error.message)}
+  catch(error){showSaveWarning(error.message);return}
+  // Le chargement initial, les imports (rechargement) et les actions enregistrées
+  // passent ici. Aucune publication si la sauvegarde a échoué.
+  if(partageAutorise(DEV_PREVIEW,location.origin)&&typeof NoctiloomProfil!=='undefined'){
+    notifierSucces(verifierSucces(CARDS,state,NoctiloomProfil));
+  }
 }
 window.addEventListener('storage',event=>{
   if(event.key!==null&&event.key!==SAVE)return;
@@ -179,14 +204,10 @@ window.addEventListener('storage',event=>{
 let toastTimer;
 function notify(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3000)}
 function update(){if(state.goalId&&state.owned[state.goalId])state.goalId=null;save();$('#coins').textContent=state.coins.toLocaleString('fr-FR');$('#dust').textContent=state.dust.toLocaleString('fr-FR');$('#buy').disabled=state.coins<PACK_PRICE||boosterBusy;for(const control of $$('.booster-choice'))control.disabled=boosterBusy;$('#collection-progress').textContent=Object.keys(state.owned).length+' / '+CARDS.length;
-$('#mobile-collection-progress').textContent=Object.keys(state.owned).length+' / '+CARDS.length+' obtenues';
-  $('#codex-card-count').textContent=Object.keys(state.owned).length+' / '+CARDS.length;
   for(const finish of FINISH_KEYS){
     const {unique,total,copies}=finishObjective(CARDS,state.finishCounts,finish);
     const el=document.querySelector('#codex-'+finish+'-count');
     if(el)el.textContent=unique+' / '+total+' · '+copies+' ex.';
-    const mobile=document.querySelector('#mobile-'+finish+'-count');
-    if(mobile)mobile.textContent=FINISHES[finish].symbol+' '+unique+' / '+total+(finish==='chromatic'?' Chromatiques':'');
   }
   renderBeginnerGuide();
   if($('#page-succes').classList.contains('active'))renderAchievements();
@@ -416,7 +437,7 @@ function navigate(page){
   });
   $('#chroniques-link').classList.toggle('active',page==='succes');
   if(page==='collection')renderCollection();
-  if(page==='jouer'){renderBeginnerGuide();renderCircuits();}
+  if(page==='jouer'){setTrialView('hub');renderBeginnerGuide();renderCircuits();refreshTrialPreview();}
   if(page==='atelier')renderAtelier();
   if(page==='succes')renderAchievements();
   if(page==='expeditions')renderExpedition();
@@ -1044,15 +1065,12 @@ function startMines(){
       el('span','excavation-danger','5 pièges dissimulés')
     );
     hud.append(relic,stats);
-    const meter=el('div','excavation-meter');
-    meter.setAttribute('aria-hidden','true');
-    for(let i=0;i<10;i++)meter.append(el('span'));
     const sitePanel=el('div','excavation-site-panel');
     sitePanel.append(el('span','excavation-site-kicker','✧ CARNET DE FOUILLES'),
       el('strong','excavation-site-name'),
       el('p','excavation-site-description'),
       el('span','excavation-artifact-note'));
-    g.board.before(sitePanel,hud,meter);
+    g.board.before(sitePanel,hud);
   }
   const sitePanel=$('.excavation-site-panel',g.card);
   $('.excavation-site-name',sitePanel).textContent=site.title;
@@ -1061,13 +1079,10 @@ function startMines(){
   artifactNote.textContent='◇ Vestige facultatif à découvrir · sans bonus de Couronnes';
   const relic=$('.excavation-relic',hud);
   relic.classList.remove('is-victorious','is-failed');
-  const meter=g.card.querySelector('.excavation-meter');
-  meter.replaceChildren(...Array.from({length:safeTarget},()=>el('span')));
   const updateHud=()=>{
     $('.excavation-counter',hud).textContent=safe+' / '+safeTarget+' cases sûres';
     $('.excavation-danger',hud).textContent=g.ended
       ?(safe===safeTarget?'Fouille accomplie':'Piège déclenché'):'5 pièges dissimulés';
-    [...meter.children].forEach((node,index)=>node.classList.toggle('filled',index<safe));
   };
 
   g.board.replaceChildren();
@@ -1406,14 +1421,58 @@ const picker=$('#game-picker');
 let selectedGame=0;
 const trialSubtitles=['Ordre & observation','Mémoire & association','Logique des cristaux','Exploration & prudence','Recettes & alchimie'];
 definitions.forEach((entry,index)=>{
-  const control=button('',()=>selectGame(index,{jumpToStage:mobileView.matches}),'game-choice');
-  control.append(el('span','game-choice-name',(index+1)+' · '+entry.name),
-    el('span','game-choice-hint',trialSubtitles[index]));
+  const control=button('',()=>{selectGame(index);if(mobileView.matches||window.matchMedia('(max-height:520px) and (orientation:landscape)').matches)openTrial();},'game-choice');
+  // Individual landscape artworks progressively replace the emblem atlas.
+  // Until a given artwork is published, the original emblem remains visible.
+  const artwork=['chemin-runique.webp','memoire-ancienne.webp','serrure-ether.webp','fouilles-interdites-768.webp','laboratoire-arcanique.webp'][index];
+  if(artwork){
+    const art=el('img','trial-choice-art');
+    art.alt='';
+    art.decoding='async';
+    art.hidden=true;
+    art.addEventListener('load',()=>{
+      art.hidden=false;
+      control.classList.add('has-trial-art');
+    });
+    art.addEventListener('error',()=>{
+      art.hidden=true;
+      control.classList.remove('has-trial-art');
+    });
+    const shade=el('span','trial-art-shade');
+    shade.setAttribute('aria-hidden','true');
+    control.append(art,shade);
+    art.src='./assets/minigames/'+artwork;
+  }
+  control.append(el('span','game-choice-name',entry.name));
   control.setAttribute('aria-label','Choisir '+entry.name);
   control.setAttribute('aria-controls','trial-panel-'+index);
   control.setAttribute('aria-pressed',String(index===0));
   picker.append(control);
 });
+function setTrialView(view){
+  const page=$('#page-jouer');
+  page.dataset.trialView=view;
+  $('.trial-subpage-back',page).hidden=view==='hub'||view==='circuits';
+  window.scrollTo(0,0);
+}
+function refreshTrialPreview(){
+  const g=mini[selectedGame];
+  if(!g)return;
+  $('#trial-preview-name').textContent='✧ '+definitions[selectedGame].name;
+  $('#trial-preview-hint').textContent=trialSubtitles[selectedGame];
+  $('#trial-preview-reward').textContent=g.rewardEl.textContent;
+  $('#trial-preview-mastery').textContent=g.masteryEl.textContent;
+  $('#trial-preview-objective').textContent=trialObjective(selectedGame,state.difficulty);
+}
+function openTrial(focus=false){
+  setTrialView('play');
+  if(focus)$('#trial-title-'+selectedGame)?.focus({preventScroll:true});
+}
+$('#trial-launch').addEventListener('click',()=>openTrial(true));
+$('#trial-guide-shortcut').addEventListener('click',()=>{setTrialView('guide');$('#guide-title').focus({preventScroll:true})});
+$('#trial-return').addEventListener('click',()=>{setTrialView('hub');picker.children[selectedGame]?.focus({preventScroll:true})});
+$('#circuit-shortcut').addEventListener('click',showCircuits);
+$('#circuit-hub-back').addEventListener('click',()=>{setTrialView('hub');$('#circuit-shortcut').focus({preventScroll:true})});
 function selectGame(index,{jumpToStage=false,focusTrial=false}={}){
   if(index<0||index>=mini.length)return;
   if(mini[index].mode!==state.difficulty){trialStarters[index]();renderTrialMastery();}
@@ -1431,13 +1490,11 @@ function selectGame(index,{jumpToStage=false,focusTrial=false}={}){
     const left=picker.scrollLeft+delta-(picker.clientWidth-selected.clientWidth)/2;
     picker.scrollTo({left,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   }
-  if(jumpToStage){
-    const card=mini[index].card;
-    if(focusTrial)$('#trial-title-'+index).focus({preventScroll:true});
-    card.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-  }
+  refreshTrialPreview();
+  if(jumpToStage)openTrial(focusTrial);
 }
 selectGame(0);
+setTrialView('hub');
 const difficultyButtons=$$('#difficulty-options [data-difficulty]');
 function renderDifficultyChoice(){
   for(const control of difficultyButtons){
@@ -1447,6 +1504,7 @@ function renderDifficultyChoice(){
   }
   const mode=DIFFICULTIES.find(d=>d.id===state.difficulty);
   $('#difficulty-hint').textContent=mode.description;
+  refreshTrialPreview();
 }
 difficultyButtons.forEach(control=>control.addEventListener('click',()=>{
   const next=validDifficulty(control.dataset.difficulty);
@@ -1456,54 +1514,68 @@ difficultyButtons.forEach(control=>control.addEventListener('click',()=>{
   renderDifficultyChoice();
   renderTrialMastery();
   save();
+  refreshTrialPreview();
   notify('Mode '+DIFFICULTIES.find(d=>d.id===next).label+' · épreuve relancée.');
 }));
 renderDifficultyChoice();
 function showCircuits(){
-  const panel=$('#arcane-circuits');
-  panel.open=true;
-  const summary=panel.querySelector('summary');
-  summary.focus({preventScroll:true});summary.scrollIntoView({block:'start',behavior:'auto'});
+  setTrialView('circuits');
+  $('#circuit-view-title').focus({preventScroll:true});
 }
 function renderCircuits(){
-  const panel=$('#arcane-circuits');
   const root=$('#circuit-content');
   const v=circuitSession.view();
   const blocked=state.expedition?.armed===true;
-  $('#circuit-summary').textContent=v?(v.finished?'Circuit achevé · '+v.total+'/'+v.max:'Étape '+(v.step+1)+'/'+v.circuit.games.length):'3 circuits permanents';
+  $('#circuit-summary').textContent=v?(v.finished?'Achevé · '+v.total+'/'+v.max:'Étape '+(v.step+1)+'/'+v.circuit.games.length):'3 circuits permanents';
+  const reading=$('#circuit-reading-routes');
+  reading.replaceChildren();
+  for(const c of ARCANE_CIRCUITS){
+    const detail=el('section','circuit-reading-route');
+    detail.append(el('h3','',c.title),el('p','',c.description),
+      el('p','',DIFFICULTIES.find(d=>d.id===c.mode).label+' · '+c.games.map(i=>definitions[i].name).join(' → ')));
+    reading.append(detail);
+  }
   root.replaceChildren();
   if(blocked)root.append(el('p','circuit-notice','Une étape d’expédition est engagée. Termine-la ou quitte le parcours avant de lancer une étape de circuit.'));
   if(!v){
+    const lead=el('div','expedition-lead');
+    const copy=el('div','expedition-lead-text');
+    copy.append(el('span','expedition-kicker','LES CIRCUITS · MARCHES DE VERRE'),el('h3','expedition-title','Choisis ton circuit'));
+    lead.append(copy);root.append(lead);
+    const choices=el('div','expedition-choices circuit-route-choices');
     for(const c of ARCANE_CIRCUITS){
-      const row=el('article','circuit-choice');
-      row.dataset.circuit=c.id;
-      const copy=el('div','circuit-copy');
       const mode=DIFFICULTIES.find(d=>d.id===c.mode).label;
       const previous=circuitSession.best(c.id);
-      copy.append(el('strong','',c.title),el('small','',mode+' · '+c.games.length+' épreuves'),el('p','',c.description),
-        el('small','',c.games.map(i=>definitions[i].name).join(' → ')));
-      if(previous!==null)copy.append(el('small','circuit-best','Record de session : '+previous+'/300'));
-      const launch=button('Choisir',()=>{if(circuitSession.start(c.id)){renderCircuits();showCircuits()}},'secondary circuit-select');
-      row.append(copy,launch);root.append(row);
+      const pick=button('',()=>{if(circuitSession.start(c.id)){renderCircuits();showCircuits()}},'expedition-choice circuit-route-choice');
+      pick.dataset.circuit=c.id;
+      const symbol=c.id==='lumieres'?'✧':c.id==='passeurs'?'◇':'✦';
+      const text=el('span','expedition-choice-copy');
+      text.append(el('strong','',c.title),el('small','',mode+' · '+c.games.length+' épreuves'+(previous===null?'':' · Record '+previous+'/300')));
+      pick.append(el('span','expedition-choice-symbol',symbol),text,el('span','expedition-choice-status','›'));
+      pick.setAttribute('aria-label',c.title+', '+mode+', '+c.games.length+' épreuves');
+      choices.append(pick);
     }
+    root.append(choices);
     return;
   }
-  const header=el('div','circuit-current');
-  header.append(el('h3','',v.circuit.title),el('small','',DIFFICULTIES.find(d=>d.id===v.circuit.mode).label+' · '+v.total+' / '+v.max+' points'));
-  root.append(header);
+  const lead=el('div','expedition-lead');
+  const title=el('div','expedition-lead-text');
+  title.append(el('span','expedition-kicker','CIRCUIT · '+DIFFICULTIES.find(d=>d.id===v.circuit.mode).label.toUpperCase()),el('h3','expedition-title',v.circuit.title));
+  lead.append(title);root.append(lead);
+  root.append(el('p','expedition-chapter',v.total+' / '+v.max+' points'+(v.best===null?'':' · Record : '+v.best+'/'+v.max)));
   const steps=el('ol','circuit-steps');
   v.circuit.games.forEach((game,index)=>{
     const row=el('li',index<v.step?'is-done':index===v.step?'is-current':'');
-    row.append(el('span','circuit-step-number',index<v.step?'✓':String(index+1)),
+    row.append(el('span','expedition-progress-step circuit-step-number'+(index<v.step?' is-done':index===v.step?' is-now':''),index<v.step?'✓':String(index+1)),
       el('strong','',definitions[game].name),
       el('small','',index<v.step?v.scores[index]+'/100':index===v.step?'À jouer':'À venir'));
     steps.append(row);
   });
   root.append(steps);
-  const actions=el('div','circuit-actions');
+  const actions=el('div','expedition-actions circuit-compact-actions');
   if(v.finished){
     root.append(el('p','circuit-result','✦ Circuit achevé ! '+v.total+' / '+v.max+' points. Record de cette session : '+v.best+' / '+v.max+'.'));
-    actions.append(button('Rejouer ce circuit',()=>{circuitSession.start(v.circuit.id);renderCircuits()},'primary circuit-replay'));
+    actions.append(button('Rejouer ce circuit',()=>{circuitSession.start(v.circuit.id);renderCircuits()},'primary expedition-continue circuit-replay'));
   }else{
     const play=button(v.armed?'Relancer l’étape':'Jouer l’étape '+(v.step+1),()=>{
       const next=circuitSession.view();
@@ -1514,14 +1586,14 @@ function renderCircuits(){
       trialStarters[next.game]();
       selectGame(next.game,{jumpToStage:true,focusTrial:true});
       renderTrialMastery();renderCircuits();
-    },'primary circuit-play');
+    },'primary expedition-continue circuit-play');
     play.disabled=blocked;
     actions.append(play);
-    if(v.armed)actions.append(button('Mettre en pause',()=>{circuitSession.pause();renderCircuits()},'secondary circuit-pause'));
+    if(v.armed)actions.append(button('Mettre en pause',()=>{circuitSession.pause();renderCircuits()},'secondary expedition-leave circuit-pause'));
   }
   actions.append(button(v.finished?'Autres circuits':'Quitter le circuit',()=>{
     circuitSession.leave();renderCircuits();
-  },'secondary circuit-leave'));
+  },'secondary expedition-leave circuit-leave'));
   root.append(actions);
 }
 function recordCircuitVictory(index,mode,score,game){
@@ -1532,11 +1604,6 @@ function recordCircuitVictory(index,mode,score,game){
 }
 function renderExpedition(){
   const view=expeditionSummary(state.expedition);
-  const portalText=$('#expedition-shortcut-progress');
-  portalText.textContent=view.route&&!view.complete?
-    view.route.name+' · étape '+(view.current.step+1)+'/'+view.route.stages.length:
-    view.discovered?view.discovered+'/'+view.total+' fragments découverts':
-    EXPEDITION_ROUTES.length+' chemins à découvrir';
   $('#expedition-counter').textContent=view.discovered+'/'+view.total+' fragments';
   const host=$('#expedition-content');
   host.replaceChildren();
@@ -1679,8 +1746,9 @@ function renderExpedition(){
     renderTrialMastery();
     renderExpedition();
     navigate('jouer');
+    openTrial();
     const target=mini[stage.game].card;
-    target.scrollIntoView({behavior:'smooth',block:'start'});
+    if(!mobileView.matches)target.scrollIntoView({behavior:'smooth',block:'start'});
     target.querySelector('button:not([disabled])')?.focus({preventScroll:true});
   },'primary expedition-continue');
   play.disabled=isFinale&&view.current.step===3&&!view.current.choice;
@@ -1984,6 +2052,9 @@ function renderCodexSeasons(){
   if(!seasons.childElementCount){
     for(const season of SEASONS){
       const control=button('',()=>{
+        const picker=seasons.closest('details');
+        picker.open=false;
+        picker.querySelector('summary').focus({preventScroll:true});
         if(activeSeason===season.id)return;
         closeSheets(false);
         activeSeason=season.id;
@@ -2032,6 +2103,7 @@ function renderCodexSeasons(){
       activeCollection=part.id;
       selectedCard=null;
       renderCollection();
+      partHolder.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
     },'codex-chapter'+(active?' is-active':'')+(part.released&&stats.total===stats.discovered?' is-complete':'')+(part.released?'':' is-upcoming'));
     tile.dataset.collection=part.id;
     tile.setAttribute('aria-pressed',String(active));
@@ -2214,6 +2286,7 @@ function renderCollection(){
   const availableCards=cardsForCollection(CARDS,activeSeason,activeCollection);
   const isUpcoming=!selectedPart.released;
   $('#codex-upcoming').hidden=!isUpcoming;
+  $('#codex-completion').hidden=isUpcoming;
   const showRefletsPreview=isUpcoming&&activeSeason==='marches-de-verre'&&selectedPart.id==='reflets-brises';
   const showAuDelaTeaser=isUpcoming&&activeSeason==='marches-de-verre'&&selectedPart.id==='au-dela-du-verre';
   $('#au-dela-teaser').hidden=!showAuDelaTeaser;
@@ -2718,13 +2791,14 @@ $('#guide-action').addEventListener('click',()=>{
  else if(progress.stage==='pack')navigate('boosters');
  else{
   // Offer the difficulty controls; do not silently change a player's choice.
+  setTrialView('hub');
   const target=$('#difficulty-options button[data-difficulty="initiation"]');
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'nearest',behavior:'auto'});
  }
 });
-$('#guide-dismiss').addEventListener('click',()=>{guideManual=false;rememberGuideDismissal(true);renderBeginnerGuide();$('#difficulty-options button.is-active')?.focus({preventScroll:true})});
-$('#guide-reopen').addEventListener('click',()=>{guideManual=beginnerGuide(state,PACK_PRICE).complete;rememberGuideDismissal(false);navigate('jouer');$('#guide-title').focus({preventScroll:true});$('#beginner-guide').scrollIntoView({block:'nearest',behavior:'auto'})});
+$('#guide-dismiss').addEventListener('click',()=>{guideManual=false;rememberGuideDismissal(true);renderBeginnerGuide();setTrialView('hub');$('#difficulty-options button.is-active')?.focus({preventScroll:true})});
+$('#guide-reopen').addEventListener('click',()=>{guideManual=beginnerGuide(state,PACK_PRICE).complete;rememberGuideDismissal(false);navigate('jouer');setTrialView('guide');$('#guide-title').focus({preventScroll:true});$('#beginner-guide').scrollIntoView({block:'nearest',behavior:'auto'})});
 $('#booster-funds-action').addEventListener('click',()=>navigate('jouer'));
 $('#booster-codex-action').addEventListener('click',()=>{
  if(boosterBusy||!currentDraw.length)return;
@@ -2919,7 +2993,7 @@ $('#backup-export').addEventListener('click',async()=>{
     try{
       const link=document.createElement('a');
       link.href=url;
-      link.download=(recovery?'Aetherium-recuperation-brute-':'Aetherium-sauvegarde-')+new Date().toISOString().slice(0,10)+(recovery?'.txt':'.json');
+      link.download=(DEV_PREVIEW?'DEV-':'')+(recovery?'Aetherium-recuperation-brute-':'Aetherium-sauvegarde-')+new Date().toISOString().slice(0,10)+(recovery?'.txt':'.json');
       document.body.append(link);
       link.click();
       link.remove();
@@ -2991,7 +3065,10 @@ selectBooster('origines');
 renderExpedition();
 update();
 navigate(APP_PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'jouer');
+mountTrialMobilePlay();
 window.addEventListener('hashchange',()=>{
   const page=location.hash.slice(1);
   if(APP_PAGES.includes(page)&&!$('#page-'+page).classList.contains('active'))navigate(page);
 });
+
+mountConfrontations({cards:CARDS,getOwned:()=>state.owned,openBoosters:()=>navigate('boosters')});

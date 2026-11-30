@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import {createSaveSession} from '../src/save-session.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -53,7 +54,7 @@ assert.deepEqual([0,1,2].map(i=>trialRules(4,['initiation','aventure','maitrise'
  [5,3,2],'Original error budgets preserved');
 const main=read('src/main.js');
 assert.ok(main.includes('reward:60'));
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(main);
 assert.ok(main.includes("s.alchemyKnown=sanitizeAlchemyKnown(raw.alchemyKnown)"),
  'The old save key reads a validated expanded formula catalogue');
 assert.ok(main.includes("state.alchemyKnown=remembered")&&main.includes("save(); // Preserve discoveries immediately"),

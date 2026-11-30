@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
@@ -34,7 +35,7 @@ assert.ok(css.includes('min-height:44px'),'Touch targets remain accessible');
 assert.ok(css.includes('env(safe-area-inset-bottom)')||mobile.includes('env(safe-area-inset-bottom)'));
 assert.ok(mobile.includes('.inspector-shell[popover]:popover-open'),
  'Mobile card sheet must stay in the native popover top layer');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'Save schema is unchanged');
+assertProductionSave(main);
 assert.ok(code.includes('addCodexNavigation(copy,c)'),
  'Previous/next controls are grouped with their card metadata in all viewports');
 assert.ok(code.includes('panel.append(artwork,copy)'));

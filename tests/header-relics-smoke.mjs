@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 
@@ -44,6 +45,6 @@ assert.ok(!fx.includes("textContent=active?'⤡'"));
 assert.ok(reward.includes("new MutationObserver("));
 assert.ok(reward.includes("next>previous"));
 assert.ok(!reward.includes('localStorage')&&!reward.includes('AudioContext'));
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(main);
 assert.ok(!h.includes('id="audio-toggle"'),'Removed audio button must not reappear');
 console.log('AETHERIUM — 4 sprite relics, counters, fullscreen, adaptive header and saves OK');

@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {AU_DELA_DU_VERRE_DIRECTION as direction,
@@ -15,7 +16,6 @@ const main=read('src/main.js'),html=read('index.html');
 const css=read('src/codex.css');
 const catalogue=read('src/au-dela-du-verre-catalog.js');
 const publishedSource=read('src/collection-data.js');
-const initialSaveKey="const SAVE='aetherium-save-v1'";
 assert.equal(direction.released,true);
 assert.equal(direction.collectionId,'au-dela-du-verre');
 assert.equal(direction.seasonId,'marches-de-verre');
@@ -84,7 +84,7 @@ assert.ok(publishedSource.includes('au-dela-du-verre-catalog'),
  'The third catalogue is imported with a separate 23-card booster pool');
 assert.ok(!main.includes("from './au-dela-du-verre-catalog"),
  'The future draft is excluded from live game loading');
-assert.ok(main.includes(initialSaveKey));
+assertProductionSave(main);
 assert.equal(PACK_PRICE,100);
 assert.equal(CHROMATIC_RATE,.03);
 assert.deepEqual(CRAFT_COSTS,{common:20,uncommon:45,rare:100,epic:220,legendary:450});
@@ -99,7 +99,7 @@ assert.ok(main.includes("$('#au-dela-teaser').hidden=!showAuDelaTeaser;"));
 assert.ok(main.includes("$('#collection-layout').hidden=isUpcoming"));
 assert.ok(main.includes("$('#codex-milestones').hidden=true;"));
 assert.ok(main.includes("$('#codex-living').hidden=true;"));
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+
 assert.ok(css.includes('#page-collection #au-dela-teaser[hidden]{display:none!important}'));
 assert.ok(css.includes('@media(max-width:550px)'));
 assert.ok(css.includes('@media(max-width:350px)'));

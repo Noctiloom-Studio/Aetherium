@@ -70,10 +70,9 @@ assert.deepEqual(DUPLICATE_DUST,{common:5,uncommon:7,rare:10,epic:15,legendary:2
 const main=read('src/main.js');
 const gameData=read('src/data.js');
 const artwork=read('src/card-art.js');
-const save=read('src/save-backup.js');
 assert.ok(main.includes("from './collection-data.js?v=seasons-09'"),'The game loads the released catalogue');
 assert.ok(!gameData.includes('reflets-brises-catalog'),'Booster pools remain unchanged');
 assert.ok(!artwork.includes('reflets-brises-catalog'),'No placeholder art is published');
-assert.ok(save.includes("GAME_SAVE_KEY='aetherium-save-v1'"),'Save key is unchanged');
+assert.equal((await import('../src/save-backup.js')).GAME_SAVE_KEY,'aetherium-save-v1','Save key is unchanged');
 assert.ok(read('docs/reflets-brises-design.md').includes('Au-delà du Verre'));
 console.log('AETHERIUM Reflets brisés — 24 published cards, isolated booster pool, Origines/save/economy intact');

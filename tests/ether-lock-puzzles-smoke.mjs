@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
@@ -52,7 +53,7 @@ assert.ok(main.includes("$('.ether-lock-rule-text',g.card).textContent=etherRule
 assert.ok(main.includes('const totalAttempts=trialRules(2,g.mode).maxAttempts'),
  'Existing attempt budget untouched');
 assert.ok(main.includes('complete(2,')&&main.includes('reward:50'),'Existing success reward kept');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'Legacy save key unchanged');
+assertProductionSave(main);
 assert.ok(css.includes('.ether-lock-rule-text')&&css.includes('ether-lock-atlas.webp'),
  'Clues are styled without replacing crystal art');
 assert.ok(html.includes('src/main.js?v='));

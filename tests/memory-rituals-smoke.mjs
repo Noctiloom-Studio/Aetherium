@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
@@ -84,7 +85,7 @@ const code=source.slice(from,until);
 assert.ok(code.includes('buildMemoryDeck(memoryRunes,ritual,shuffle)'));
 assert.ok(code.includes('memory-fresco-piece'));
 assert.ok(code.includes('if(session!==memorySession||g.ended)return'));
-assert.ok(source.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(source);
 assert.ok(source.includes('reward:45'));
 const originalRunes=[
  {id:'sun',label:'Soleil'},{id:'moon',label:'Lune'},{id:'stars',label:'Constellations'},

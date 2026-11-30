@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import {createSaveSession} from '../src/save-session.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -76,7 +77,7 @@ for(const [i,mode,score,perf] of [
 }
 const main=read('src/main.js');
 assert.ok(main.includes("from './trial-records.js'"));
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(main);
 assert.ok(main.includes('trialRecords:[]'));
 assert.ok(main.includes('s.trialRecords=sanitizedTrialRecords(raw.trialRecords)'));
 assert.ok(main.includes('state.trialRecords=recordPersonalBest(state.trialRecords,i,g.mode,score,performance)'));

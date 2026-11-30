@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {boosterView} from '../src/booster-views.js';
 import {readFileSync} from 'node:fs';
@@ -67,7 +68,7 @@ assert.ok(css.includes('prefers-reduced-motion:reduce'));
 assert.ok(source.includes("boosterArt.classList.toggle('pack-au-dela',view.theme==='au-dela');"));
 assert.ok(source.includes("boosterArt.classList.toggle('reliquaire-au-dela',view.theme==='au-dela');"),
   'Selecting Au-delà du Verre uses its full premium foil envelope');
-assert.ok(source.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(source);
 assert.ok(source.includes("forgeMode===\'discovery\'?(!state.owned[card.id]&&getCraftCost(card)!==null):canCraftFinish(state,card,forgeMode)"),"Discovery excludes owned cards; finish mode delegates eligibility to the audited helper");
 const start=source.indexOf('function openOriginesBooster(){');
 const end=source.indexOf("$('#buy').addEventListener('click',openOriginesBooster);",start);

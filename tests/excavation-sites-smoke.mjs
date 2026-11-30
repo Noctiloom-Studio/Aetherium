@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
@@ -96,7 +97,7 @@ const end=main.indexOf('const ingredients=',start);
 assert.ok(start>=0&&end>start,'Real excavation controller remains isolated');
 const controller=main.slice(start,end);
 assert.ok(main.includes("from './excavation-sites.js'"));
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"));
+assertProductionSave(main);
 assert.ok(main.includes('reward:65'));
 assert.ok(controller.includes('if(safe===safeTarget)'));
 assert.ok(controller.includes("complete(3,'Fouille accomplie !"));

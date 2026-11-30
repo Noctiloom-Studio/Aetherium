@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
@@ -7,7 +8,7 @@ const css=read('src/ui-harmony.css');
 const main=read('src/main.js');
 const sheets=[...html.matchAll(/href="\.\/src\/([^" ]+\.css)(?:\?[^" ]+)?"/g)].map(match=>match[1]);
 
-assert.equal(sheets.at(-1),'ui-harmony.css','L’harmonisation est appliquée après tous les écrans spécialisés');
+assert.ok(sheets.indexOf('ui-harmony.css')<sheets.indexOf('codex-navigation.css')&&sheets.indexOf('ui-harmony.css')<sheets.indexOf('trial-hub.css'),'Les adaptations locales suivent l’harmonisation commune');
 assert.ok(html.includes('ui-harmony.css?v=archives-harmony-3'),'Le cache CSS mobile est renouvelé');
 assert.ok(sheets.indexOf('booster.css')<sheets.indexOf('ui-harmony.css'));
 assert.ok(sheets.indexOf('codex.css')<sheets.indexOf('ui-harmony.css'));
@@ -22,9 +23,9 @@ const picker=trialHtml.indexOf('id="game-picker"');
 const difficulty=trialHtml.indexOf('id="difficulty-options"');
 const stage=trialHtml.indexOf('class="play-stage"');
 const portal=trialHtml.indexOf('class="expedition-portal"');
-assert.ok(eyebrow>=0&&pageTitle>eyebrow&&picker>pageTitle&&difficulty>picker&&stage>difficulty&&portal>stage,
-  'Épreuves : titre, choix, difficulté, plateau puis raccourci Expéditions');
-assert.equal((trialHtml.match(/<h1>/g)||[]).length,1,'Un seul titre principal sur Épreuves');
+assert.ok(eyebrow>=0&&pageTitle>eyebrow&&difficulty>pageTitle&&picker>difficulty&&portal>picker&&stage>portal,
+  'Épreuves : titre, difficulté, choix, Aventures puis plateau');
+assert.equal((trialHtml.match(/<h1\b/g)||[]).length,2,'Un titre pour le hub et un titre pour les Circuits');
 assert.ok(!trialHtml.includes('class="intro"')&&!trialHtml.includes('class="play-lore"'),
   'Les deux grands panneaux narratifs redondants ont été retirés');
 assert.ok(css.includes('#page-jouer>.heading h1'),'Le titre conserve les règles communes');
@@ -59,7 +60,7 @@ for(const token of [
   'id="inspector-shell"','id="atelier-confirm"','id="game-picker"',
   'id="filter-open"','id="filter-close"','id="coins"','id="dust"'
 ]) assert.ok(html.includes(token),'Contrôle interactif préservé : '+token);
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'Identifiant des sauvegardes inchangé');
+assertProductionSave(main);
 assert.ok(main.includes('function openOriginesBooster()'),'Ouverture des boosters conservée');
 
 // La finition v2 uniformise les états actifs sans modifier la logique de sélection.

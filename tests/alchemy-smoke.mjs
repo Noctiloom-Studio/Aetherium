@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import {readFileSync,statSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -13,7 +14,7 @@ assert.ok(css.includes('prefers-reduced-motion'),'Reduced-motion supported');
 assert.ok(statSync('assets/minigames/alchemy-atlas.webp').size>100_000,'Optimized HD artwork shipped');
 assert.ok(main.includes("name:'Laboratoire arcanique'"),'Fifth game remains in catalogue');
 assert.ok(main.includes('reward:60'),'Original 60-Crown reward retained');
-assert.ok(main.includes("const SAVE='aetherium-save-v1'"),'Save key unchanged');
+assertProductionSave(main);
 const begin=main.indexOf('function startAlchemy()');
 const end=main.indexOf('const trialStarters=[startRunes,startMemory,startLock,startMines,startAlchemy];',begin);
 assert.ok(begin>=0&&end>begin,'Alchemy runtime code exists');

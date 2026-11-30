@@ -1,3 +1,4 @@
+import {assertProductionSave} from './save-contract.mjs';
 import {readFileSync,statSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -17,7 +18,7 @@ assert.ok(css.includes('prefers-reduced-motion'), 'Respect de la réduction des 
 assert.ok(statSync('assets/minigames/ether-lock-atlas.webp').size>100_000,'Atlas HD WebP disponible');
 assert.ok(main.includes("name:'Serrure d’Éther'"),'Épreuve toujours présente');
 assert.ok(main.includes('reward:50'), 'Récompense de 50 Couronnes maintenue');
-assert.ok(main.includes('aetherium-save-v1'), 'Anciennes sauvegardes conservées');
+assertProductionSave(main);
 const start=main.indexOf('function startLock()'), end=main.indexOf('function startMines()',start);
 assert.ok(start>=0&&end>start, 'Logique de la Serrure d’Éther trouvée');
 const logic=main.slice(start,end);

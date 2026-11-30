@@ -33,6 +33,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Date | Commande ou contrôle | Résultat | Remarque |
 | --- | --- | --- | --- |
+| 30 nov. 2026 | Suite locale de la candidate, Chromium et audits | 95 tests réussis, dont quatre parcours rejoués dans Chromium | Syntaxe JavaScript, conformité des saisons et trois audits économiques validés. |
 | 29 nov. 2026 | « Development sandbox checks » (branche `dev`, commit ce68a9a) | Succès | Vérifié par Claude via l'API GitHub, non rejoué en local |
 
 ## Journal
@@ -41,4 +42,6 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
+| 30 nov. 2026 | ChatGPT | Correction des échecs de recette de la promotion de `dev` | Clés de sauvegarde, cascade des styles, Épreuves sans défilement, Circuit complet, Boosters, finitions et premiers pas | Exécution des workflows GitHub et profil de la boutique en production |
+| 30 nov. 2026 | ChatGPT | Intégration de la refonte des Épreuves, du Codex, des Confrontations et des succès Noctiloom | Les clés de sauvegarde de la production et de la préversion restent distinctes. Les fichiers d’installation de `main` sont conservés. | Déblocage des succès depuis le profil de la boutique en production et workflows GitHub de la candidate |
 | 29 nov. 2026 | Claude | Création de ce journal et des règles de travail du propriétaire | Fichier créé | |
