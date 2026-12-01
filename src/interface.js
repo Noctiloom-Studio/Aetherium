@@ -2,7 +2,7 @@ import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,MAX_BACKUP_SIZE,createBackup
 import {createSaveSession,parseStoredSave} from './save-session.js';
 import {loadHistoricalState} from './historical-state.js';
 import {recordRecentFind} from './living-archives.js';
-import {succesAcquis} from './noctiloom-succes.js';
+import {succesAcquis,verifierSucces,partageAutorise} from './noctiloom-succes.js';
 import {emptyTrialRecords,recordPersonalBest,recordMetricLabel} from './trial-records.js';
 import {trialChallengesFor} from './trial-challenges.js';
 import {earnedTrialTitles,toggleEquippedTitle} from './trial-titles.js';
@@ -442,7 +442,7 @@ function renderAchievements(){
  return heading('Les Succès')+'<div class="achievement-summary">'+uiIcon('succes')+'<div><strong>'+reached+' / '+achievementPreviews.length+'</strong><small>Objectifs atteints dans cet aperçu</small><div class="progress" role="progressbar" aria-label="Objectifs atteints" aria-valuemin="0" aria-valuemax="'+achievementPreviews.length+'" aria-valuenow="'+reached+'"><i style="width:'+reached/achievementPreviews.length*100+'%"></i></div></div></div>'+
  '<select class="select" id="achievement-filter" aria-label="Catégorie de succès">'+[['all','Tous les succès'],['collection','Collection et finitions'],['boosters','Boosters'],['trials','Épreuves'],['adventures','Aventures et autres']].map(([id,label])=>'<option value="'+id+'" '+(achievementFilter===id?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
  '<div class="achievement-list">'+rows+'</div><div class="pager"><button data-go="achievementPage:-1" '+(achievementPage===0?'disabled':'')+' aria-label="Page précédente">‹ Préc.</button><span>Page '+(achievementPage+1)+' / '+pages+'</span><button data-go="achievementPage:1" '+(achievementPage>=pages-1?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button></div>'+
- '<p class="preview-note">Succès locaux · aucun envoi à la plateforme.</p>';
+ '<p class="preview-note">'+(DEV_PREVIEW?'Succès DEV isolés · aucun envoi à la plateforme.':'Succès locaux · profil Noctiloom compatible.')+'</p>';
 }
 function showAchievement(id){
  const a=achievementPreviews.find(a=>a.id===id);if(!a)return;
@@ -451,8 +451,9 @@ function showAchievement(id){
 }
 function renderProfile(){
  const reached=earnedAchievements().size,titles=earnedTrialTitles(trialStats,trialRecords),equipped=titles.find(t=>t.id===equippedTitle&&t.earned);
+ const studioProfile=!DEV_PREVIEW?globalThis.NoctiloomProfil?.obtenir():null;
  const stats=[['collection','Cartes découvertes',state.owned.size+' / '+CARDS.length],['boosters','Boosters ouverts',state.opened],['couronne','Couronnes',state.coins],['eclat','Éclats',state.dust],['jouer','Victoires',sessionWins],['etoile','Couronnes gagnées',sessionEarned]];
- return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>'+safe(equipped?.name||'Profil de démonstration')+'</strong><small>'+(DEV_PREVIEW?'Développement · sauvegarde isolée':'Sauvegarde locale')+'</small></div>'+
+ return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>'+safe(studioProfile?.pseudo||equipped?.name||(DEV_PREVIEW?'Profil de développement':'Voyageur des Marches'))+'</strong><small>'+safe(DEV_PREVIEW?'Développement · sauvegarde isolée':equipped?.name||'Sauvegarde locale')+'</small></div>'+
  '<div class="profile-stats">'+stats.map(([icon,label,value])=>'<div class="profile-stat">'+uiIcon(icon)+'<span><small>'+label+'</small><strong>'+value+'</strong></span></div>').join('')+'</div>'+
  '<div class="profile-links"><button class="adventure-card" data-go="tab:ach">'+uiIcon('succes','adventure-icon')+'<span class="adventure-copy"><strong>Succès</strong><small>'+reached+' objectifs atteints dans cette session</small></span>'+uiIcon('suivant','adventure-arrow')+'</button>'+
  '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+titles.filter(t=>t.earned).length+' / '+titles.length+' titres</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
@@ -799,7 +800,10 @@ function showSaveWarning(message=''){
  saveNotice=message;const warning=$('#save-warning');warning.textContent=message;warning.hidden=!message;
 }
 function persistProgress(){
- try{const snapshot=persistentState();validateSaveState(snapshot,saveCardIds);saveSession.write(snapshot);showSaveWarning();}
+ try{const snapshot=persistentState();validateSaveState(snapshot,saveCardIds);saveSession.write(snapshot);showSaveWarning();
+  // En développement, aucun accès ni écriture au profil partagé, même sur le domaine du studio.
+  if(!DEV_PREVIEW&&partageAutorise(DEV_PREVIEW,location.origin)&&globalThis.NoctiloomProfil)verifierSucces(CARDS,snapshot,globalThis.NoctiloomProfil);
+ }
  catch(error){showSaveWarning(error.message);}
 }
 window.addEventListener('storage',event=>{
@@ -913,6 +917,8 @@ if(a==='collectionReset'){resetCollectionFilters();if(dialog.open)dialog.close()
 if(a==='fullArt'){const c=CARD_BY_ID.get(Number(v));if(c&&state.owned.has(c.id))modal(c.name,'<img class="inspect" src="'+CARD_ART[c.id].full+'" alt="'+safe(c.name)+'">'+button('Fermer','close','secondary'));return}
 if(a==='inspectFinish'){if(inspectedCard!==null&&FINISHES[v]&&finishQuantity(sessionInventory.finishCounts,v,inspectedCard)>0){inspectionFinish=v;render()}return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
+if(a==='titleNews'){const t=document.querySelector('.title-screen');if(t)t.innerHTML='<div class="title-news-panel"><h2>Nouveautés des Arcanes</h2><p>26 novembre · Nouvelle identité : écran titre, icône et recto harmonisé.</p><p>23 novembre · Interface des boosters et des Épreuves améliorée.</p><p>19 novembre · Finitions Calligraphique, Chromatique et Holographique.</p>'+button('Retour','titleMenu','secondary')+'</div>';return}
+if(a==='titleMenu'){const t=document.querySelector('.title-screen');if(t)t.innerHTML=titleMenuMarkup();return}
 if(a==='tab'){arenaBattle=null;pauseRoute();clearTrialBoards();inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
@@ -980,4 +986,5 @@ if(a==='page'){state.page+=Number(v);render();return}
 if(a==='inspect'){inspect(+v);return}
 if(a==='forgeCards'||a==='forgeFinishes'){state.tab='collection';state.section='forge';forgeMode=a==='forgeCards'?'discovery':'normal';forgePage=0;render();return}
 });
-render();const title=document.createElement('div');title.className='title-screen';title.innerHTML='<p>Chroniques des Arcanes</p>'+button('Jouer','enter');$('#app').append(title);
+function titleMenuMarkup(){return '<p>Chroniques des Arcanes</p>'+button('Jouer','enter')+button('Nouveautés','titleNews','secondary');}
+render();const title=document.createElement('div');title.className='title-screen';title.innerHTML=titleMenuMarkup();$('#app').append(title);

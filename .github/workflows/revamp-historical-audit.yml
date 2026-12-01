@@ -1,0 +1,36 @@
+name: Audit historique avant publication
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exécuter tous les tests historiques sans modifier leurs assertions
+        shell: bash
+        run: |
+          mkdir -p audit-historique
+          failed=0
+          for test_file in tests/*-smoke.mjs; do
+            name="$(basename "$test_file" .mjs)"
+            if node "$test_file" > "audit-historique/$name.log" 2>&1; then
+              echo "OK $name" | tee -a audit-historique/bilan.txt
+            else
+              echo "ECHEC $name" | tee -a audit-historique/bilan.txt
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - name: Archiver les résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-historique
+          path: audit-historique/

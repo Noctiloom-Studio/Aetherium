@@ -38,7 +38,7 @@ try{
   // Chaque résolution conserve le même scénario de départ, dans un stockage de test neuf.
   await cmd('Storage.clearDataForOrigin',{origin:'http://127.0.0.1:8765',storageTypes:'local_storage'});
   await cmd('Page.navigate',{url:'http://127.0.0.1:8765/?recette='+w});await waitReady();
-  await snapshot('titre',w,h);await click('enter');await snapshot('hub',w,h);
+  await snapshot('titre',w,h);await click('titleNews');await snapshot('nouveautes',w,h);await click('titleMenu');await click('enter');await snapshot('hub',w,h);
   await click('trials');await snapshot('epreuves',w,h);await click('trial:0');await snapshot('difficultes',w,h);
   assert.equal(await evalPage("document.querySelector('[data-go=\"difficulty:ascension\"]').disabled"),true);
   await click('difficulty:aventure');assert.equal(await evalPage("document.querySelector('[data-go=\"difficulty:aventure\"]').getAttribute('aria-pressed')"),'true');

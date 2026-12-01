@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const html=readFileSync('index.html','utf8');
+const manifest=JSON.parse(readFileSync('manifest.webmanifest','utf8'));
+assert.equal(manifest.id,'/Aetherium/');
+assert.equal(manifest.start_url,'./#jouer');
+assert.equal(manifest.scope,'./');
+for(const icon of manifest.icons){const bytes=readFileSync(icon.src);assert.equal(bytes.subarray(1,4).toString(),'PNG');const [w,h]=icon.sizes.split('x').map(Number);assert.equal(bytes.readUInt32BE(16),w);assert.equal(bytes.readUInt32BE(20),h);}
+assert.ok(manifest.icons.some(i=>i.purpose==='maskable'));
+assert.ok(html.includes('manifest.webmanifest?v=arcane-launch-1'));
+assert.ok(html.indexOf('id="arcane-launch"')<html.indexOf('id="app"'));
+const art=readFileSync('assets/icons/aetherium-launch.webp');assert.equal(art.subarray(8,12).toString(),'WEBP');
+const mobileArt=readFileSync('assets/icons/aetherium-launch-mobile-v2.webp');
+assert.equal(mobileArt.subarray(8,12).toString(),'WEBP');
+assert.equal(mobileArt.readUInt16LE(26)&0x3fff,887);
+assert.equal(mobileArt.readUInt16LE(28)&0x3fff,1774);
+assert.ok(!html.includes('aetherium-launch-mobile.webp'),'Obsolete mobile artwork is not referenced');
+assert.ok(html.includes('srcset="./assets/icons/aetherium-launch-mobile-v2.webp"'));
+assert.ok(html.includes('media="(orientation: portrait)"'));
+const script=html.match(/<script id="aetherium-launch-controller">([\s\S]*?)<\/script>/)[1];
+assert.ok(!/localStorage|sessionStorage|indexedDB/.test(script));
+assert.match(html,/#arcane-launch\{position:fixed;inset:0/);
+const launchStyle=html.match(/<style id="aetherium-launch-style">([\s\S]*?)<\/style>/)[1];
+assert.ok(!/aetherium-launch(?:-mobile(?:-v2)?)?\.webp/.test(launchStyle),'No second copy of the title illustration in CSS');
+assert.equal((html.match(/class="launch-art"/g)||[]).length,1);
+assert.match(launchStyle,/@media\(orientation:portrait\)\{#arcane-launch \.launch-art\{inset:0;width:100%;height:100%;object-fit:cover/);
+assert.match(launchStyle,/@media\(orientation:portrait\)[^\n]+object-position:center top;mask-image:none/);
+assert.doesNotMatch(launchStyle,/object-fit:fill/);
+assert.ok(!/DOMContentLoaded[^\n]*enter|setTimeout\(enter/.test(script),'No automatic entry');
+function simulate(){
+ const events={},timers=[];let leaving=false;
+ const node=(name,hidden=false)=>({hidden,inert:false,events:{},addEventListener(key,fn){this.events[key]=fn;},setAttribute(){},focus(){},classList:{add(x){assert.equal(x,'is-leaving');leaving=true;}},querySelector(){return art;}});
+ const art={complete:true,naturalWidth:400,addEventListener(){}};
+ const ids=Object.fromEntries(['arcane-launch','launch-play','launch-news-open','launch-news-close','launch-menu','launch-news','launch-news-title','launch-fallback','app'].map(n=>[n,node(n,n==='arcane-launch'||n==='launch-news'||n==='launch-fallback')]));
+ runInNewContext(script,{document:{getElementById:id=>ids[id],querySelector:()=>null,readyState:'loading',addEventListener(key,fn){events[key]=fn;}},setTimeout(fn,ms){timers.push({fn,ms});}});
+ const screen=ids['arcane-launch'];assert.equal(screen.hidden,false);events.DOMContentLoaded();assert.equal(ids.app.inert,true);
+ assert.equal(timers.length,0,'No automatic dismissal, no timeout');
+ ids['launch-news-open'].events.click();assert.equal(ids['launch-news'].hidden,false);assert.equal(ids['launch-menu'].hidden,true);assert.equal(screen.hidden,false);
+ ids['launch-news-close'].events.click();assert.equal(ids['launch-news'].hidden,true);assert.equal(ids['launch-menu'].hidden,false);assert.equal(timers.length,0);
+ ids['launch-play'].events.click();assert.equal(leaving,true);assert.equal(ids.app.inert,false);assert.equal(timers.length,1);assert.equal(timers[0].ms,450);timers[0].fn();assert.equal(screen.hidden,true);
+}
+simulate();console.log('PWA title: persistent menu, news, explicit Play, app identity and save isolation verified');
