@@ -488,7 +488,8 @@ function renderProfile(){
  '<div class="profile-stats">'+stats.map(([icon,label,value])=>'<div class="profile-stat">'+uiIcon(icon)+'<span><small>'+label+'</small><strong>'+value+'</strong></span></div>').join('')+'</div>'+
  '<div class="profile-links"><button class="adventure-card" data-go="tab:ach">'+uiIcon('succes','adventure-icon')+'<span class="adventure-copy"><strong>Succès</strong><small>'+reached+' objectifs atteints dans cette session</small></span>'+uiIcon('suivant','adventure-arrow')+'</button>'+
  '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+titles.filter(t=>t.earned).length+' / '+titles.length+' titres</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
- '<div class="profile-utility-actions">'+button('Sauvegardes','backupOpen','secondary')+installAction()+'</div>'+button('Retour','profileBack','secondary');
+ '<div class="profile-utility-actions">'+button('Sauvegardes','backupOpen','secondary')+installAction()+'<a id="kofi-support" class="text-button" href="https://ko-fi.com/noctiloomstudio" target="_blank" rel="noopener noreferrer">Soutenir le studio sur Ko-fi</a></div>'+
+ '<details class="app-mode-help"><summary>Jouer sans barre de navigateur</summary><p>Android : ouvre le menu ⋮ du navigateur, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Lance ensuite Aetherium depuis son icône.</p><p>iPhone / iPad : dans Safari, utilise Partager puis « Sur l’écran d’accueil ». Lance ensuite le jeu depuis son icône.</p><p>Le plein écran direct dépend du navigateur. Il ne s’active jamais sans ton accord.</p></details>'+button('Retour','profileBack','secondary');
 }
 function showProfileTitles(){
  const titles=earnedTrialTitles(trialStats,trialRecords);

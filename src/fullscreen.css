@@ -1,0 +1,14 @@
+/* Plein écran immersif facultatif : visible sur mobile, hors application installée. */
+#immersive-toggle{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:2px solid #9c794c;border-radius:6px;background:linear-gradient(#241a31,#15101e);color:#f2d9a1;cursor:pointer}
+#immersive-toggle[hidden]{display:none!important}
+#immersive-toggle::before{content:"";width:14px;height:14px;background:
+ linear-gradient(currentColor,currentColor) 0 0/6px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 0/2px 6px no-repeat,
+ linear-gradient(currentColor,currentColor) 100% 0/6px 2px no-repeat,linear-gradient(currentColor,currentColor) 100% 0/2px 6px no-repeat,
+ linear-gradient(currentColor,currentColor) 0 100%/6px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/2px 6px no-repeat,
+ linear-gradient(currentColor,currentColor) 100% 100%/6px 2px no-repeat,linear-gradient(currentColor,currentColor) 100% 100%/2px 6px no-repeat}
+#immersive-toggle.is-exiting::before{transform:scale(.7)}
+.hud{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+@media(max-width:350px){#immersive-toggle{width:28px;height:28px}}
+#kofi-support{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:inherit}
+.app-mode-help{margin:8px 0;font-size:12px;opacity:.85}.app-mode-help summary{cursor:pointer;min-height:32px;display:flex;align-items:center}.app-mode-help p{margin:6px 0}
+@media(max-width:850px){#immersive-toggle{min-width:34px;min-height:34px}}

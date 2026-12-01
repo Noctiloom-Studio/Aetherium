@@ -22,11 +22,11 @@ assert.match(html,/<link rel="manifest" href="\.\/manifest\.webmanifest\?v=arcan
 assert.ok(html.includes('rel="apple-touch-icon" href="./assets/icons/aetherium-app-192.png"'));
 assert.ok(html.includes('apple-mobile-web-app-capable'));
 assert.ok(html.includes('id="immersive-toggle" hidden'));
-assert.ok(html.includes('class="app-mode-help"'));
+assert.ok(read('src/interface.js').includes('class="app-mode-help"'),'L’aide « jouer sans barre de navigateur » est dans le profil');
 assert.ok(html.includes('src/fullscreen.js?v=immersive-1'));
 assert.ok(html.includes('src/fullscreen.css?v=safearea-2'));
 const styles=[...html.matchAll(/href="\.\/src\/([^"?]+\.css)(?:\?[^"]*)?"/g)].map(x=>x[1]);
-assert.ok(styles.indexOf('fullscreen.css')<styles.indexOf('ui-harmony.css')&&styles.indexOf('ui-harmony.css')<styles.indexOf('compact-layout.css'),'Les adaptations des écrans suivent les règles de plein écran');
+assert.ok(styles.indexOf('interface.css')>=0&&styles.indexOf('interface.css')<styles.indexOf('fullscreen.css'),'Les marges de zone sûre du plein écran suivent la feuille de l’interface');
 assert.ok(js.includes('document.documentElement.requestFullscreen()'));
 assert.ok(js.includes('document.exitFullscreen()'));
 assert.ok(js.includes("immersiveButton.addEventListener('click'"),'Must require a user click');
@@ -35,10 +35,9 @@ assert.ok(!js.includes('localStorage'),'Fullscreen must not change saves');
 assert.ok(js.includes("window.navigator.standalone===true"));
 assert.ok(css.includes('@media(max-width:850px)'));
 assert.ok(css.includes('#immersive-toggle[hidden]{display:none!important}'));
-assert.match(css, /#app\s*>\s*header\.top\s*\{/);
-assert.ok(css.includes('calc(9px + env(safe-area-inset-top,0px))'));
+assert.match(css, /\.hud\s*\{/);
 assert.ok(css.includes('calc(4px + env(safe-area-inset-top,0px))'));
-assert.ok(css.includes('max(11px,env(safe-area-inset-left,0px))'));
-assert.ok(css.includes('max(11px,env(safe-area-inset-right,0px))'));
+assert.ok(css.includes('max(8px,env(safe-area-inset-left,0px))'));
+assert.ok(css.includes('max(8px,env(safe-area-inset-right,0px))'));
 
 console.log('AETHERIUM — installable immersive mode, fullscreen on user gesture and saves untouched OK');
