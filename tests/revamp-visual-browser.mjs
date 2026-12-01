@@ -90,6 +90,28 @@ try{
   assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),lockCoins+50);
   assert.equal(await evalPage("document.querySelectorAll('.lock-play-crystal:disabled').length"),6);
   await snapshot('serrure-ether-defaite',w,h);await click('back');
+  await click('back');await click('trial:3');await click('excavationStart');await snapshot('fouilles-interdites',w,h);
+  const excavationCoins=await evalPage("Number(document.querySelector('#coins').textContent)");
+  const guidedAction=()=>evalPage("document.querySelector('.excavation-play-cell[data-guided=true]').dataset.go");
+  assert.equal(await evalPage("document.querySelectorAll('.excavation-play-cell').length"),25);
+  await click(await guidedAction());
+  for(let i=1;i<8;i++){
+   await click('excavationProbe');
+   assert.equal(await evalPage("document.querySelectorAll('.excavation-play-cell[data-dug=true]').length"),i);
+   await click(await guidedAction());
+  }
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),excavationCoins+65);
+  assert.equal(await evalPage("document.querySelectorAll('.excavation-play-cell[data-dug=true]').length"),8);
+  assert.equal(await evalPage("document.querySelectorAll('.excavation-play-cell:disabled').length"),25);
+  await snapshot('fouilles-interdites-victoire',w,h);
+  // Nouvelle fouille déterministe : le moteur officiel produit le même site et le même piège.
+  const previousTitle=await evalPage("document.querySelector('.rune-rule strong').textContent");
+  const trap=await evalPage("(async()=>{const m=await import('./src/excavation-sites.js');const previous=m.EXCAVATION_SITES.find(s=>s.title==="+JSON.stringify(previousTitle)+");const site=m.makeExcavationSite(previous.id,()=>0);const original=Math.random;try{Math.random=()=>0;document.querySelector('[data-go=excavationStart]').click()}finally{Math.random=original}return [...site.bombs][0]})()");
+  await click('excavationValue:'+trap);
+  assert.equal(await evalPage("document.querySelectorAll('.excavation-play-cell[data-trap=true]').length"),5);
+  assert.equal(await evalPage("document.querySelectorAll('.excavation-play-cell:disabled').length"),25);
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),excavationCoins+65);
+  await snapshot('fouilles-interdites-defaite',w,h);await click('back');
   await click('tab:play');await click('expeditions');await snapshot('expeditions',w,h);await click('route:verriers');await snapshot('parcours',w,h);await click('close');
   await click('tab:play');await click('circuits');await snapshot('circuits',w,h);
   await click('tab:packs');await snapshot('boosters',w,h);await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');

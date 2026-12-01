@@ -1,3 +1,4 @@
+import {makeExcavationSite,chooseExcavationGuide} from './excavation-sites.js';
 import {makeEtherPuzzle,etherRule,evaluateEtherAttempt,etherAttemptFeedback} from './ether-lock-puzzles.js';
 import {nextMemoryRitual,buildMemoryDeck} from './memory-rituals.js';
 import {nextRuneRitual,runeExpectedAt} from './rune-rituals.js';
@@ -83,7 +84,7 @@ const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
  '<div class="trial-hero"><img src="'+mini+t[1]+'" alt=""></div>'+
  '<div class="panel trial-rules"><p>'+safe(trialObjective(state.trial,state.difficulty))+'</p></div>'+
  '<h2 class="difficulty-heading">Difficulté</h2><div class="difficulty-tiles" role="group" aria-label="Difficulté">'+difficultyModes.map(difficultyTile).join('')+'</div>'+
- '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button(state.trial<3?'Jouer':'Jouer · aperçu',['runeStart','memoryStart','lockStart'][state.trial]||'preview');};
+ '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button(state.trial<4?'Jouer':'Jouer · aperçu',['runeStart','memoryStart','lockStart','excavationStart'][state.trial]||'preview');};
 // Aperçu des parcours officiels, sans simuler une partie.
 const adventureModes={expeditions:{title:'Expéditions',subtitle:'Les Marches de Verre',art:'expeditions.webp',icon:'expeditions',items:expeditionPreviews},circuits:{title:'Circuits',subtitle:'Trois épreuves à enchaîner',art:'circuits.webp',icon:'circuits',items:circuitPreviews}};
 const modeNames={initiation:'Initiation',aventure:'Aventure',maitrise:'Maîtrise'};
@@ -382,6 +383,53 @@ function renderLockRun(){
  '<div class="lock-play-grid" role="group" aria-label="Six cristaux numérotés">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
  '<button class="btn" data-go="lockValidate" '+(r.ended||r.selected.length!==3?'disabled':'')+'>Activer le sceau</button>'+button('Nouveau mécanisme','lockStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
 }
+// Fouilles interdites : sites et sondes historiques, état de session uniquement.
+let excavationRun=null,previousExcavationSite=null;
+function startExcavationRun(){
+ const mode=state.difficulty,site=makeExcavationSite(previousExcavationSite);
+ previousExcavationSite=site.id;
+ excavationRun={mode,site,dug:new Set(),hints:0,guided:site.entrance,ended:false,won:false,artifactFound:false,status:'L’entrée sûre est repérée. Suis la lueur turquoise.'};
+ state.screen='excavationRun';render();
+}
+function digExcavation(i){
+ const r=excavationRun;if(state.screen!=='excavationRun'||!r||r.ended||!Number.isInteger(i)||i<0||i>=25||r.dug.has(i))return;
+ r.guided=null;r.dug.add(i);
+ if(r.site.bombs.has(i)){
+  r.ended=true;r.status='Une rune corrompue s’est éveillée. Les cinq pièges sont révélés.';
+ }else{
+  if(i===r.site.artifactIndex)r.artifactFound=true;
+  const target=trialRules(3,r.mode).safeTarget,adjacent=r.site.numbers[i];
+  if(r.dug.size===target){
+   r.ended=true;r.won=true;
+   const score=trialScore(3,{hints:r.hints}),earned=trialReward(trials[3][3],r.mode,score);
+   state.coins+=earned;r.status='Fouille accomplie ! '+score+'/100 · +'+earned+' Couronnes';
+  }else r.status='Dalle '+(i+1)+' : '+(adjacent?adjacent+' piège(s) voisin(s).':'aucun piège adjacent.')+' Continue la fouille.';
+ }
+ render();
+}
+function probeExcavation(){
+ const r=excavationRun;if(state.screen!=='excavationRun'||!r||r.ended)return;
+ const hint=chooseExcavationGuide(r.site,r.dug);
+ if(hint){r.hints++;r.guided=hint.index;r.status=hint.deduction?'Les dalles observées indiquent un passage sûr.':'La sonde a repéré un passage sûr.';}
+ else r.status='Tous les passages sûrs ont été explorés.';
+ render();
+}
+function renderExcavationRun(){
+ const r=excavationRun;if(!r)return renderTrial();
+ const safeCount=[...r.dug].filter(i=>!r.site.bombs.has(i)).length,target=trialRules(3,r.mode).safeTarget;
+ const cells=Array.from({length:25},(_,i)=>{
+  const trap=r.ended&&!r.won&&r.site.bombs.has(i),dug=r.dug.has(i),guided=!r.ended&&r.guided===i;
+  const revealed=dug&&!trap,artifact=revealed&&i===r.site.artifactIndex,adjacent=r.site.numbers[i];
+  const art=trap?3:revealed?(adjacent?1:[1,2,4,5,6][(i*7)%5]):0;
+  const label=trap?'Dalle '+(i+1)+' : piège runique':revealed?'Dalle '+(i+1)+' fouillée : '+(adjacent?adjacent+' piège(s) voisin(s)':'aucun piège voisin')+(artifact?' · vestige retrouvé':''):guided?'Dalle '+(i+1)+' : passage sûr repéré':'Fouiller la dalle '+(i+1);
+  return '<button class="excavation-play-cell" data-go="excavationValue:'+i+'" data-guided="'+guided+'" data-dug="'+revealed+'" data-trap="'+trap+'" aria-label="'+safe(label)+'" '+(r.ended||dug?'disabled':'')+'><span class="excavation-play-art" style="--ex:'+(art%3/2*100)+'%;--ey:'+(Math.floor(art/3)/2*100)+'%" aria-hidden="true"></span>'+(revealed&&adjacent?'<b class="excavation-clue">'+adjacent+'</b>':'')+(artifact?'<span class="excavation-artifact" aria-hidden="true">✧</span>':'')+'</button>';
+ }).join('');
+ return heading(trials[3][0],true)+'<div class="panel rune-rule"><strong>'+safe(r.site.title)+'</strong><p>'+safe(r.site.description)+'</p><p class="excavation-artifact-note">'+safe(r.artifactFound?'Vestige retrouvé : '+r.site.artifact:'Vestige facultatif · sans bonus de Couronnes')+'</p></div>'+
+ '<div class="rune-play-hud"><strong>Dalles sûres : '+safeCount+' / '+target+'</strong><span>5 pièges · Sondes : '+r.hints+'</span></div>'+
+ '<div class="progress" role="progressbar" aria-label="Dalles sûres" aria-valuemin="0" aria-valuemax="'+target+'" aria-valuenow="'+safeCount+'"><i style="width:'+safeCount/target*100+'%"></i></div>'+
+ '<div class="excavation-play-grid" role="group" aria-label="Vingt-cinq dalles, cinq pièges">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
+ '<button class="secondary excavation-probe" data-go="excavationProbe" '+(r.ended?'disabled':'')+' aria-label="Sonder un passage sûr : moins 10 points au score">Sonder un passage · −10 points</button>'+button('Nouvelle fouille','excavationStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+}
 function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
@@ -396,6 +444,7 @@ if(state.tab==='play'){
  else if(state.screen==='runeRun')s=renderRuneRun();
  else if(state.screen==='memoryRun')s=renderMemoryRun();
  else if(state.screen==='lockRun')s=renderLockRun();
+ else if(state.screen==='excavationRun')s=renderExcavationRun();
  else if(state.screen==='expeditions'||state.screen==='circuits')s=renderAdventure(state.screen);
  else s=heading('Confrontations',true)+hero('Éveille la puissance de tes cartes',mini+'confrontations-arena.svg')+button('Explorer · aperçu','preview');
 }
@@ -431,13 +480,13 @@ if(a==='revealBack'){renderReveal();return}
 if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
-if(a==='tab'){lockRun=null;clearMemoryRun();runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
+if(a==='tab'){excavationRun=null;lockRun=null;clearMemoryRun();runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
 if(a==='profileTitles'){showProfileTitles();return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
-if(a==='back'){if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='back'){if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){if(['initiation','aventure','maitrise'].includes(v)){state.difficulty=v;render()}return}
@@ -449,6 +498,9 @@ if(a==='memoryValue'){playMemory(Number(v));return}
 if(a==='lockStart'){if(state.tab==='play'&&state.trial===2&&['trial','lockRun'].includes(state.screen))startLockRun();return}
 if(a==='lockValue'){selectLockCrystal(Number(v));return}
 if(a==='lockValidate'){validateLock();return}
+if(a==='excavationStart'){if(state.tab==='play'&&state.trial===3&&['trial','excavationRun'].includes(state.screen))startExcavationRun();return}
+if(a==='excavationValue'){digExcavation(Number(v));return}
+if(a==='excavationProbe'){probeExcavation();return}
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.length){state.pack=i;render()}return}

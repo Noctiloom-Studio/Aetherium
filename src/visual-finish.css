@@ -116,3 +116,18 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
 .lock-play-crystal[aria-pressed=true] { border-color:#f6d69d; background:radial-gradient(ellipse,#6a4e63,#36283d); box-shadow:inset 0 0 0 1px #e6c58e; }
 @media(max-height:740px){.lock-play-dial { width:52px; }.lock-target { font-size:22px; }.lock-crystal-art { width:min(100%,43px); }.lock-play-hud { gap:6px; padding:4px; }}
 @media(max-height:520px){.lock-play-grid { min-height:105px; }.lock-crystal-art { width:min(100%,28px); }}
+
+/* Fouilles interdites : dalles et vestiges issus de l'atlas historique. */
+.excavation-play-grid { flex:1 1 0; min-height:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(5,minmax(0,1fr)); gap:4px; }
+.excavation-play-cell { position:relative; display:grid; place-items:center; min-width:0; min-height:0; padding:2px; overflow:hidden; border:1px solid #977749; border-radius:4px; background:#241b2d; color:var(--ui-or-clair); }
+.excavation-play-cell:disabled { opacity:1; }
+.excavation-play-art { display:block; width:min(100%,48px); aspect-ratio:1; background:url('../assets/minigames/excavation-atlas.webp') var(--ex) var(--ey)/300% 300% no-repeat; }
+.excavation-play-cell[data-guided=true] { border-color:#87e8da; box-shadow:inset 0 0 0 1px #87e8da,0 0 6px #87e8da55; }
+.excavation-play-cell[data-dug=true] { border-color:#b9a784; background:#2b3840; }
+.excavation-play-cell[data-trap=true] { border-color:#e69595; background:#4d2638; }
+.excavation-clue { position:absolute; bottom:2px; right:3px; min-width:16px; padding:1px 3px; border-radius:3px; background:#1b1427; color:#f9dca8; font: bold 12px/1.1 system-ui; }
+.excavation-artifact { position:absolute; top:2px; left:3px; color:#b8f4e3; font: bold 14px/1 system-ui; text-shadow:0 1px 3px #000; }
+.excavation-artifact-note { color:var(--ui-or-clair)!important; font-size:11px!important; }
+.excavation-probe { flex:none; }
+@media(max-height:740px){.excavation-play-art { width:min(100%,32px); }.excavation-artifact-note { font-size:10px!important; }}
+@media(max-height:520px){.excavation-play-grid { min-height:170px; }.excavation-play-art { width:min(100%,24px); }}
