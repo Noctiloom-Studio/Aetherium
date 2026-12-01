@@ -1,3 +1,7 @@
+import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
+import {createSaveSession,parseStoredSave} from './save-session.js';
+import {loadHistoricalState} from './historical-state.js';
+import {recordRecentFind} from './living-archives.js';
 import {succesAcquis} from './noctiloom-succes.js';
 import {emptyTrialRecords,recordPersonalBest,recordMetricLabel} from './trial-records.js';
 import {trialChallengesFor} from './trial-challenges.js';
@@ -36,9 +40,12 @@ const trials=[
 ['Fouilles interdites','fouilles-interdites-768.webp','Ouvre dix cases sans déclencher les cinq pièges cachés.',65],
 ['Laboratoire arcanique','laboratoire-arcanique.webp','Déduis deux ingrédients du nom de chaque potion et mémorise les mélanges réussis.',60]];
 const packs=[['origines','Origines','origines-unified-v5.webp'],['reflets-brises','Les Reflets brisés','reflets-brises-unified-v5.webp'],['au-dela-du-verre','Au-delà du Verre','au-dela-du-verre-unified-v5.webp']];
-const state={tab:'play',screen:'home',pack:0,coins:300,dust:0,owned:new Set(),opened:0,page:0,filter:'all',group:'all',section:'cards',difficulty:'initiation',trial:0};
-const sessionInventory=createSessionInventory();
-let trialStats=emptyTrialStats(),trialRecords=emptyTrialRecords(),sessionWins=0,sessionEarned=0,equippedTitle=null,milestoneClaims={};
+const SAVE=GAME_SAVE_KEY;
+const saveCardIds=CARDS.map(c=>c.id),saveSession=createSaveSession(()=>localStorage,saveCardIds),restoredState=loadHistoricalState(saveSession);
+if(DEV_PREVIEW)document.title='[DEV] '+document.title;
+const state={tab:'play',screen:'home',pack:0,coins:restoredState.coins,dust:restoredState.dust,owned:new Set(Object.keys(restoredState.owned).map(Number)),opened:restoredState.opened,page:0,filter:'all',group:'all',section:'cards',difficulty:restoredState.difficulty,trial:0};
+const sessionInventory={owned:restoredState.owned,shiny:restoredState.shiny,finishCounts:restoredState.finishCounts};
+let trialStats=restoredState.trialStats,trialRecords=restoredState.trialRecords,sessionWins=restoredState.wins,sessionEarned=restoredState.earned,equippedTitle=restoredState.titleId,milestoneClaims=restoredState.collectionMilestones,recentFinds=restoredState.recentFinds;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const heading=(t,back=false)=>'<div class="heading">'+(back?'<button class="back" data-go="back" aria-label="Retour">‹</button>':'')+'<h1>'+safe(t)+'</h1></div>';
 const button=(t,a,cls='btn')=>'<button class="'+cls+'" data-go="'+a+'">'+safe(t)+'</button>';
@@ -105,7 +112,7 @@ const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
  '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button('Records et médailles','trialMedals:'+state.trial,'secondary')+button('Jouer',['runeStart','memoryStart','lockStart','excavationStart','alchemyStart'][state.trial]);};
 // Aperçu des parcours officiels, sans simuler une partie.
 // Les moteurs d'origine sont les seules sources de progression des parcours.
-let expeditionState=emptyExpedition(),circuitSession=createCircuitSession(),routeContext=null,signatureChromatic=false;
+let expeditionState={...restoredState.expedition,armed:false},circuitSession=createCircuitSession(),routeContext=null,signatureChromatic=restoredState.shiny[72]===true;
 const modeNames={initiation:'Initiation',aventure:'Aventure',maitrise:'Maîtrise'};
 const adventureModes={
  expeditions:{title:'Expéditions',subtitle:'Les Marches de Verre',art:'expeditions.webp',icon:'expeditions',items:EXPEDITION_ROUTES.map(r=>({...r,title:r.name,games:r.stages.map(s=>s.game)}))},
@@ -183,8 +190,8 @@ function recordRouteVictory(game,mode,score){
   // Adaptation en mémoire : le moteur historique attend des dictionnaires, pas un Set.
   const award=awardFinaleCard(sessionInventory,result);
   synchronizeFinishCounts(sessionInventory);
-  if(award.normal)state.owned.add(72);
-  if(award.chromatic)signatureChromatic=true;
+  if(award.normal){state.owned.add(72);recentFinds=recordRecentFind(recentFinds,72,'new');}
+  if(award.chromatic){signatureChromatic=true;recentFinds=recordRecentFind(recentFinds,72,'chromatic');}
  }else{
   const result=circuitSession.victory(game,mode,score,expeditionState.armed);if(!result.advanced)return;
  }
@@ -205,7 +212,7 @@ function renderExpeditionDetail(){
   return lead+'<div class="adventure-hero route-live-hero"><img src="'+mini+'expeditions.webp" alt=""><h2>'+safe(r.fragment)+'</h2></div>'+
   '<div class="panel route-live-story"><strong>Fragment retrouvé</strong><p>'+safe(r.ending)+'</p>'+(vow?'<p>'+safe(vow.ending)+'</p>':'')+'</div>'+
   (signature?'<div class="panel route-live-story"><strong>Cœur des Marches'+(signatureChromatic?' · Chromatique':'')+'</strong><p>Signature obtenue dans cette session'+(signatureChromatic?'.':' · rejouable en Maîtrise pour la Chromatique.')+'</p></div>':'')+
-  button('Autres expéditions','routeList')+'<p class="preview-note">Fragments et récompenses de session uniquement.</p>';
+  button('Autres expéditions','routeList')+'<p class="preview-note">Fragments et récompenses enregistrés localement.</p>';
  }
  const finalChoice=r.id===FINALE_ID&&c.step===3;
  const vows=finalChoice?'<div class="route-vows">'+FINALE_VOWS.map(vow=>'<button class="adventure-card" data-go="routeVow:'+vow.id+'" aria-pressed="'+(c.choice===vow.id)+'"><span class="adventure-copy"><strong>'+safe(vow.name)+'</strong><small>'+safe(vow.text)+'</small></span></button>').join('')+'</div>':'';
@@ -213,7 +220,7 @@ function renderExpeditionDetail(){
  '<div class="adventure-hero route-live-hero"><img src="'+mini+trials[v.stage.game][1]+'" alt=""><h2>'+safe(v.stage.title)+'</h2></div>'+
  '<div class="panel route-live-story"><p>'+safe(c.step?r.stages[c.step-1].after:r.prologue)+'</p><p>'+safe(v.stage.text)+'</p></div>'+
  (finalChoice?vows:routeProgress(games,c.step))+
- '<button class="btn" data-go="routePlay:expeditions" '+(finalChoice&&!c.choice?'disabled':'')+'>Rejoindre l’épreuve</button>'+button('Quitter le parcours','routeLeave:expeditions','secondary')+'<p class="preview-note">Progression de session uniquement.</p>';
+ '<button class="btn" data-go="routePlay:expeditions" '+(finalChoice&&!c.choice?'disabled':'')+'>Rejoindre l’épreuve</button>'+button('Quitter le parcours','routeLeave:expeditions','secondary')+'<p class="preview-note">Progression enregistrée localement.</p>';
 }
 function renderCircuitDetail(){
  const v=circuitSession.view();if(!v)return renderAdventure('circuits');
@@ -250,7 +257,7 @@ function renderPacks(){
  '<div class="pack-caption"><h2>'+safe(p[1])+'</h2><p>5 cartes par booster · '+discovered+' / '+pool.length+' cartes du paquet découvertes</p></div>'+
  (p[0]==='au-dela-du-verre'?'<p class="pack-signature">La Signature se gagne en expédition, pas en booster.</p>':'')+
  '<button class="btn pack-open" data-go="open" '+(state.coins<PACK_PRICE?'disabled':'')+'>Ouvrir '+uiIcon('couronne')+' '+PACK_PRICE+'</button>'+
- button('Consulter la collection','packContents','secondary')+'<p class="preview-note">Tirage de démonstration · sans sauvegarde</p>';
+ button('Consulter la collection','packContents','secondary')+'<p class="preview-note">Tirage enregistré localement</p>';
 }
 function renderCollectionCards(){
  const group=CARDS.filter(c=>state.group==='all'||c.series===state.group),p=codexProgress(group,sessionInventory.owned,sessionInventory.shiny),filtered=visibleCollection();
@@ -306,7 +313,7 @@ function renderReveal(){
  enableHolographicInspection(null);
  const cards=lastReveal.map((d,i)=>{const c=CARD_BY_ID.get(d.id);return '<div class="reveal-slot"><button class="card reveal-finished-card" data-rarity="'+safe(c.rarity)+'" data-go="revealInspect:'+i+'"><span class="card-name">'+safe(c.name)+'</span>'+finishArt(c,d.finish)+'<small>'+safe(finishNames[d.finish])+' · '+(d.isNew?'Nouvelle':'+'+d.dustGain+' Éclats')+'</small></button></div>';}).join('');
  const summary=lastDrawSummary;
- modal('Cartes révélées','<div class="reveal-emblem">'+uiIcon('coffre')+'</div><div class="rewards reveal-grid">'+cards+'</div><p class="draw-summary">'+summary.newCount+' nouvelle(s) · '+summary.duplicates+' doublon(s) · +'+summary.dustEarned+' Éclats</p><p>Tirage de session · sans sauvegarde.</p>'+button('Récupérer','close'));
+ modal('Cartes révélées','<div class="reveal-emblem">'+uiIcon('coffre')+'</div><div class="rewards reveal-grid">'+cards+'</div><p class="draw-summary">'+summary.newCount+' nouvelle(s) · '+summary.duplicates+' doublon(s) · +'+summary.dustEarned+' Éclats</p><p>Tirage enregistré localement.</p>'+button('Récupérer','close'));
 }
 // Codex : le catalogue des saisons reste la source de vérité.
 let codexSeason=SEASONS[0].id,forgeMode='discovery',forgePage=0,forgeRarity='all';
@@ -328,7 +335,7 @@ function renderCodex(){
  '<p class="codex-summary">'+(cards.length?owned+' / '+cards.length+' cartes découvertes':'Saison en préparation · aucune carte publiée')+'</p>'+
  '<div class="codex-chapters">'+rows+'</div>'+(season.id==='marches-de-verre'?button('Journal des découvertes','journalOpen','secondary'):'')+(cards.length?'<div class="codex-finish-summary">'+FINISH_KEYS.map(f=>{const p=finishObjective(cards,sessionInventory.finishCounts,f);return '<span>'+safe(FINISHES[f].label)+' <strong>'+p.unique+'/'+p.total+'</strong></span>'}).join('')+'</div>':'');
 }
-let pendingForge=null,forgeGoal=null;
+let pendingForge=null,forgeGoal=restoredState.goalId;
 function forgeCost(c,mode=forgeMode){return mode==='discovery'?getCraftCost(c):getFinishCraftCost(c,mode);}
 function forgeRecipes(){
  return CARDS.filter(c=>(forgeMode==='discovery'?(!state.owned.has(c.id)&&getCraftCost(c)!==null):canCraftFinish(sessionInventory,c,forgeMode))&&
@@ -339,13 +346,13 @@ function renderForge(){
  const list=forgeRecipes(),pages=Math.max(1,Math.ceil(list.length/4));forgePage=Math.max(0,Math.min(forgePage,pages-1));
  const goal=CARD_BY_ID.get(forgeGoal),goalCost=goal?getCraftCost(goal):null;
  return '<div class="adventure-hero forge-hero"><img src="'+mini+'laboratoire-arcanique.webp" alt=""><h2>La Forge arcanique</h2></div>'+
- '<div class="forge-wallet">'+uiIcon('eclat')+'<strong>'+state.dust+' Éclats</strong><small>Solde de session</small></div>'+
+ '<div class="forge-wallet">'+uiIcon('eclat')+'<strong>'+state.dust+' Éclats</strong><small>Solde local</small></div>'+
  (goal?'<button class="forge-goal" data-go="forgeGoalOpen">'+uiIcon('etoile')+'<span><strong>Objectif : '+safe(goal.name)+'</strong><small>'+Math.min(state.dust,goalCost)+' / '+goalCost+' Éclats</small></span></button>':'')+
  '<div class="forge-controls"><select id="forge-mode" class="select" aria-label="Recette">'+forgeModes.map(([id,label])=>'<option value="'+id+'" '+(forgeMode===id?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
  '<select id="forge-rarity" class="select" aria-label="Rareté"><option value="all" '+(forgeRarity==='all'?'selected':'')+'>Toutes les raretés</option>'+Object.entries(RARITIES).map(([id,r])=>'<option value="'+id+'" '+(forgeRarity===id?'selected':'')+'>'+safe(r.label)+'</option>').join('')+'</select></div>'+
  (list.length?'<div class="forge-recipes">'+list.slice(forgePage*4,forgePage*4+4).map(c=>{const cost=forgeCost(c);return '<button class="forge-recipe" data-go="forgeRecipe:'+c.id+'" data-affordable="'+(state.dust>=cost)+'"><img class="forge-thumb" src="'+(CARD_ART[c.id]?.thumbnail||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><span class="forge-name"><strong>'+safe(c.name)+'</strong><small>'+safe(RARITIES[c.rarity].label)+(state.dust>=cost?' · Disponible':' · Éclats insuffisants')+'</small></span><span class="forge-cost">'+uiIcon('eclat')+cost+'</span></button>';}).join('')+'</div>':'<div class="collection-empty">'+uiIcon('forge')+'<p>'+(forgeMode==='discovery'?'Aucune carte manquante pour ce filtre.':'Aucune finition manquante accessible pour ce filtre.')+'</p></div>')+
  '<div class="pager"><button data-go="forgePage:-1" '+(forgePage===0?'disabled':'')+' aria-label="Page précédente">‹ Préc.</button><span>'+ (forgePage+1)+' / '+pages+'</span><button data-go="forgePage:1" '+(forgePage>=pages-1?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button></div>'+
- '<p class="preview-note">Fabrication sans hasard · Signature réservée à la finale · session temporaire.</p>';
+ '<p class="preview-note">Fabrication sans hasard · Signature réservée à la finale · sauvegarde locale.</p>';
 }
 function showForgeRecipe(id){
  const c=forgeRecipes().find(card=>card.id===id);if(!c)return;
@@ -361,6 +368,7 @@ function confirmForge(){
  const result=forgeSessionCard(state,sessionInventory,id,mode),c=CARD_BY_ID.get(id);
  if(!result.ok){modal('Fabrication indisponible','<p>'+safe(result.reason)+'</p>'+button('Fermer','close','secondary'));return;}
  if(forgeGoal===id)forgeGoal=null;
+ recentFinds=recordRecentFind(recentFinds,id,result.finish==='chromatic'?'chromatic':'forge');
  dialog.close();render();
  modal('Fabrication réussie','<div class="recto-host recto-host-modal" data-recto-id="'+id+'" data-recto-finish="'+result.finish+'"></div><p>'+safe(c.name)+' · '+safe(FINISHES[result.finish].label)+'</p><p>−'+result.cost+' Éclats · Solde : '+state.dust+'</p>'+button('Voir dans la Collection','forgeInspect:'+id)+button('Continuer à forger','close','secondary'));
  const front=mountOfficialRecto(dialog.querySelector('.recto-host'));
@@ -434,7 +442,7 @@ function renderAchievements(){
  return heading('Les Succès')+'<div class="achievement-summary">'+uiIcon('succes')+'<div><strong>'+reached+' / '+achievementPreviews.length+'</strong><small>Objectifs atteints dans cet aperçu</small><div class="progress" role="progressbar" aria-label="Objectifs atteints" aria-valuemin="0" aria-valuemax="'+achievementPreviews.length+'" aria-valuenow="'+reached+'"><i style="width:'+reached/achievementPreviews.length*100+'%"></i></div></div></div>'+
  '<select class="select" id="achievement-filter" aria-label="Catégorie de succès">'+[['all','Tous les succès'],['collection','Collection et finitions'],['boosters','Boosters'],['trials','Épreuves'],['adventures','Aventures et autres']].map(([id,label])=>'<option value="'+id+'" '+(achievementFilter===id?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
  '<div class="achievement-list">'+rows+'</div><div class="pager"><button data-go="achievementPage:-1" '+(achievementPage===0?'disabled':'')+' aria-label="Page précédente">‹ Préc.</button><span>Page '+(achievementPage+1)+' / '+pages+'</span><button data-go="achievementPage:1" '+(achievementPage>=pages-1?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button></div>'+
- '<p class="preview-note">Session temporaire · aucun succès transmis à la plateforme.</p>';
+ '<p class="preview-note">Succès locaux · aucun envoi à la plateforme.</p>';
 }
 function showAchievement(id){
  const a=achievementPreviews.find(a=>a.id===id);if(!a)return;
@@ -444,11 +452,11 @@ function showAchievement(id){
 function renderProfile(){
  const reached=earnedAchievements().size,titles=earnedTrialTitles(trialStats,trialRecords),equipped=titles.find(t=>t.id===equippedTitle&&t.earned);
  const stats=[['collection','Cartes découvertes',state.owned.size+' / '+CARDS.length],['boosters','Boosters ouverts',state.opened],['couronne','Couronnes',state.coins],['eclat','Éclats',state.dust],['jouer','Victoires',sessionWins],['etoile','Couronnes gagnées',sessionEarned]];
- return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>'+safe(equipped?.name||'Profil de démonstration')+'</strong><small>Session temporaire · profil non connecté</small></div>'+
+ return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>'+safe(equipped?.name||'Profil de démonstration')+'</strong><small>'+(DEV_PREVIEW?'Développement · sauvegarde isolée':'Sauvegarde locale')+'</small></div>'+
  '<div class="profile-stats">'+stats.map(([icon,label,value])=>'<div class="profile-stat">'+uiIcon(icon)+'<span><small>'+label+'</small><strong>'+value+'</strong></span></div>').join('')+'</div>'+
  '<div class="profile-links"><button class="adventure-card" data-go="tab:ach">'+uiIcon('succes','adventure-icon')+'<span class="adventure-copy"><strong>Succès</strong><small>'+reached+' objectifs atteints dans cette session</small></span>'+uiIcon('suivant','adventure-arrow')+'</button>'+
  '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+titles.filter(t=>t.earned).length+' / '+titles.length+' titres</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
- '<p class="preview-note">Aucune donnée de compte ou de sauvegarde n’est lue ni modifiée.</p>'+button('Retour','profileBack','secondary');
+ button('Sauvegardes','backupOpen','secondary')+button('Retour','profileBack','secondary');
 }
 function showProfileTitles(){
  const titles=earnedTrialTitles(trialStats,trialRecords);
@@ -513,7 +521,7 @@ function renderRuneRun(){
  '<div class="rune-play-hud"><strong>'+safe(next)+'</strong><span>Erreurs : '+r.errors+' / '+limit+'</span></div>'+
  '<div class="progress" role="progressbar" aria-label="Runes activées" aria-valuemin="0" aria-valuemax="12" aria-valuenow="'+r.step+'"><i style="width:'+r.step/12*100+'%"></i></div>'+
  '<div class="rune-play-grid">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
- trialRestart('Nouvelle grille','runeStart')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+ trialRestart('Nouvelle grille','runeStart')+'<p class="preview-note">Progression locale · '+(DEV_PREVIEW?'sauvegarde DEV isolée':'sauvegarde du jeu')+'.</p>';
 }
 // Adaptateur Mémoire ancienne : disposition et score historiques, état de session uniquement.
 let memoryRun=null,previousMemoryRitual=null,memoryTimer=null;
@@ -570,7 +578,7 @@ function renderMemoryRun(){
  '<div class="rune-play-hud"><strong>Paires : '+pairs+' / 8</strong><span>Coups : '+r.moves+(limit===null?'':' / '+limit)+' · Erreurs : '+r.mistakes+'</span></div>'+
  '<div class="memory-fresco-preview" role="group" aria-label="Fresque : '+pairs+' fragments sur 8"><div>'+fresco+'</div></div>'+
  '<div class="memory-play-grid" role="group" aria-label="Seize tablettes à associer">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
- trialRestart('Nouvelle table','memoryStart')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+ trialRestart('Nouvelle table','memoryStart')+'<p class="preview-note">Progression locale · '+(DEV_PREVIEW?'sauvegarde DEV isolée':'sauvegarde du jeu')+'.</p>';
 }
 // Serrure d'Éther : moteur historique et récompenses de session uniquement.
 let lockRun=null;
@@ -611,7 +619,7 @@ function renderLockRun(){
  return heading(trials[2][0],true)+'<div class="lock-play-hud panel"><span class="lock-play-dial" data-result="'+(r.ended?(r.won?'won':'lost'):'pending')+'" aria-hidden="true"></span><div><small>Objectif du sceau</small><strong class="lock-target">'+p.target+'</strong><span>Somme : '+sum+' / '+p.target+' · Essais : '+(limit-r.tries)+' / '+limit+'</span><div class="lock-play-slots" aria-label="Cristaux sélectionnés">'+slots+'</div></div></div>'+
  '<div class="panel rune-rule"><strong>Règle du sceau</strong><p>'+safe(etherRule(p))+'</p></div>'+
  '<div class="lock-play-grid" role="group" aria-label="Six cristaux numérotés">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
- '<button class="btn" data-go="lockValidate" '+(r.ended||r.selected.length!==3?'disabled':'')+'>Activer le sceau</button>'+trialRestart('Nouveau mécanisme','lockStart')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+ '<button class="btn" data-go="lockValidate" '+(r.ended||r.selected.length!==3?'disabled':'')+'>Activer le sceau</button>'+trialRestart('Nouveau mécanisme','lockStart')+'<p class="preview-note">Progression locale · '+(DEV_PREVIEW?'sauvegarde DEV isolée':'sauvegarde du jeu')+'.</p>';
 }
 // Fouilles interdites : sites et sondes historiques, état de session uniquement.
 let excavationRun=null,previousExcavationSite=null;
@@ -658,11 +666,11 @@ function renderExcavationRun(){
  '<div class="rune-play-hud"><strong>Dalles sûres : '+safeCount+' / '+target+'</strong><span>5 pièges · Sondes : '+r.hints+'</span></div>'+
  '<div class="progress" role="progressbar" aria-label="Dalles sûres" aria-valuemin="0" aria-valuemax="'+target+'" aria-valuenow="'+safeCount+'"><i style="width:'+safeCount/target*100+'%"></i></div>'+
  '<div class="excavation-play-grid" role="group" aria-label="Vingt-cinq dalles, cinq pièges">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
- '<button class="secondary excavation-probe" data-go="excavationProbe" '+(r.ended?'disabled':'')+' aria-label="Sonder un passage sûr : moins 10 points au score">Sonder un passage · −10 points</button>'+trialRestart('Nouvelle fouille','excavationStart')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+ '<button class="secondary excavation-probe" data-go="excavationProbe" '+(r.ended?'disabled':'')+' aria-label="Sonder un passage sûr : moins 10 points au score">Sonder un passage · −10 points</button>'+trialRestart('Nouvelle fouille','excavationStart')+'<p class="preview-note">Progression locale · '+(DEV_PREVIEW?'sauvegarde DEV isolée':'sauvegarde du jeu')+'.</p>';
 }
 // Laboratoire : catalogue et règles historiques, découvertes en mémoire uniquement.
 const alchemyIngredients=['Mousse','Soleil','Cristal','Lune','Fleur','Givre'];
-let alchemyRun=null,alchemyKnown=[],alchemyTimer=null,alchemySession=0,grimoirePage=0;
+let alchemyRun=null,alchemyKnown=restoredState.alchemyKnown,alchemyTimer=null,alchemySession=0,grimoirePage=0;
 function clearAlchemyRun(){
  if(alchemyTimer!==null)clearTimeout(alchemyTimer);
  alchemyTimer=null;alchemyRun=null;
@@ -721,7 +729,7 @@ function renderAlchemyRun(){
  '<div class="progress" role="progressbar" aria-label="Potions réussies" aria-valuemin="0" aria-valuemax="3" aria-valuenow="'+r.round+'"><i style="width:'+r.round/3*100+'%"></i></div>'+
  '<div class="alchemy-play-grid" role="group" aria-label="Six ingrédients">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
  '<button class="btn" data-go="alchemyMix" '+(r.ended||r.busy||r.selected.length!==r.required?'disabled':'')+'>Mélanger</button>'+
- '<div class="alchemy-play-actions">'+button('Grimoire '+alchemyKnown.length+'/20','alchemyGrimoire','secondary')+trialRestart('Nouvelle session','alchemyStart')+'</div><p class="preview-note">Gains et recettes de session · sans sauvegarde.</p>';
+ '<div class="alchemy-play-actions">'+button('Grimoire '+alchemyKnown.length+'/20','alchemyGrimoire','secondary')+trialRestart('Nouvelle session','alchemyStart')+'</div><p class="preview-note">Gains et recettes enregistrés localement.</p>';
 }
 function showAlchemyGrimoire(){
  const pages=Math.ceil(alchemyRecipes.length/5);
@@ -777,7 +785,69 @@ function renderArenaBattle(){
 }
 function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
+// L'état persistant conserve exactement les champs historiques ; les circuits et l'UI restent temporaires.
+function persistentState(){
+ if(forgeGoal!==null&&state.owned.has(forgeGoal))forgeGoal=null;
+ synchronizeFinishCounts(sessionInventory);
+ return {coins:state.coins,dust:state.dust,wins:sessionWins,earned:sessionEarned,opened:state.opened,
+  owned:sessionInventory.owned,shiny:sessionInventory.shiny,finishCounts:sessionInventory.finishCounts,
+  goalId:forgeGoal,difficulty:state.difficulty,trialStats,trialRecords,collectionMilestones:milestoneClaims,
+  recentFinds,alchemyKnown,titleId:equippedTitle,expedition:expeditionState};
+}
+let saveNotice='',backupBusy=false,backupPending=null;
+function showSaveWarning(message=''){
+ saveNotice=message;const warning=$('#save-warning');warning.textContent=message;warning.hidden=!message;
+}
+function persistProgress(){
+ try{const snapshot=persistentState();validateSaveState(snapshot,saveCardIds);saveSession.write(snapshot);showSaveWarning();}
+ catch(error){showSaveWarning(error.message);}
+}
+window.addEventListener('storage',event=>{
+ if(event.key!==null&&event.key!==SAVE)return;
+ try{saveSession.assertCurrent()}catch(error){showSaveWarning(error.message)}
+});
+function backupMessage(message){const el=$('#backup-status');if(el)el.textContent=message;}
+function showBackup(){
+ backupPending=null;
+ let previous=false;try{previous=localStorage.getItem(PREVIOUS_SAVE_KEY)!==null}catch{}
+ modal('Sauvegardes','<p>'+safe(DEV_PREVIEW?'Espace DEV isolé : les sauvegardes de production ne sont ni lues ni modifiées.':'Sauvegarde locale de ton aventure.')+'</p><p id="backup-status" role="status">'+safe(saveNotice||'Les fichiers restent sur ton appareil.')+'</p>'+
+ '<button class="btn" data-go="backupExport">'+(saveSession.needsRecovery?'Télécharger les données brutes':'Télécharger ma sauvegarde')+'</button>'+
+ button('Importer une sauvegarde','backupImport','secondary')+'<input id="backup-file" type="file" accept=".json,application/json" hidden>'+
+ '<button class="secondary" data-go="backupRestore" '+(!previous?'disabled':'')+'>Restaurer avant le dernier import</button>'+button('Fermer','close','secondary'));
+}
+async function exportSave(){
+ if(backupBusy)return;backupBusy=true;
+ try{
+  const recovery=saveSession.needsRecovery;
+  const json=recovery?saveSession.raw:await createBackup(persistentState(),saveCardIds);
+  const url=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;
+  link.download=(DEV_PREVIEW?'DEV-':'')+(recovery?'Aetherium-recuperation-brute-':'Aetherium-sauvegarde-')+new Date().toISOString().slice(0,10)+(recovery?'.txt':'.json');
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  backupMessage(recovery?'Données brutes conservées.':'Fichier préparé.');
+ }catch(error){backupMessage(error.message)}finally{backupBusy=false}
+}
+async function prepareBackup(file){
+ if(!file||backupBusy)return;backupBusy=true;backupPending=null;
+ try{
+  if(file.size>MAX_BACKUP_SIZE)throw Error('Fichier trop volumineux (maximum : 1 Mo).');
+  const parsed=await decodeBackup(await file.text(),saveCardIds);
+  backupPending=parsed;
+  modal('Confirmer l’import','<p>'+safe(new Date(parsed.createdAt).toLocaleString('fr-FR'))+'</p><p>'+parsed.stats.cards+' cartes · '+parsed.stats.chromatic+' Chromatiques</p><p>'+parsed.stats.crowns+' Couronnes · '+parsed.stats.shards+' Éclats · '+parsed.stats.opened+' boosters</p><p>Remplacer la progression locale ? La sauvegarde actuelle sera conservée pour annuler cet import.</p><p id="backup-status" role="status"></p>'+button('Confirmer le remplacement','backupConfirm')+button('Annuler','backupOpen','secondary'));
+ }catch(error){backupMessage(error.message)}finally{backupBusy=false}
+}
+function confirmBackup(){
+ if(!dialog.open||!backupPending)return;
+ const parsed=backupPending;backupPending=null;
+ try{saveSession.assertCurrent();installImportedSave(localStorage,parsed.state);window.location.reload()}
+ catch(error){backupMessage(error.message)}
+}
+function confirmRestore(){
+ try{saveSession.assertCurrent();parseStoredSave(localStorage.getItem(PREVIOUS_SAVE_KEY),saveCardIds);restorePreviousSave(localStorage);window.location.reload()}
+ catch(error){backupMessage(error.message)}
+}
 function render(){
+persistProgress();
 $('#coins').textContent=state.coins;$('#dust').textContent=state.dust;
 nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?'aria-current="page"':'')+'><img class="navIcon" src="./assets/ui-v2/hd/icons/'+['jouer','boosters','collection','succes'][i]+'.png" alt="">'+t+'</button>').join('');
 if(state.screen==='profile'){stage.innerHTML=renderProfile();stage.scrollTop=0;return}
@@ -822,6 +892,7 @@ function inspectReveal(index){
  enableHolographicInspection(front?.classList.contains('recto-lab-holographic')?front:null);
 }
 document.addEventListener('change',e=>{
+ if(e.target.id==='backup-file'){const file=e.target.files?.[0];e.target.value='';prepareBackup(file);return;}
  if(e.target.id==='collection-finish'){collectionFinish=e.target.value==='all'||FINISH_KEYS.includes(e.target.value)?e.target.value:'all';state.page=0;render()}
  if(state.screen==='confrontations'&&e.target.matches('[data-arena-role]')){const role=allianceRoles[Number(e.target.dataset.arenaRole)],id=Number(e.target.value);if(role){if(ownedAllianceCards().some(c=>c.id===id&&c.type===role))alliance[role]=id;else delete alliance[role];render()}}
  if(state.screen==='confrontations'&&e.target.id==='arena-rank'){const rank=Number(e.target.value);if(Number.isInteger(rank)&&enemies[rank]){battleRank=rank;render()}}
@@ -831,7 +902,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='forge-rarity'&&(e.target.value==='all'||Object.hasOwn(RARITIES,e.target.value))){forgeRarity=e.target.value;forgePage=0;render()}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b||b.disabled)return;const [a,v]=b.dataset.go.split(':');
-if(a==='close'){pendingForge=null;lastReveal=null;lastDrawSummary=null;enableHolographicInspection(null);dialog.close();return}
+if(a==='close'){backupPending=null;pendingForge=null;lastReveal=null;lastDrawSummary=null;enableHolographicInspection(null);dialog.close();return}
 if(a==='revealBack'){renderReveal();return}
 if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
@@ -846,6 +917,12 @@ if(a==='tab'){arenaBattle=null;pauseRoute();clearTrialBoards();inspectedCard=nul
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
 if(a==='profileTitles'){showProfileTitles();return}
+if(a==='backupOpen'){showBackup();return}
+if(a==='backupExport'){exportSave();return}
+if(a==='backupImport'){if(!backupBusy)$('#backup-file')?.click();return}
+if(a==='backupConfirm'){confirmBackup();return}
+if(a==='backupRestore'){modal('Restaurer la sauvegarde précédente','<p>La progression actuelle sera remplacée par celle précédant le dernier import.</p><p id="backup-status" role="status"></p>'+button('Confirmer la restauration','backupRestoreConfirm')+button('Annuler','backupOpen','secondary'));return}
+if(a==='backupRestoreConfirm'){confirmRestore();return}
 if(a==='titleEquip'){equippedTitle=toggleEquippedTitle(equippedTitle,Number(v),trialStats,trialRecords);render();showProfileTitles();return}
 if(a==='trialMedals'){showTrialMedals(Number(v));return}
 if(a==='journalOpen'){showJournal();return}
@@ -886,7 +963,7 @@ if(a==='arenaBack'){if(state.screen==='arenaBattle'){arenaBattle=null;state.scre
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.length){state.pack=i;render()}return}
-if(a==='open'){if(dialog.open)return;const draw=collectSessionPack(state,sessionInventory,packs[state.pack][0]);if(!draw)return;lastDrawSummary=draw;lastReveal=draw.results;render();renderReveal();return}
+if(a==='open'){if(dialog.open)return;const priorShiny={...sessionInventory.shiny};const draw=collectSessionPack(state,sessionInventory,packs[state.pack][0]);if(!draw)return;for(const d of draw.results){const firstChromatic=d.finish==='chromatic'&&!priorShiny[d.id];if(firstChromatic||d.isNew)recentFinds=recordRecentFind(recentFinds,d.id,firstChromatic?'chromatic':'new');if(firstChromatic)priorShiny[d.id]=true;}lastDrawSummary=draw;lastReveal=draw.results;render();renderReveal();return}
 if(a==='packContents'){inspectedCard=null;state.tab='collection';state.section='cards';state.group=packs[state.pack][1];resetCollectionFilters();render();return}
 if(a==='section'){inspectedCard=null;state.section=v;render();return}
 if(a==='codexSeason'){if(SEASONS.some(s=>s.id===v)){codexSeason=v;render()}return}

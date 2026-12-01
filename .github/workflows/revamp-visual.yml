@@ -25,6 +25,8 @@ jobs:
           node --experimental-default-type=module tests/revamp-codex.mjs
           node --experimental-default-type=module tests/revamp-forge.mjs
           node --experimental-default-type=module tests/revamp-achievements.mjs
+          node --experimental-default-type=module --test tests/save-backup.test.mjs
+          node --experimental-default-type=module tests/revamp-save.mjs
       - name: Recette Chromium et captures
         shell: bash
         run: |

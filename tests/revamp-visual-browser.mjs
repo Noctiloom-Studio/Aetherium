@@ -35,6 +35,8 @@ async function snapshot(name,width,height){
 try{
  for(const [w,h] of [[360,740],[390,844],[768,1024],[1440,900]]){
   await cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
+  // Chaque résolution conserve le même scénario de départ, dans un stockage de test neuf.
+  await cmd('Storage.clearDataForOrigin',{origin:'http://127.0.0.1:8765',storageTypes:'local_storage'});
   await cmd('Page.navigate',{url:'http://127.0.0.1:8765/?recette='+w});await waitReady();
   await snapshot('titre',w,h);await click('enter');await snapshot('hub',w,h);
   await click('trials');await snapshot('epreuves',w,h);await click('trial:0');await snapshot('difficultes',w,h);
@@ -245,6 +247,24 @@ try{
   assert.equal(await evalPage("document.querySelector('[data-go=\"achievement:curieux\"]').dataset.status"),'reached');
   await click('profile');await snapshot('profil',w,h);await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
   assert.equal(await evalPage("document.querySelector('#stage h1').textContent"),'Les Succès');
+  // Vérifier la vraie persistance et l'absence de champs propres à l'interface.
+  const saved=await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-save-v1'))");
+  assert.ok(saved.wins>0&&saved.opened>0&&saved.owned[1]>0);
+  assert.ok(saved.finishCounts.normal[1]>0&&saved.finishCounts.chromatic[1]>0);
+  assert.ok(saved.collectionMilestones['marches-de-verre/origines'].includes(6));
+  assert.equal(await evalPage("localStorage.getItem('aetherium-save-v1')"),null);
+  await click('profile');await click('backupOpen');await snapshot('sauvegardes',w,h);await click('close');
+  await cmd('Page.reload');await waitReady();
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),saved.coins);
+  assert.equal(await evalPage("Number(document.querySelector('#dust').textContent)"),saved.dust);
+  const reloaded=await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-save-v1'))");
+  assert.deepEqual(reloaded,saved);
+  // Un onglet concurrent ne peut être écrasé par une session devenue périmée.
+  await evalPage("(()=>{const s=JSON.parse(localStorage.getItem('aetherium-dev-save-v1'));s.coins+=1;localStorage.setItem('aetherium-dev-save-v1',JSON.stringify(s));return true})()");
+  await click('enter');await click('tab:ach');
+  assert.equal(await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-save-v1')).coins"),saved.coins+1);
+  assert.ok(await evalPage("!document.querySelector('#save-warning').hidden"));
+
  }
 }finally{ws.close();await writeFile('captures-revamp/rapport.json',JSON.stringify({failures,errors},null,2));}
 assert.deepEqual(errors,[],'Exceptions JavaScript');
