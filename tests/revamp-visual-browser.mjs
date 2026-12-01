@@ -239,7 +239,11 @@ try{
   assert.equal(await evalPage("document.querySelectorAll('.recto-lab-stat').length"),3);
   assert.equal(await evalPage("document.querySelector('.recto-lab-card').classList.contains('recto-lab-chromatic')"),true);
   assert.equal(await evalPage("document.querySelector('[data-go=\"inspectFinish:normal\"]').disabled"),true);
-  await snapshot('recto-officiel-chromatique',w,h);await click('inspectionBack');
+  await snapshot('recto-officiel-chromatique',w,h);
+  await click('fullArt:1');
+  assert.ok(await evalPage("(()=>{const d=document.querySelector('#dialog.art-dialog'),a=document.querySelector('#app').getBoundingClientRect();if(!d)return false;const r=d.getBoundingClientRect();return Math.abs(r.width-a.width)<3&&Math.abs(r.height-a.height)<3})()"),'L’illustration entière s’ouvre à la taille de l’écran');
+  await new Promise(r=>setTimeout(r,600));await snapshot('illustration-entiere',w,h);await click('close');
+  await click('inspectionBack');
   await click('collectionFilters');await snapshot('filtres-codex',w,h);await click('collectionReset');
   await click('filter:missing');
   assert.ok(await evalPage("document.querySelectorAll('.collection-grid .codex-sealed-card').length>0"));

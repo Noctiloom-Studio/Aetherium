@@ -856,7 +856,7 @@ function renderArenaBattle(){
  (active?'<div class="arena-actions">'+actions.map(([id,label,detail])=>'<button class="secondary" data-go="arenaTurn:'+id+'" '+(id==='spell'&&b.energy<2?'disabled':'')+'><strong>'+label+'</strong><small>'+detail+'</small></button>').join('')+'</div>'+button('Abandonner la confrontation','arenaBack','secondary'):button('Recomposer mon alliance','arenaBack'))+
  '<p class="preview-note">Aucune récompense · aucune perte de carte.</p>';
 }
-function modal(title,body){dialog.classList.remove('reveal-dialog');if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
+function modal(title,body){dialog.classList.remove('reveal-dialog','art-dialog');if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 // L'état persistant conserve exactement les champs historiques ; les circuits et l'UI restent temporaires.
 function persistentState(){
@@ -1005,7 +1005,7 @@ if(a==='collectionBrowse'){browseCollection(Number(v));return}
 if(a==='collectionFilters'){showCollectionFilters();return}
 if(a==='collectionApply'){collectionQuery=$('#collection-query').value;collectionType=$('#collection-type').value;collectionRarity=$('#collection-rarity').value;state.page=0;dialog.close();render();return}
 if(a==='collectionReset'){resetCollectionFilters();if(dialog.open)dialog.close();render();return}
-if(a==='fullArt'){const c=CARD_BY_ID.get(Number(v));if(c&&state.owned.has(c.id))modal(c.name,'<img class="inspect" src="'+CARD_ART[c.id].full+'" alt="'+safe(c.name)+'">'+button('Fermer','close','secondary'));return}
+if(a==='fullArt'){const c=CARD_BY_ID.get(Number(v));if(c&&state.owned.has(c.id)){modal(c.name,'<img class="inspect" src="'+CARD_ART[c.id].full+'" alt="'+safe(c.name)+'">'+button('Fermer','close','secondary'));dialog.classList.add('reveal-dialog','art-dialog');fitRevealDialog()}return}
 if(a==='inspectFinish'){if(inspectedCard!==null&&FINISHES[v]&&finishQuantity(sessionInventory.finishCounts,v,inspectedCard)>0){inspectionFinish=v;render()}return}
 if(a==='installGame'){nativeInstallButton()?.click();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}

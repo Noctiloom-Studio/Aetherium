@@ -113,6 +113,8 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 - 01/12/2026 : ouverture des boosters retravaillée sur retour du propriétaire : la fenêtre prend la forme de l’écran du jeu, les cartes forment un tas face cachée ; un toucher retourne la carte du dessus en grande vue (recto officiel, nom, rareté, finition, gain), un second passe à la suivante, « Tout révéler » saute au bilan, qui n’apparaît qu’à la fin. Tirage et sauvegarde inchangés. Recette Chromium adaptée (tas, grande vue, fenêtre à la taille de l’écran) sans rien affaiblir. Vérifié en local : tests v2-*/revamp-*, recette graphique réelle (captures 360 à 1440 px) et parcours Chromium.
 
+- 01/12/2026 : le lien « Voir l’illustration entière » d’une carte du Codex s’ouvre maintenant à la taille de l’écran du jeu (au lieu d’une petite fenêtre), image au plus grand ; recette Chromium complétée. Vérifié en local : tests v2-*/revamp-*, recette graphique réelle 360 à 1440 px. Parcours d’achat Chromium non relancé pour ce changement.
+
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
 | 1 déc. 2026 | Claude | Tests des épreuves jouées (branche `tests-epreuves`, non publiée) : `v2-epreuves-moteur` (règles, scores, rituels, énigmes, sites de fouilles, recettes) et `v2-epreuves-navigateur` (cinq épreuves en Aventure et en Maîtrise dans Chromium, hasard déterministe, victoires, seuils de défaite, récompenses, sauvegarde) ; ajoutés à `verify.yml` | Exécutés en local (Node 26, Chrome 158), quatre passages consécutifs du test navigateur (50 s) ; mutations de plusieurs règles | Exécution sur GitHub (Node 22) ; défaites de la Mémoire, des Fouilles et de l'Alchimie en Aventure et Maîtrise |
