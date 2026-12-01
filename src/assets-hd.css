@@ -336,3 +336,57 @@ dialog .btn, dialog .secondary { width: 100%; }
  .adventure-routes[data-kind=circuits] { min-height: 140px; }
  .adventure-tag { display: none; }
 }
+
+/* Boosters et collection : les illustrations originales restent au premier plan. */
+.pack-season { color: var(--ui-or-clair); }
+.pack-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; flex: none; }
+.pack-choices button { min-width: 0; min-height: 36px; border: 1px solid var(--ui-or-sombre); border-radius: 5px; background: #261b34; color: var(--ui-secondaire); font: 600 11px/1.2 system-ui; padding: 4px; overflow-wrap: anywhere; }
+.pack-choices button[aria-pressed=true] { border-color: var(--ui-or-clair); color: var(--ui-or-clair); background: linear-gradient(#544037,#302239); }
+.pack-gallery { position: relative; min-height: 100px; border: 1px solid #98704788; border-radius: 8px; padding: 5px; background: radial-gradient(ellipse at center,#67498788,transparent 70%),#17102055; }
+.pack-gallery .pack-art { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.pack-caption { text-align: center; flex: none; }
+.pack-caption h2 { margin: 0; color: var(--ui-or-clair); font: bold 19px/1.2 Georgia,serif; }
+.pack-caption p,.pack-signature,.preview-note { margin: 3px 0 0; text-align: center; color: var(--ui-secondaire); font: 11px/1.3 system-ui; flex: none; }
+.pack-open { display: flex; justify-content: center; align-items: center; gap: 7px; }
+.pack-open img { width: 21px; height: 21px; object-fit: contain; }
+.collection-summary { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px; font: 12px/1.2 system-ui; color: var(--ui-secondaire); flex: none; }
+.collection-summary strong { color: var(--ui-or-clair); font-variant-numeric: tabular-nums; }
+.collection-summary .progress { grid-column: 1 / -1; }
+.collection-controls { display: flex; align-items: center; gap: 5px; flex: none; }
+.collection-controls > img { width: 25px; height: 25px; object-fit: contain; flex: none; }
+.collection-controls .select { min-width: 0; width: auto; flex: 1; }
+.collection-grid { gap: 6px; }
+.collection-grid .card,.reveal-grid .card { position: relative; text-align: center; min-height: 0; min-width: 0; display: flex; flex-direction: column; padding: 4px; background: linear-gradient(#392a44,#21182e); }
+.card .card-name { color: var(--ui-or-clair); display: block; width: 100%; flex: none; font-size: 11px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .card-picture { position: relative; display: block; width: 100%; flex: 1 1 0; min-height: 0; overflow: hidden; }
+.card .card-picture > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; background: #191223; }
+.card .card-picture > .card-lock { position: absolute; right: 3px; bottom: 3px; width: 21px; height: 21px; object-fit: contain; background: none; border: 0; opacity: 1; filter: none; }
+.card small { flex: none; font: 10px/1.15 system-ui; color: var(--ui-secondaire); }
+.collection-pager { gap: 5px; }
+.collection-pager span { text-align: center; font-variant-numeric: tabular-nums; }
+.collection-empty { flex: 1 1 0; min-height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.collection-empty img { width: 55px; height: 55px; object-fit: contain; }
+.collection-empty p { margin: 0; font: 12px system-ui; }
+.collection-inspection { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.inspection-art { flex: 1 1 0; min-height: 0; width: 100%; height: 0; object-fit: contain; }
+.inspection-info { flex: none; text-align: center; }
+.inspection-info p + p { margin-top: 6px; }
+.inspection-rarity { color: var(--ui-or-clair)!important; font-weight: 600!important; }
+.reveal-emblem img { width: 46px; height: 46px; object-fit: contain; }
+.reveal-grid { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px; }
+.reveal-slot { grid-column: span 2; min-width: 0; }
+.reveal-slot:nth-child(4) { grid-column: 2 / span 2; }
+.reveal-slot:nth-child(5) { grid-column: 4 / span 2; }
+.reveal-grid .card { width: 100%; height: clamp(88px,17dvh,145px); }
+@media(max-height:680px){
+ .pack-choices button { min-height: 30px; font-size: 10px; }
+ .pack-caption h2 { font-size: 16px; }
+ .pack-caption p,.pack-signature,.preview-note { font-size: 10px; }
+ .collection-summary { font-size: 11px; }
+ .collection-controls .select { min-height: 32px; }
+ .collection-grid .card { padding: 3px; }
+ .card .card-name { font-size: 10px; }
+ .card small { font-size: 9px; }
+ .reveal-emblem img { width: 32px; height: 32px; }
+}
+@media(max-height:520px){.collection-grid { min-height: 140px; }.collection-inspection { min-height: 150px; }.pack-gallery { min-height: 90px; }.pack-season { display: block; }}
