@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {CARDS} from '../src/collection-data.js';
+import {codexProgress,filterCodex} from '../src/codex.js';
+import {finishObjective} from '../src/finish-objectives.js';
+import {newFinishCounts} from '../src/finishes.js';
+const counts=newFinishCounts();counts.chromatic[1]=2;counts.normal[2]=1;
+const options={owned:{1:2,2:1},shiny:{1:true},finishCounts:counts};
+assert.equal(CARDS.length,72);
+assert.equal(codexProgress(CARDS,options.owned,options.shiny).discovered,2);
+assert.deepEqual(filterCodex(CARDS,{...options,finish:'chromatic'}).map(c=>c.id),[1]);
+assert.deepEqual(filterCodex(CARDS,{...options,query:'veilleuse de nacre'}).map(c=>c.id),[1]);
+assert.equal(finishObjective(CARDS,counts,'chromatic').total,72);
+assert.equal(finishObjective(CARDS,counts,'normal').total,71);
+assert.equal(finishObjective(CARDS,counts,'chromatic').copies,2);
+console.log('Contrats du Codex vérifiés');

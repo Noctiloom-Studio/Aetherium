@@ -192,6 +192,18 @@ try{
   assert.equal(await evalPage("document.querySelector('#dust').textContent"),arenaDust);
   await snapshot('confrontation-resultat',w,h);await click('arenaBack');
   await click('tab:collection');await snapshot('collection',w,h);await click('inspect:1');await snapshot('inspection',w,h);await click('inspectionBack');
+  await evalPage("(()=>{const s=document.querySelector('#collection-finish');s.value='chromatic';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+  assert.ok(await evalPage("document.querySelectorAll('.collection-grid .finish-chromatic').length>0"));
+  await click('inspect:1');
+  assert.equal(await evalPage("document.querySelectorAll('.recto-lab-stat').length"),3);
+  assert.equal(await evalPage("document.querySelector('.recto-lab-card').classList.contains('recto-lab-chromatic')"),true);
+  assert.equal(await evalPage("document.querySelector('[data-go=\"inspectFinish:normal\"]').disabled"),true);
+  await snapshot('recto-officiel-chromatique',w,h);await click('inspectionBack');
+  await click('collectionFilters');await snapshot('filtres-codex',w,h);await click('collectionReset');
+  await click('filter:missing');
+  assert.ok(await evalPage("document.querySelectorAll('.collection-grid .codex-sealed-card').length>0"));
+  assert.equal(await evalPage("document.querySelectorAll('.collection-grid [data-rarity]').length"),0);
+  await click('filter:all');
   await click('section:codex');await snapshot('codex',w,h);await click('codexSeason:plateau-nebuleux');await snapshot('codex-saison-2',w,h);
   await click('section:forge');await snapshot('forge',w,h);await click('tab:ach');await snapshot('succes',w,h);
   await click('profile');await snapshot('profil',w,h);await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
