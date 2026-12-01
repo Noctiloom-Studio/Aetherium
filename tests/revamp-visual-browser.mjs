@@ -138,7 +138,7 @@ try{
   assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),alchemyCoins+60);
   await snapshot('laboratoire-defaite',w,h);await click('back');
   await click('tab:play');await click('expeditions');await snapshot('expeditions',w,h);await click('route:verriers');await snapshot('parcours',w,h);await click('close');
-  assert.equal(await evalPage("document.querySelector('[data-go=route:dernier-accord]').disabled"),true);
+  assert.equal(await evalPage("document.querySelector('[data-go=\"route:dernier-accord\"]').disabled"),true);
   await click('route:verriers');await click('routeBegin:verriers');await snapshot('expedition-en-cours',w,h);
   const routeCoins=await evalPage("Number(document.querySelector('#coins').textContent)");
   await click('routePlay:expeditions');
