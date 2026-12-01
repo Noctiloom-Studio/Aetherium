@@ -88,7 +88,7 @@ const hubArtworks={trials:'epreuves',expeditions:'expeditions',circuits:'circuit
 const hubAssetRoot=root+'ui-v2/hub/';
 function hubArtwork(action,image){
  const name=hubArtworks[action];if(!name)return '<img class="hub-art" src="'+mini+image+'" alt="">';
- return '<img class="hub-art" src="'+hubAssetRoot+name+'-1080.webp" srcset="'+hubAssetRoot+name+'-1080.webp 1080w, '+hubAssetRoot+name+'-2172.webp 2172w" sizes="(min-width: 700px) 540px, (min-width: 480px) 460px, calc(100vw - 20px)" alt="" decoding="async">';
+ return '<img class="hub-art" src="'+hubAssetRoot+name+'-1080.webp" srcset="'+hubAssetRoot+name+'-1080.webp 1080w, '+hubAssetRoot+name+'-2000.webp 2000w" sizes="(min-width: 700px) 540px, (min-width: 480px) 460px, calc(100vw - 20px)" alt="" decoding="async">';
 }
 function hubEmblem(action,icon){
  if(action==='trials')return '<img class="hub-emblem" src="'+hubAssetRoot+'icone-epreuves-256.webp" srcset="'+hubAssetRoot+'icone-epreuves-256.webp 1x, '+hubAssetRoot+'icone-epreuves-512.webp 2x" alt="">';
