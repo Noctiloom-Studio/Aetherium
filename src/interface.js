@@ -1,0 +1,67 @@
+import {CARDS,CARD_BY_ID,drawCollectionPack} from './collection-data.js';
+import {CARD_ART} from './card-art.js';
+import {RARITIES,PACK_PRICE} from './data.js';
+const $=s=>document.querySelector(s),stage=$('#stage'),nav=$('#nav'),dialog=$('#dialog');
+const root='./assets/',mini=root+'minigames/',scenery=root+'scenery/';
+const tabs=[['play','Jouer'],['packs','Boosters'],['collection','Collection'],['ach','Succès']];
+const trials=[
+['Chemin runique','chemin-runique.webp','Active 12 runes dans l’ordre. Trois erreurs et le sceau se brise.',35],
+['Mémoire ancienne','memoire-ancienne.webp','Retourne les tablettes et retrouve les huit paires runiques.',45],
+['Serrure d’Éther','serrure-ether.webp','Choisis trois cristaux pour atteindre la valeur cible en trois tentatives.',50],
+['Fouilles interdites','fouilles-interdites-768.webp','Ouvre dix cases sans déclencher les cinq pièges cachés.',65],
+['Laboratoire arcanique','laboratoire-arcanique.webp','Déduis deux ingrédients du nom de chaque potion et mémorise les mélanges réussis.',60]];
+const packs=[['origines','Origines','origines-unified-v5.webp'],['reflets-brises','Les Reflets brisés','reflets-brises-unified-v5.webp'],['au-dela-du-verre','Au-delà du Verre','au-dela-du-verre-unified-v5.webp']];
+const state={tab:'play',screen:'home',pack:0,coins:300,dust:0,owned:new Set(),opened:0,page:0,filter:'all',group:'all',section:'cards',difficulty:'initiation',trial:0};
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const heading=(t,back=false)=>'<div class="heading">'+(back?'<button class="back" data-go="back" aria-label="Retour">‹</button>':'')+'<h1>'+safe(t)+'</h1></div>';
+const button=(t,a,cls='btn')=>'<button class="'+cls+'" data-go="'+a+'">'+safe(t)+'</button>';
+const tile=(t,sub,img,a)=>'<button class="tile" data-go="'+a+'"><img src="'+img+'" alt=""><strong>'+safe(t)+'</strong><small>'+safe(sub)+'</small><i aria-hidden="true">›</i></button>';
+const hero=(title,img)=>'<div class="hero"><img src="'+img+'" alt=""><h2>'+safe(title)+'</h2></div>';
+const switcher=(options,value,action)=>'<div class="tabs">'+options.map(([k,t])=>'<button data-go="'+action+':'+k+'" aria-pressed="'+(value===k)+'">'+safe(t)+'</button>').join('')+'</div>';
+const card=(c,show=false)=>'<button class="card '+(!state.owned.has(c.id)&&!show?'missing':'')+'" data-rarity="'+c.rarity+'" data-go="inspect:'+c.id+'"><span>'+safe(c.name)+'</span><img src="'+(CARD_ART[c.id]?.thumbnail||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><small>'+safe(RARITIES[c.rarity]?.label||c.rarity)+'</small></button>';
+function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal()}
+function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
+function render(){
+$('#coins').textContent=state.coins;$('#dust').textContent=state.dust;
+nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?'aria-current="page"':'')+'><span class="navIcon" style="background-position:'+i*100/3+'% 0" aria-hidden="true"></span>'+t+'</button>').join('');
+let s='';
+if(state.tab==='play'){
+ if(state.screen==='home')s=heading('Les Épreuves')+'<p class="hint">Les Marches de Verre · Saison I</p><div class="tiles">'+tile('Épreuves des Arcanes','Cinq mini-jeux',mini+'aventure.webp','trials')+tile('Expéditions','Explorer les Marches de Verre',mini+'expeditions.webp','expeditions')+tile('Circuits','Enchaîner les épreuves',mini+'circuits.webp','circuits')+tile('Confrontations','Éveiller la puissance des cartes',mini+'confrontations-arena.svg','confrontations')+'</div>';
+ else if(state.screen==='trials')s=heading('Les Arcanes',true)+'<div class="tiles">'+trials.map((t,i)=>tile(t[0],t[3]+' Couronnes · gain de base',mini+t[1],'trial:'+i)).join('')+'</div>';
+ else if(state.screen==='trial'){const t=trials[state.trial];s=heading(t[0],true)+hero(t[0],mini+t[1])+'<div class="panel"><p>'+safe(t[2])+'</p></div><p class="hint">Difficulté</p>'+switcher([['initiation','Initiation'],['maitrise','Maîtrise']],state.difficulty,'difficulty')+'<button class="secondary" disabled>Ascension · À venir</button><p class="hint">Gain de base : '+t[3]+' Couronnes</p>'+button('Jouer · aperçu','preview');}
+ else {const x={expeditions:['Expéditions','expeditions.webp','Les Marches de Verre'],circuits:['Circuits','circuits.webp','Trois épreuves à enchaîner'],confrontations:['Confrontations','confrontations-arena.svg','Éveille la puissance de tes cartes']}[state.screen];s=heading(x[0],true)+hero(x[2],mini+x[1])+button('Explorer · aperçu','preview');}
+}
+if(state.tab==='packs'){const p=packs[state.pack];s=heading('Les Boosters')+'<p class="hint">Saison I · Les Marches de Verre</p><div class="carousel"><button class="arrow" data-go="pack:-1" aria-label="Précédent">‹</button><img src="'+root+'boosters/'+p[2]+'" alt="Booster '+safe(p[1])+'"><button class="arrow" data-go="pack:1" aria-label="Suivant">›</button></div><div class="dots">'+packs.map((_,i)=>'<span class="'+(i===state.pack?'active':'')+'"></span>').join('')+'</div><p class="hint">'+p[1]+' · 5 cartes</p><button class="btn" data-go="open" '+(state.coins<PACK_PRICE?'disabled':'')+'>Ouvrir · ◉ '+PACK_PRICE+'</button>'+button('Contenu du booster','packContents','secondary');}
+if(state.tab==='collection'){
+s=heading('La Collection')+switcher([['cards','Cartes'],['codex','Codex'],['forge','Forge']],state.section,'section');
+if(state.section==='cards'){let filtered=CARDS.filter(c=>(state.group==='all'||c.series===state.group)&&(state.filter==='all'||(state.filter==='owned'?state.owned.has(c.id):!state.owned.has(c.id))));let max=Math.max(1,Math.ceil(filtered.length/6));state.page=Math.max(0,Math.min(state.page,max-1));s+='<p class="hint">'+state.owned.size+' / '+CARDS.length+' cartes découvertes</p><div class="progress"><i style="width:'+state.owned.size/CARDS.length*100+'%"></i></div><select class="select" id="group" aria-label="Collection">'+[['all','Toutes les collections'],...packs.map(p=>[p[1],p[1]])].map(([k,t])=>'<option value="'+safe(k)+'" '+(state.group===k?'selected':'')+'>'+safe(t)+'</option>').join('')+'</select>'+switcher([['all','Toutes'],['owned','Possédées'],['missing','Manquantes']],state.filter,'filter')+'<div class="cards">'+filtered.slice(state.page*6,state.page*6+6).map(c=>card(c)).join('')+'</div><div class="pager"><button data-go="page:-1" '+(state.page===0?'disabled':'')+'>‹ Préc.</button><span>'+(state.page+1)+' / '+max+'</span><button data-go="page:1" '+(state.page>=max-1?'disabled':'')+'>Suiv. ›</button></div>'}
+else if(state.section==='codex')s+=hero('Les Marches de Verre',scenery+'reference-left.webp')+'<div class="tiles">'+packs.map((p,i)=>tile(p[1],CARDS.filter(c=>c.series===p[1]).length+' cartes',root+'boosters/'+p[2],'catalog:'+i)).join('')+'</div>';
+else s+=hero('La Forge arcanique',mini+'laboratoire-arcanique.webp')+'<div class="panel"><p>Les Éclats permettent de fabriquer des cartes et des finitions. L’économie et la fabrication restent à raccorder.</p></div>'+button('Cartes','forgeCards','secondary')+button('Finitions','forgeFinishes','secondary');
+}
+if(state.tab==='ach')s=heading('Les Succès')+'<p class="hint">Progression de la session de démonstration</p><div class="list">'+[['Cartes découvertes',state.owned.size+' / '+CARDS.length],['Boosters ouverts',state.opened],['Épreuves réussies','Non raccordé'],['Chroniques et titres','Non raccordé']].map(([t,v])=>'<div class="entry"><strong>'+t+'</strong><b>'+v+'</b></div>').join('')+'</div>';
+if(state.screen==='profile')s=heading('Profil',true)+'<div class="panel"><p>Aperçu de l’interface. Les données sont temporaires et ne touchent pas aux sauvegardes du jeu.</p></div>'+button('Retour aux Épreuves','tab:play');
+stage.innerHTML=s;
+}
+function inspect(id){let c=CARD_BY_ID.get(id);if(!c)return;modal(c.name,'<img class="inspect" src="'+(CARD_ART[c.id]?.full||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><p>'+safe(c.type)+' · '+safe(RARITIES[c.rarity]?.label||c.rarity)+'</p><p>'+safe(state.owned.has(id)?c.lore:'Carte non découverte dans cette session.')+'</p>'+button('Fermer','close','secondary'))}
+document.addEventListener('change',e=>{if(e.target.id==='group'){state.group=e.target.value;state.page=0;render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b||b.disabled)return;const [a,v]=b.dataset.go.split(':');
+if(a==='close'){dialog.close();return}
+if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
+if(a==='tab'){state.tab=v;state.screen='home';render();return}
+if(a==='profile'){state.screen='profile';render();return}
+if(a==='back'){state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
+if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
+if(a==='difficulty'){state.difficulty=v;render();return}
+if(a==='preview'){preview('Moteur à raccorder');return}
+if(a==='pack'){state.pack=(state.pack+Number(v)+3)%3;render();return}
+if(a==='open'){if(state.coins<PACK_PRICE)return;let draws=drawCollectionPack(packs[state.pack][0]);state.coins-=PACK_PRICE;state.opened++;draws.forEach(d=>state.owned.add(d.id));render();modal('Cartes révélées','<div class="rewards">'+draws.map(d=>card(CARD_BY_ID.get(d.id),true)).join('')+'</div><p>Tirage de démonstration, sans sauvegarde.</p>'+button('Récupérer','close'));return}
+if(a==='packContents'){state.tab='collection';state.section='cards';state.group=packs[state.pack][1];state.filter='all';state.page=0;render();return}
+if(a==='section'){state.section=v;render();return}
+if(a==='catalog'){state.section='cards';state.group=packs[+v][1];state.filter='all';state.page=0;render();return}
+if(a==='filter'){state.filter=v;state.page=0;render();return}
+if(a==='page'){state.page+=Number(v);render();return}
+if(a==='inspect'){inspect(+v);return}
+if(a==='forgeCards'||a==='forgeFinishes'){preview(a==='forgeCards'?'Fabrication de cartes':'Fabrication de finitions');return}
+});
+render();const title=document.createElement('div');title.className='title-screen';title.innerHTML='<p>Chroniques des Arcanes</p>'+button('Jouer','enter');$('#app').append(title);
