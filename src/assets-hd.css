@@ -428,3 +428,43 @@ dialog .btn, dialog .secondary { width: 100%; }
  .forge-controls select { min-height: 32px; }
 }
 @media(max-height:520px){.codex-chapters { min-height: 160px; }.forge-recipes { min-height: 180px; }}
+
+/* Succès et profil : hiérarchie compacte, catalogue officiel et état de session explicite. */
+.achievement-summary { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--ui-or-sombre); border-radius: 6px; background: linear-gradient(#392a45,#261b32); flex: none; }
+.achievement-summary > img { width: 43px; height: 43px; object-fit: contain; flex: none; }
+.achievement-summary > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.achievement-summary strong { color: var(--ui-or-clair); font: bold 19px/1.1 Georgia,serif; }
+.achievement-summary small { color: var(--ui-secondaire); font: 10px/1.2 system-ui; }
+.achievement-list { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(5,minmax(0,1fr)); gap: var(--ui-gap); }
+.achievement-entry { display: flex; align-items: center; text-align: left; min-width: 0; min-height: 0; gap: 7px; padding: 5px 8px; border: 1px solid var(--ui-or-sombre); border-radius: 6px; background: linear-gradient(#392a45,#261b32); color: var(--ui-texte); }
+.achievement-entry[data-status=reached] { border-color: var(--ui-or-clair); background: linear-gradient(#5b4235,#392939); }
+.achievement-icon { width: 32px; height: 32px; object-fit: contain; flex: none; }
+.achievement-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.achievement-copy strong { color: var(--ui-or-clair); font: bold 14px/1.15 Georgia,serif; overflow-wrap: anywhere; }
+.achievement-copy small { color: var(--ui-secondaire); font: 10px/1.2 system-ui; overflow-wrap: anywhere; }
+.achievement-status { color: var(--ui-or-clair); font: 600 10px/1.2 system-ui; flex: none; }
+.profile-medal img { width: 64px; height: 64px; object-fit: contain; }
+.profile-hero { flex: 1 1 0; min-height: 85px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 5px; background: radial-gradient(ellipse at center,#64447766,transparent 70%),#21182c; border: 1px solid var(--ui-or-sombre); border-radius: 7px; padding: 7px; text-align: center; }
+.profile-avatar { width: 64px; height: 64px; object-fit: contain; max-height: 45%; flex: none; }
+.profile-hero strong { color: var(--ui-or-clair); font: bold 19px/1.1 Georgia,serif; }
+.profile-hero small { color: var(--ui-secondaire); font: 11px/1.2 system-ui; }
+.profile-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; flex: none; }
+.profile-stat { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 7px; border: 1px solid var(--ui-or-sombre); border-radius: 5px; background: #281d35; }
+.profile-stat img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.profile-stat span { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+.profile-stat small { color: var(--ui-secondaire); font: 10px/1.2 system-ui; overflow-wrap: anywhere; }
+.profile-stat strong { color: var(--ui-or-clair); font: 600 14px/1.1 system-ui; }
+.profile-links { display: grid; grid-template-rows: repeat(2,minmax(44px,1fr)); gap: 5px; flex: none; }
+.profile-title-list { display: grid; gap: 5px; text-align: left; }
+.profile-title { display: flex; align-items: center; gap: 7px; padding: 6px; border: 1px solid var(--ui-or-sombre); border-radius: 5px; background: #281d35; }
+.profile-title img { width: 27px; height: 27px; object-fit: contain; flex: none; }
+.profile-title span { display: flex; flex-direction: column; gap: 3px; }
+.profile-title strong { font: bold 14px/1.15 Georgia,serif; color: var(--ui-or-clair); }
+.profile-title small { font: 10px/1.2 system-ui; color: var(--ui-secondaire); }
+@media(max-height:680px){
+ .achievement-summary { padding: 5px; }.achievement-summary > img { width: 32px; height: 32px; }
+ .achievement-entry { padding: 4px 6px; gap: 5px; }.achievement-icon { width: 25px; height: 25px; }
+ .achievement-copy strong { font-size: 13px; }.achievement-copy small { font-size: 9px; }
+ .profile-hero strong { font-size: 16px; }.profile-stat { padding: 5px; }.profile-stat img { width: 23px; height: 23px; }
+}
+@media(max-height:520px){.achievement-list { min-height: 225px; }.profile-hero { min-height: 70px; }}

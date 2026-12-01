@@ -1,3 +1,4 @@
+import {achievementPreviews,titlePreviews} from './achievement-preview-data.js';
 import {SEASONS,cardsForCollection} from './seasons.js';
 import {forgePreviewCosts} from './forge-preview-data.js';
 import {expeditionPreviews,circuitPreviews} from './adventure-preview-data.js';
@@ -181,11 +182,72 @@ function showForgeRecipe(id){
  const cost=forgePreviewCosts[forgeMode][c.rarity],label=forgeModes.find(([k])=>k===forgeMode)[1];
  modal(c.name,'<img class="inspect" src="'+(CARD_ART[c.id]?.full||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><p>'+safe(label)+' · '+safe(RARITIES[c.rarity].label)+'</p><p>Coût officiel : '+cost+' Éclats</p><p>Fabrication indisponible dans cet aperçu. Aucune ressource ne sera dépensée.</p>'+button('Fermer','close','secondary'));
 }
+// L'aperçu ne déduit que les objectifs observables dans la session.
+let achievementFilter='all',achievementPage=0,profileReturn='home';
+const achievementGroups={
+ collection:['collectionneur','archiviste','chasseur-de-legendes','premiere-carte','origines-complete','reflets-brises-complet','au-dela-du-verre-complet','marches-de-verre-completes','eclat-rare','premiere-holographique','premiere-calligraphique','quatre-finitions'],
+ boosters:['curieux','dix-boosters','cinquante-boosters'],
+ trials:['premiers-pas','explorateur','archeologue','cent-victoires','maitre-polyvalent','medaille-or','cinq-medailles-or'],
+ adventures:['premiere-expedition','quatre-expeditions','quatre-fragments','vingt-recettes','pactole','serment-secret']
+};
+function achievementProgress(id){
+ const count=(current,target)=>({current:Math.min(current,target),target});
+ const range=(first,last)=>count(CARDS.filter(c=>c.id>=first&&c.id<=last&&state.owned.has(c.id)).length,last-first+1);
+ switch(id){
+  case 'curieux':return count(state.opened,1);
+  case 'dix-boosters':return count(state.opened,10);
+  case 'cinquante-boosters':return count(state.opened,50);
+  case 'premiere-carte':return count(state.owned.size,1);
+  case 'collectionneur':return count(state.owned.size,12);
+  case 'archiviste':return count(state.owned.size,24);
+  case 'chasseur-de-legendes':return count(CARDS.some(c=>c.rarity==='legendary'&&state.owned.has(c.id))?1:0,1);
+  case 'origines-complete':return range(1,24);
+  case 'reflets-brises-complet':return range(25,48);
+  case 'au-dela-du-verre-complet':return range(49,72);
+  case 'marches-de-verre-completes':return range(1,72);
+  default:return null;
+ }
+}
+const achievementReached=a=>{const p=achievementProgress(a.id);return !!p&&p.current>=p.target;};
+function renderAchievements(){
+ const reached=achievementPreviews.filter(achievementReached).length;
+ const list=achievementPreviews.filter(a=>achievementFilter==='all'||achievementGroups[achievementFilter]?.includes(a.id));
+ const pages=Math.max(1,Math.ceil(list.length/5));achievementPage=Math.max(0,Math.min(achievementPage,pages-1));
+ const rows=list.slice(achievementPage*5,achievementPage*5+5).map(a=>{
+  const p=achievementProgress(a.id),done=achievementReached(a),name=a.secret?'Succès secret':a.titre;
+  return '<button class="achievement-entry" data-go="achievement:'+safe(a.id)+'" data-status="'+(done?'reached':p?'pending':'unknown')+'">'+
+  uiIcon(done?'succes':a.secret?'verrou':'etoile','achievement-icon')+
+  '<span class="achievement-copy"><strong>'+safe(name)+'</strong><small>'+safe(a.description)+'</small></span>'+
+  '<span class="achievement-status">'+(done?'Atteint':p?p.current+' / '+p.target:'—')+'</span></button>';
+ }).join('');
+ return heading('Les Succès')+'<div class="achievement-summary">'+uiIcon('succes')+'<div><strong>'+reached+' / '+achievementPreviews.length+'</strong><small>Objectifs atteints dans cet aperçu</small><div class="progress" role="progressbar" aria-label="Objectifs atteints" aria-valuemin="0" aria-valuemax="'+achievementPreviews.length+'" aria-valuenow="'+reached+'"><i style="width:'+reached/achievementPreviews.length*100+'%"></i></div></div></div>'+
+ '<select class="select" id="achievement-filter" aria-label="Catégorie de succès">'+[['all','Tous les succès'],['collection','Collection et finitions'],['boosters','Boosters'],['trials','Épreuves'],['adventures','Aventures et autres']].map(([id,label])=>'<option value="'+id+'" '+(achievementFilter===id?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
+ '<div class="achievement-list">'+rows+'</div><div class="pager"><button data-go="achievementPage:-1" '+(achievementPage===0?'disabled':'')+' aria-label="Page précédente">‹ Préc.</button><span>Page '+(achievementPage+1)+' / '+pages+'</span><button data-go="achievementPage:1" '+(achievementPage>=pages-1?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button></div>'+
+ '<p class="preview-note">Session temporaire · — : moteur non raccordé · aucun succès transmis.</p>';
+}
+function showAchievement(id){
+ const a=achievementPreviews.find(a=>a.id===id);if(!a)return;
+ const p=achievementProgress(id),done=achievementReached(a);
+ modal(a.secret?'Succès secret':a.titre,'<div class="profile-medal">'+uiIcon(done?'succes':a.secret?'verrou':'etoile')+'</div><p>'+safe(a.description)+'</p><p>'+safe(done?'Objectif atteint dans la session de démonstration.':p?'Progression : '+p.current+' / '+p.target:'Progression non disponible dans cet aperçu.')+'</p>'+button('Fermer','close','secondary'));
+}
+function renderProfile(){
+ const reached=achievementPreviews.filter(achievementReached).length;
+ const stats=[['collection','Cartes découvertes',state.owned.size+' / '+CARDS.length],['boosters','Boosters ouverts',state.opened],['couronne','Couronnes',state.coins],['eclat','Éclats',state.dust]];
+ return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>Explorateur des Archives</strong><small>Session de démonstration · profil non connecté</small></div>'+
+ '<div class="profile-stats">'+stats.map(([icon,label,value])=>'<div class="profile-stat">'+uiIcon(icon)+'<span><small>'+label+'</small><strong>'+value+'</strong></span></div>').join('')+'</div>'+
+ '<div class="profile-links"><button class="adventure-card" data-go="tab:ach">'+uiIcon('succes','adventure-icon')+'<span class="adventure-copy"><strong>Succès</strong><small>'+reached+' objectifs atteints dans cette session</small></span>'+uiIcon('suivant','adventure-arrow')+'</button>'+
+ '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+titlePreviews.length+' titres à découvrir</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
+ '<p class="preview-note">Aucune donnée de compte ou de sauvegarde n’est lue ni modifiée.</p>'+button('Retour','profileBack','secondary');
+}
+function showProfileTitles(){
+ modal('Titres honorifiques','<p>Les titres officiels se débloquent avec les médailles d’Or correspondantes.</p><div class="profile-title-list">'+titlePreviews.map(t=>'<div class="profile-title">'+uiIcon('verrou')+'<span><strong>'+safe(t.name)+'</strong><small>'+safe(t.trial)+' · Médaille d’Or</small></span></div>').join('')+'</div><p>Déblocage et équipement non raccordés.</p>'+button('Fermer','close','secondary'));
+}
 function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal()}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
 $('#coins').textContent=state.coins;$('#dust').textContent=state.dust;
 nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?'aria-current="page"':'')+'><img class="navIcon" src="./assets/ui-v2/hd/icons/'+['jouer','boosters','collection','succes'][i]+'.png" alt="">'+t+'</button>').join('');
+if(state.screen==='profile'){stage.innerHTML=renderProfile();return}
 let s='';
 if(state.tab==='play'){
  if(state.screen==='home')s=renderHub();
@@ -201,8 +263,7 @@ if(state.section==='cards')s=inspectedCard!==null?renderCardDetail(CARD_BY_ID.ge
 else if(state.section==='codex')s+=renderCodex();
 else s+=renderForge();
 }
-if(state.tab==='ach')s=heading('Les Succès')+'<p class="hint">Progression de la session de démonstration</p><div class="list">'+[['Cartes découvertes',state.owned.size+' / '+CARDS.length],['Boosters ouverts',state.opened],['Épreuves réussies','Non raccordé'],['Chroniques et titres','Non raccordé']].map(([t,v])=>'<div class="entry"><strong>'+t+'</strong><b>'+v+'</b></div>').join('')+'</div>';
-if(state.screen==='profile')s=heading('Profil',true)+'<div class="panel"><p>Aperçu de l’interface. Les données sont temporaires et ne touchent pas aux sauvegardes du jeu.</p></div>'+button('Retour aux Épreuves','tab:play');
+if(state.tab==='ach')s=renderAchievements();
 stage.innerHTML=s;
 }
 function inspect(id){
@@ -216,6 +277,7 @@ function inspectReveal(index){
 }
 document.addEventListener('change',e=>{
  if(e.target.id==='group'){state.group=e.target.value;state.page=0;render()}
+ if(e.target.id==='achievement-filter'&&(e.target.value==='all'||Object.hasOwn(achievementGroups,e.target.value))){achievementFilter=e.target.value;achievementPage=0;render()}
  if(e.target.id==='forge-mode'&&Object.hasOwn(forgePreviewCosts,e.target.value)){forgeMode=e.target.value;forgePage=0;render()}
  if(e.target.id==='forge-rarity'&&(e.target.value==='all'||Object.hasOwn(RARITIES,e.target.value))){forgeRarity=e.target.value;forgePage=0;render()}
 });
@@ -226,8 +288,12 @@ if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
 if(a==='tab'){inspectedCard=null;state.tab=v;state.screen='home';render();return}
-if(a==='profile'){inspectedCard=null;state.screen='profile';render();return}
-if(a==='back'){if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
+if(a==='profileBack'){state.screen=profileReturn;render();return}
+if(a==='profileTitles'){showProfileTitles();return}
+if(a==='achievement'){showAchievement(v);return}
+if(a==='achievementPage'){achievementPage+=Number(v);render();return}
+if(a==='back'){if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){state.difficulty=v;render();return}
