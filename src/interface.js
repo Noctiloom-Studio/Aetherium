@@ -1,3 +1,4 @@
+import {makeEtherPuzzle,etherRule,evaluateEtherAttempt,etherAttemptFeedback} from './ether-lock-puzzles.js';
 import {nextMemoryRitual,buildMemoryDeck} from './memory-rituals.js';
 import {nextRuneRitual,runeExpectedAt} from './rune-rituals.js';
 import {trialRules,trialObjective,trialScore,trialReward} from './trial-progress.js';
@@ -82,7 +83,7 @@ const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
  '<div class="trial-hero"><img src="'+mini+t[1]+'" alt=""></div>'+
  '<div class="panel trial-rules"><p>'+safe(trialObjective(state.trial,state.difficulty))+'</p></div>'+
  '<h2 class="difficulty-heading">Difficulté</h2><div class="difficulty-tiles" role="group" aria-label="Difficulté">'+difficultyModes.map(difficultyTile).join('')+'</div>'+
- '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button(state.trial<2?'Jouer':'Jouer · aperçu',['runeStart','memoryStart'][state.trial]||'preview');};
+ '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button(state.trial<3?'Jouer':'Jouer · aperçu',['runeStart','memoryStart','lockStart'][state.trial]||'preview');};
 // Aperçu des parcours officiels, sans simuler une partie.
 const adventureModes={expeditions:{title:'Expéditions',subtitle:'Les Marches de Verre',art:'expeditions.webp',icon:'expeditions',items:expeditionPreviews},circuits:{title:'Circuits',subtitle:'Trois épreuves à enchaîner',art:'circuits.webp',icon:'circuits',items:circuitPreviews}};
 const modeNames={initiation:'Initiation',aventure:'Aventure',maitrise:'Maîtrise'};
@@ -340,6 +341,47 @@ function renderMemoryRun(){
  '<div class="memory-play-grid" role="group" aria-label="Seize tablettes à associer">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
  button('Nouvelle table','memoryStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
 }
+// Serrure d'Éther : moteur historique et récompenses de session uniquement.
+let lockRun=null;
+const crystalNames=['Azur','Améthyste','Ambre','Émeraude','Givre','Prisme'];
+function startLockRun(){
+ const mode=state.difficulty;
+ lockRun={mode,puzzle:makeEtherPuzzle(mode),selected:[],tries:0,ended:false,won:false,status:'Choisis trois cristaux qui satisfont le sceau.'};
+ state.screen='lockRun';render();
+}
+function selectLockCrystal(index){
+ const r=lockRun;if(state.screen!=='lockRun'||!r||r.ended||!Number.isInteger(index)||index<0||index>=r.puzzle.values.length)return;
+ const pos=r.selected.indexOf(index);
+ if(pos>=0)r.selected.splice(pos,1);
+ else if(r.selected.length<3)r.selected.push(index);
+ else {r.status='Trois cristaux maximum : retire une pierre pour en choisir une autre.';render();return;}
+ r.status=r.selected.length===3?'Trois cristaux prêts : active le sceau.':'Cristaux sélectionnés : '+r.selected.length+' / 3.';
+ render();
+}
+function validateLock(){
+ const r=lockRun;if(state.screen!=='lockRun'||!r||r.ended||r.selected.length!==3)return;
+ const result=evaluateEtherAttempt(r.puzzle,r.selected);if(!result)return;
+ if(result.won){
+  r.ended=true;r.won=true;
+  const score=trialScore(2,{attempts:r.tries}),earned=trialReward(trials[2][3],r.mode,score);
+  state.coins+=earned;r.status='Serrure ouverte ! '+score+'/100 · +'+earned+' Couronnes';
+ }else{
+  r.tries++;r.selected=[];
+  const left=trialRules(2,r.mode).maxAttempts-r.tries;
+  r.ended=left===0;r.status=etherAttemptFeedback(r.puzzle,result)+(r.ended?' Le mécanisme s’est figé.':' Encore '+left+' essai(s).');
+ }
+ render();
+}
+function renderLockRun(){
+ const r=lockRun;if(!r)return renderTrial();
+ const p=r.puzzle,limit=trialRules(2,r.mode).maxAttempts,sum=r.selected.reduce((a,i)=>a+p.values[i],0);
+ const cells=p.values.map((value,i)=>'<button class="lock-play-crystal" data-go="lockValue:'+i+'" data-value="'+value+'" aria-pressed="'+r.selected.includes(i)+'" aria-label="Cristal '+crystalNames[i]+' de valeur '+value+'" '+(r.ended?'disabled':'')+'><span class="lock-crystal-art" style="--ex:'+((i+1)%3/2*100)+'%;--ey:'+(Math.floor((i+1)/3)/2*100)+'%" aria-hidden="true"></span><strong>'+value+'</strong></button>').join('');
+ const slots=Array.from({length:3},(_,i)=>'<span class="lock-play-slot">'+(r.selected[i]===undefined?'◇':p.values[r.selected[i]])+'</span>').join('');
+ return heading(trials[2][0],true)+'<div class="lock-play-hud panel"><span class="lock-play-dial" data-result="'+(r.ended?(r.won?'won':'lost'):'pending')+'" aria-hidden="true"></span><div><small>Objectif du sceau</small><strong class="lock-target">'+p.target+'</strong><span>Somme : '+sum+' / '+p.target+' · Essais : '+(limit-r.tries)+' / '+limit+'</span><div class="lock-play-slots" aria-label="Cristaux sélectionnés">'+slots+'</div></div></div>'+
+ '<div class="panel rune-rule"><strong>Règle du sceau</strong><p>'+safe(etherRule(p))+'</p></div>'+
+ '<div class="lock-play-grid" role="group" aria-label="Six cristaux numérotés">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
+ '<button class="btn" data-go="lockValidate" '+(r.ended||r.selected.length!==3?'disabled':'')+'>Activer le sceau</button>'+button('Nouveau mécanisme','lockStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+}
 function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
@@ -353,6 +395,7 @@ if(state.tab==='play'){
  else if(state.screen==='trial')s=renderTrial();
  else if(state.screen==='runeRun')s=renderRuneRun();
  else if(state.screen==='memoryRun')s=renderMemoryRun();
+ else if(state.screen==='lockRun')s=renderLockRun();
  else if(state.screen==='expeditions'||state.screen==='circuits')s=renderAdventure(state.screen);
  else s=heading('Confrontations',true)+hero('Éveille la puissance de tes cartes',mini+'confrontations-arena.svg')+button('Explorer · aperçu','preview');
 }
@@ -388,13 +431,13 @@ if(a==='revealBack'){renderReveal();return}
 if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
-if(a==='tab'){clearMemoryRun();runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
+if(a==='tab'){lockRun=null;clearMemoryRun();runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
 if(a==='profileTitles'){showProfileTitles();return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
-if(a==='back'){if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='back'){if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){if(['initiation','aventure','maitrise'].includes(v)){state.difficulty=v;render()}return}
@@ -403,6 +446,9 @@ if(a==='runeStart'){if(state.tab==='play'&&state.trial===0&&['trial','runeRun'].
 if(a==='runeValue'){playRune(Number(v));return}
 if(a==='memoryStart'){if(state.tab==='play'&&state.trial===1&&['trial','memoryRun'].includes(state.screen))startMemoryRun();return}
 if(a==='memoryValue'){playMemory(Number(v));return}
+if(a==='lockStart'){if(state.tab==='play'&&state.trial===2&&['trial','lockRun'].includes(state.screen))startLockRun();return}
+if(a==='lockValue'){selectLockCrystal(Number(v));return}
+if(a==='lockValidate'){validateLock();return}
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.length){state.pack=i;render()}return}

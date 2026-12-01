@@ -69,6 +69,27 @@ try{
   assert.equal(await evalPage("document.querySelectorAll('.memory-play-cell[data-matched=true]').length"),16);
   await snapshot('memoire-ancienne-victoire',w,h);
   await click('back');
+  await click('back');await click('trial:2');await click('lockStart');await snapshot('serrure-ether',w,h);
+  const lockCoins=await evalPage("Number(document.querySelector('#coins').textContent)");
+  const solveLock=async()=>{
+   const p=await evalPage("({values:[...document.querySelectorAll('.lock-play-crystal')].map(b=>Number(b.dataset.value)),target:Number(document.querySelector('.lock-target').textContent)})");
+   const options=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)for(let c=b+1;c<6;c++)options.push([a,b,c]);
+   const solutions=options.filter(indices=>indices.reduce((s,i)=>s+p.values[i],0)===p.target);
+   assert.equal(solutions.length,1,'Solution unique en Initiation');
+   return {solution:solutions[0],wrong:options.find(indices=>indices.reduce((s,i)=>s+p.values[i],0)!==p.target)};
+  };
+  const {solution}=await solveLock();
+  assert.equal(await evalPage("document.querySelector('[data-go=lockValidate]').disabled"),true);
+  for(const i of solution)await click('lockValue:'+i);
+  await click('lockValidate');
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),lockCoins+50);
+  assert.equal(await evalPage("document.querySelectorAll('.lock-play-crystal:disabled').length"),6);
+  await snapshot('serrure-ether-victoire',w,h);
+  await click('lockStart');const {wrong}=await solveLock();
+  for(let turn=0;turn<5;turn++){for(const i of wrong)await click('lockValue:'+i);await click('lockValidate');}
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),lockCoins+50);
+  assert.equal(await evalPage("document.querySelectorAll('.lock-play-crystal:disabled').length"),6);
+  await snapshot('serrure-ether-defaite',w,h);await click('back');
   await click('tab:play');await click('expeditions');await snapshot('expeditions',w,h);await click('route:verriers');await snapshot('parcours',w,h);await click('close');
   await click('tab:play');await click('circuits');await snapshot('circuits',w,h);
   await click('tab:packs');await snapshot('boosters',w,h);await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');

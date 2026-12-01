@@ -98,3 +98,21 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
 .memory-play-cell[data-matched=true] { border-color:#e6c58e; background:radial-gradient(ellipse,#41616d,#222e3d); box-shadow:inset 0 0 0 1px #e6c58e55; }
 @media(max-height:740px){.memory-play-art { width:min(100%,40px); }.memory-fresco-preview > div { height:40px; }}
 @media(max-height:520px){.memory-play-grid { min-height:160px; }.memory-play-art { width:min(100%,28px); }.memory-play-back { width:20px; }}
+
+/* Serrure d'Éther : atlas de cristaux et mécanisme historiques. */
+.lock-play-hud { display:flex; align-items:center; gap:9px; flex:none; padding:6px; }
+.lock-play-hud > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.lock-play-hud small,.lock-play-hud div > span { color:var(--ui-secondaire); font:11px/1.2 system-ui; }
+.lock-target { color:var(--ui-or-clair); font:bold 27px/1 Georgia,serif; }
+.lock-play-dial { display:block; width:clamp(52px,12dvh,88px); aspect-ratio:1; flex:none; background:url('../assets/minigames/ether-lock-atlas.webp') 0 0/300% 300% no-repeat; }
+.lock-play-dial[data-result=won] { background-position:50% 100%; }
+.lock-play-dial[data-result=lost] { background-position:100% 100%; }
+.lock-play-slots { display:flex; gap:4px; }
+.lock-play-slots .lock-play-slot { display:grid; place-items:center; width:25px; height:23px; color:var(--ui-or-clair); background:#21182c; border:1px solid var(--ui-or-sombre); border-radius:4px; font:bold 12px system-ui; }
+.lock-play-grid { flex:1 1 0; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:5px; }
+.lock-play-crystal { display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:0; min-width:0; overflow:hidden; padding:3px; border:1px solid var(--ui-or-sombre); border-radius:6px; background:radial-gradient(ellipse,#443457,#24192f); color:var(--ui-or-clair); }
+.lock-crystal-art { display:block; width:min(100%,64px); aspect-ratio:1; background:url('../assets/minigames/ether-lock-atlas.webp') var(--ex) var(--ey)/300% 300% no-repeat; flex:none; }
+.lock-play-crystal strong { font:bold 16px/1.1 Georgia,serif; }
+.lock-play-crystal[aria-pressed=true] { border-color:#f6d69d; background:radial-gradient(ellipse,#6a4e63,#36283d); box-shadow:inset 0 0 0 1px #e6c58e; }
+@media(max-height:740px){.lock-play-dial { width:52px; }.lock-target { font-size:22px; }.lock-crystal-art { width:min(100%,43px); }.lock-play-hud { gap:6px; padding:4px; }}
+@media(max-height:520px){.lock-play-grid { min-height:105px; }.lock-crystal-art { width:min(100%,28px); }}
