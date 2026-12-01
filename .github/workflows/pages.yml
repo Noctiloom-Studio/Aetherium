@@ -58,7 +58,7 @@ jobs:
           done
           for test_file in tests/v2-*.mjs; do
             case "$test_file" in
-              tests/v2-parcours-navigateur.mjs) continue ;;
+              tests/v2-parcours-navigateur.mjs|tests/v2-epreuves-navigateur.mjs) continue ;;
             esac
             node "$test_file"
           done

@@ -27,7 +27,7 @@ jobs:
         run: |
           for test_file in tests/v2-*.mjs tests/revamp-*.mjs; do
             case "$test_file" in
-              tests/v2-parcours-navigateur.mjs|tests/revamp-visual-browser.mjs) continue ;;
+              tests/v2-parcours-navigateur.mjs|tests/v2-epreuves-navigateur.mjs|tests/revamp-visual-browser.mjs) continue ;;
             esac
             echo "Running $test_file"
             node "$test_file"
@@ -54,6 +54,18 @@ jobs:
           CHROME_PID=$!
           trap 'kill "$SERVER_PID" "$CHROME_PID" 2>/dev/null || true' EXIT
           AETHERIUM_BROWSER_TEST=1 node tests/v2-parcours-navigateur.mjs
+      - name: Play the five trials in real Chromium (Aventure and Maîtrise)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sleep 2  # laisse le Chrome de l'étape précédente libérer le port 9222
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/aetherium-server-trials.log 2>&1 &
+          SERVER_PID=$!
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage             --disable-gpu --remote-allow-origins='*'             --remote-debugging-port=9222 --user-data-dir=/tmp/aetherium-trials-browser             'http://127.0.0.1:8765/' >/tmp/aetherium-chrome-trials.log 2>&1 &
+          CHROME_PID=$!
+          trap 'kill "$SERVER_PID" "$CHROME_PID" 2>/dev/null || true' EXIT
+          AETHERIUM_BROWSER_TEST=1 node tests/v2-epreuves-navigateur.mjs
       - name: Visual recette in real Chromium (screens, five trials, captures)
         shell: bash
         run: |

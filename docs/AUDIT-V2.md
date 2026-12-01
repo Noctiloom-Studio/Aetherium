@@ -21,6 +21,8 @@ Audit réalisé sur la branche `nettoyage-v2`, issue de `main` (`424a3d6`). Les 
 | Forge, Éclats, doublons, récompenses des épreuves | `v2-forge-economie`, `revamp-forge`, `duplicate-rewards.test`, audits économiques | Moteur |
 | Sauvegarde (clés de production, export/import, récupération, carte de la saison II refusée) | `v2-sauvegarde`, `save-backup.test`, `revamp-save` | Moteur |
 | Actions de l'interface, navigation, fichiers et visuels référencés, silence | `v2-actions-assets` | Source |
+| Règles des cinq épreuves (limites par difficulté, scores, rituels, énigmes à solution unique, sites de fouilles, vingt recettes) | `v2-epreuves-moteur` | Moteur |
+| Cinq épreuves jouées en Aventure et en Maîtrise : victoires, seuils de défaite, récompenses exactes, sauvegarde des statistiques après rechargement | `v2-epreuves-navigateur` | Navigateur (Chromium, hasard déterministe) |
 | Rendu aux résolutions 360, 390, 768 et 1440 px, scénarios des cinq épreuves, Expéditions, Circuits, Confrontations, Forge, Codex, Succès (jouées dans Chromium) | `revamp-visual-browser` (dans `verify.yml`, captures archivées) | Navigateur (Chromium) |
 | Écran-titre, navigation 4 destinations, hub, achat de booster, persistance, profil (Ko-fi, aide d'installation, sauvegardes), plein écran mobile, absence de débordement à 360/768/1440 px, aucune exception | `v2-parcours-navigateur` | Navigateur (Chromium) |
 | Succès, Confrontations, Expéditions, Circuits, Codex, panoramas du hub, PWA | `revamp-achievements`, `revamp-confrontations`, `revamp-adventures`, `revamp-codex`, `revamp-hub-artworks`, `revamp-pwa` | Source (non jouées) |
@@ -29,7 +31,7 @@ Audit réalisé sur la branche `nettoyage-v2`, issue de `main` (`424a3d6`). Les 
 Les nouveaux tests ont été éprouvés par mutation : modifier le prix du booster, un taux de finition, un coût de Forge, un gain de doublon, la clé de sauvegarde, la borne d'une collection, le bonus Maîtrise, le nom d'une action, un visuel du hub, le lien Ko-fi, la condition mobile du plein écran ou le branchement d'un booster fait échouer le test concerné. Une mutation du bonus Maîtrise avait d'abord survécu : l'assertion a été durcie.
 
 ## 3. Ce qui n'est pas testé (à planifier)
-- Le déroulé réel des cinq épreuves (Chemin runique, Mémoire ancienne, Serrure d'Éther, Fouilles interdites, Laboratoire arcanique) et des trois difficultés dans le navigateur.
+- En Aventure et en Maîtrise, les défaites de la Mémoire ancienne, des Fouilles interdites (piège déclenché) et du Laboratoire arcanique (mélanges ratés) ne sont pas jouées ; `revamp-visual-browser` les joue en Initiation.
 - Expéditions, Circuits, Confrontations et finale : tests de structure uniquement.
 - Forge, Codex, Succès, titres honorifiques et export/import par l'interface (seul le moteur est testé).
 - Rendu visuel : la recette `revamp-visual-browser` produit des captures aux quatre résolutions et vérifie l'absence de débordement, mais ne compare pas les images à une référence.
