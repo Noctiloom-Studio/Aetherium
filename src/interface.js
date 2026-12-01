@@ -1,3 +1,5 @@
+import {ALCHEMY_ESSENCES,ALCHEMY_MODES,alchemyClue,selectAlchemyRecipes,recipeIndex,rememberAlchemyRecipe} from './alchemy-rituals.js';
+import {alchemyRecipes} from './alchemy-recipe-data.js';
 import {makeExcavationSite,chooseExcavationGuide} from './excavation-sites.js';
 import {makeEtherPuzzle,etherRule,evaluateEtherAttempt,etherAttemptFeedback} from './ether-lock-puzzles.js';
 import {nextMemoryRitual,buildMemoryDeck} from './memory-rituals.js';
@@ -84,7 +86,7 @@ const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
  '<div class="trial-hero"><img src="'+mini+t[1]+'" alt=""></div>'+
  '<div class="panel trial-rules"><p>'+safe(trialObjective(state.trial,state.difficulty))+'</p></div>'+
  '<h2 class="difficulty-heading">Difficulté</h2><div class="difficulty-tiles" role="group" aria-label="Difficulté">'+difficultyModes.map(difficultyTile).join('')+'</div>'+
- '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button(state.trial<4?'Jouer':'Jouer · aperçu',['runeStart','memoryStart','lockStart','excavationStart'][state.trial]||'preview');};
+ '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button('Jouer',['runeStart','memoryStart','lockStart','excavationStart','alchemyStart'][state.trial]);};
 // Aperçu des parcours officiels, sans simuler une partie.
 const adventureModes={expeditions:{title:'Expéditions',subtitle:'Les Marches de Verre',art:'expeditions.webp',icon:'expeditions',items:expeditionPreviews},circuits:{title:'Circuits',subtitle:'Trois épreuves à enchaîner',art:'circuits.webp',icon:'circuits',items:circuitPreviews}};
 const modeNames={initiation:'Initiation',aventure:'Aventure',maitrise:'Maîtrise'};
@@ -430,6 +432,78 @@ function renderExcavationRun(){
  '<div class="excavation-play-grid" role="group" aria-label="Vingt-cinq dalles, cinq pièges">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
  '<button class="secondary excavation-probe" data-go="excavationProbe" '+(r.ended?'disabled':'')+' aria-label="Sonder un passage sûr : moins 10 points au score">Sonder un passage · −10 points</button>'+button('Nouvelle fouille','excavationStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
 }
+// Laboratoire : catalogue et règles historiques, découvertes en mémoire uniquement.
+const alchemyIngredients=['Mousse','Soleil','Cristal','Lune','Fleur','Givre'];
+let alchemyRun=null,alchemyKnown=[],alchemyTimer=null,alchemySession=0,grimoirePage=0;
+function clearAlchemyRun(){
+ if(alchemyTimer!==null)clearTimeout(alchemyTimer);
+ alchemyTimer=null;alchemyRun=null;
+}
+function refreshAlchemy(r){if(alchemyRun===r&&state.screen==='alchemyRun')render();}
+function startAlchemyRun(){
+ clearAlchemyRun();
+ const mode=state.difficulty,required=mode==='maitrise'?3:2;
+ const recipes=selectAlchemyRecipes(alchemyRecipes,required,alchemyKnown,shuffledMemory);
+ alchemyRun={mode,required,recipes,round:0,errors:0,selected:[],busy:false,ended:false,won:false,phase:'pending',session:++alchemySession,status:'Déduis les ingrédients grâce aux indices du sceau.'};
+ state.screen='alchemyRun';render();
+}
+function selectAlchemyIngredient(i){
+ const r=alchemyRun;if(state.screen!=='alchemyRun'||!r||r.ended||r.busy||!Number.isInteger(i)||i<0||i>=6)return;
+ const pos=r.selected.indexOf(i);
+ if(pos>=0)r.selected.splice(pos,1);
+ else if(r.selected.length<r.required)r.selected.push(i);
+ else {r.status=r.required+' ingrédients maximum : retire une sélection.';render();return;}
+ r.status=r.selected.length===r.required?'Les essences sont prêtes : active le chaudron.':'Essences sélectionnées : '+r.selected.length+' / '+r.required+'.';
+ render();
+}
+function mixAlchemy(){
+ const r=alchemyRun;if(state.screen!=='alchemyRun'||!r||r.ended||r.busy||r.selected.length!==r.required)return;
+ const [name,required]=r.recipes[r.round],choice=[...r.selected],reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ r.busy=true;r.phase='brewing';r.status='Le mélange entre en résonance…';render();
+ alchemyTimer=setTimeout(()=>{
+  alchemyTimer=null;if(alchemyRun!==r)return;
+  if(choice.every(i=>required.includes(i))){
+   alchemyKnown=rememberAlchemyRecipe(alchemyKnown,recipeIndex(alchemyRecipes,name));
+   r.round++;r.phase='success';
+   if(r.round===3){
+    r.ended=true;r.won=true;
+    const score=trialScore(4,{errors:r.errors}),earned=trialReward(trials[4][3],r.mode,score);
+    state.coins+=earned;r.status='Alchimie maîtrisée ! '+score+'/100 · +'+earned+' Couronnes';
+   }else r.status=name+' réussie ! Retiens ce mélange.';
+  }else{
+   r.errors++;r.phase='error';
+   const left=trialRules(4,r.mode).maxErrors-r.errors;
+   if(left===0){r.ended=true;r.status='Mélange instable : le laboratoire est scellé.';}
+   else r.status='Mélange instable : '+left+' erreur(s) possible(s).';
+  }
+  refreshAlchemy(r);
+  if(!r.ended)alchemyTimer=setTimeout(()=>{
+   alchemyTimer=null;if(alchemyRun!==r)return;
+   r.selected=[];r.busy=false;r.phase='pending';r.status='Déduis les ingrédients grâce aux indices du sceau.';refreshAlchemy(r);
+  },reduced?170:850);
+ },reduced?30:570);
+}
+function renderAlchemyRun(){
+ const r=alchemyRun;if(!r)return renderTrial();
+ const limit=trialRules(4,r.mode).maxErrors,recipe=r.recipes[Math.min(r.round,2)],clue=alchemyClue(r.mode,recipe,r.round+r.session);
+ const cells=alchemyIngredients.map((name,i)=>'<button class="alchemy-play-cell" data-go="alchemyValue:'+i+'" aria-pressed="'+r.selected.includes(i)+'" aria-label="'+safe(name+' · sceau '+(i+1)+' · essence '+ALCHEMY_ESSENCES[i])+'" '+(r.ended||r.busy?'disabled':'')+'><span class="alchemy-play-art" style="--ax:'+(i%3/2*100)+'%;--ay:'+(Math.floor(i/3)/2*100)+'%" aria-hidden="true"></span><strong>'+name+' · '+(i+1)+'</strong><small>'+ALCHEMY_ESSENCES[i]+'</small></button>').join('');
+ const slots=Array.from({length:r.required},(_,i)=>'<span class="alchemy-play-slot">'+(r.selected[i]===undefined?'◇':alchemyIngredients[r.selected[i]])+'</span>').join('');
+ return heading(trials[4][0],true)+'<div class="lock-play-hud panel alchemy-play-hud"><span class="alchemy-play-cauldron" data-phase="'+r.phase+'" aria-hidden="true"></span><div><small>'+safe(ALCHEMY_MODES[r.mode].title)+'</small><strong class="alchemy-play-name">'+safe(recipe[0])+'</strong><span>Potions : '+r.round+' / 3 · Erreurs : '+r.errors+' / '+limit+'</span><div class="lock-play-slots">'+slots+'</div></div></div>'+
+ '<div class="panel rune-rule"><strong>'+safe(clue.title)+'</strong><p class="alchemy-play-clue">'+safe(clue.detail)+'</p></div>'+
+ '<div class="progress" role="progressbar" aria-label="Potions réussies" aria-valuemin="0" aria-valuemax="3" aria-valuenow="'+r.round+'"><i style="width:'+r.round/3*100+'%"></i></div>'+
+ '<div class="alchemy-play-grid" role="group" aria-label="Six ingrédients">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
+ '<button class="btn" data-go="alchemyMix" '+(r.ended||r.busy||r.selected.length!==r.required?'disabled':'')+'>Mélanger</button>'+
+ '<div class="alchemy-play-actions">'+button('Grimoire '+alchemyKnown.length+'/20','alchemyGrimoire','secondary')+button('Nouvelle session','alchemyStart','secondary')+'</div><p class="preview-note">Gains et recettes de session · sans sauvegarde.</p>';
+}
+function showAlchemyGrimoire(){
+ const pages=Math.ceil(alchemyRecipes.length/5);
+ grimoirePage=Math.max(0,Math.min(pages-1,grimoirePage));
+ const entries=alchemyRecipes.slice(grimoirePage*5,grimoirePage*5+5).map((recipe,i)=>{
+  const id=grimoirePage*5+i,known=alchemyKnown.includes(id);
+  return '<div class="profile-title" data-known="'+known+'">'+uiIcon(known?'potion':'verrou')+'<span><strong>'+safe(known?recipe[0]:id<12?'Formule scellée '+(id+1):'Grand Œuvre scellé '+(id-11))+'</strong><small>'+safe(known?recipe[1].map(k=>alchemyIngredients[k]).join(' + '):recipe[1].length+' essences · à découvrir')+'</small></span></div>';
+ }).join('');
+ modal('Le Grimoire retrouvé','<p class="alchemy-known-count">'+alchemyKnown.length+' / '+alchemyRecipes.length+' formules retrouvées</p><div class="profile-title-list">'+entries+'</div><div class="pager"><button data-go="alchemyGrimoirePage:-1" '+(grimoirePage===0?'disabled':'')+'>‹ Préc.</button><span>'+(grimoirePage+1)+' / '+pages+'</span><button data-go="alchemyGrimoirePage:1" '+(grimoirePage>=pages-1?'disabled':'')+'>Suiv. ›</button></div>'+button('Fermer','close','secondary'));
+}
 function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
@@ -445,6 +519,7 @@ if(state.tab==='play'){
  else if(state.screen==='memoryRun')s=renderMemoryRun();
  else if(state.screen==='lockRun')s=renderLockRun();
  else if(state.screen==='excavationRun')s=renderExcavationRun();
+ else if(state.screen==='alchemyRun')s=renderAlchemyRun();
  else if(state.screen==='expeditions'||state.screen==='circuits')s=renderAdventure(state.screen);
  else s=heading('Confrontations',true)+hero('Éveille la puissance de tes cartes',mini+'confrontations-arena.svg')+button('Explorer · aperçu','preview');
 }
@@ -480,13 +555,13 @@ if(a==='revealBack'){renderReveal();return}
 if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
-if(a==='tab'){excavationRun=null;lockRun=null;clearMemoryRun();runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
+if(a==='tab'){clearAlchemyRun();excavationRun=null;lockRun=null;clearMemoryRun();runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
 if(a==='profileTitles'){showProfileTitles();return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
-if(a==='back'){if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='back'){if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){if(['initiation','aventure','maitrise'].includes(v)){state.difficulty=v;render()}return}
@@ -501,6 +576,11 @@ if(a==='lockValidate'){validateLock();return}
 if(a==='excavationStart'){if(state.tab==='play'&&state.trial===3&&['trial','excavationRun'].includes(state.screen))startExcavationRun();return}
 if(a==='excavationValue'){digExcavation(Number(v));return}
 if(a==='excavationProbe'){probeExcavation();return}
+if(a==='alchemyStart'){if(state.tab==='play'&&state.trial===4&&['trial','alchemyRun'].includes(state.screen))startAlchemyRun();return}
+if(a==='alchemyValue'){selectAlchemyIngredient(Number(v));return}
+if(a==='alchemyMix'){mixAlchemy();return}
+if(a==='alchemyGrimoire'){grimoirePage=0;showAlchemyGrimoire();return}
+if(a==='alchemyGrimoirePage'){grimoirePage+=Number(v);showAlchemyGrimoire();return}
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.length){state.pack=i;render()}return}

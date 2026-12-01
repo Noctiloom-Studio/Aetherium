@@ -131,3 +131,21 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
 .excavation-probe { flex:none; }
 @media(max-height:740px){.excavation-play-art { width:min(100%,32px); }.excavation-artifact-note { font-size:10px!important; }}
 @media(max-height:520px){.excavation-play-grid { min-height:170px; }.excavation-play-art { width:min(100%,24px); }}
+
+/* Laboratoire arcanique : chaudron et six essences de l'atlas d'origine. */
+.alchemy-play-cauldron { display:block; width:clamp(48px,10dvh,76px); aspect-ratio:1; flex:none; background:url('../assets/minigames/alchemy-atlas.webp') 0 100%/300% 300% no-repeat; }
+.alchemy-play-cauldron[data-phase=success] { background-position:50% 100%; }
+.alchemy-play-cauldron[data-phase=error] { background-position:100% 100%; }
+.alchemy-play-cauldron[data-phase=brewing] { filter:brightness(1.3); }
+.alchemy-play-name { color:var(--ui-or-clair); font:bold 15px/1.15 Georgia,serif; }
+.alchemy-play-slot { display:grid; place-items:center; min-width:20px; padding:3px 4px; background:#21182c; border:1px solid var(--ui-or-sombre); border-radius:4px; color:var(--ui-or-clair); font:11px/1.1 system-ui; }
+.alchemy-play-grid { flex:1 1 0; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:5px; }
+.alchemy-play-cell { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:0; min-width:0; overflow:hidden; padding:3px; border:1px solid var(--ui-or-sombre); border-radius:5px; background:radial-gradient(ellipse,#443457,#24192f); color:var(--ui-or-clair); }
+.alchemy-play-cell[aria-pressed=true] { border-color:#f6d69d; box-shadow:inset 0 0 0 1px #e6c58e; }
+.alchemy-play-art { display:block; flex:none; width:min(100%,52px); aspect-ratio:1; background:url('../assets/minigames/alchemy-atlas.webp') var(--ax) var(--ay)/300% 300% no-repeat; }
+.alchemy-play-cell strong { font:600 11px/1.15 system-ui; }
+.alchemy-play-cell small { color:var(--ui-secondaire); font:10px/1.1 system-ui; }
+.alchemy-play-actions { display:grid; grid-template-columns:1fr 1fr; gap:5px; flex:none; }
+.alchemy-play-actions button { min-width:0; font-size:12px; }
+@media(max-height:740px){.alchemy-play-art { width:min(100%,36px); }.alchemy-play-cauldron { width:48px; }.alchemy-play-name { font-size:13px; }.alchemy-play-actions button { font-size:11px; }}
+@media(max-height:520px){.alchemy-play-grid { min-height:110px; }.alchemy-play-art { width:min(100%,24px); }}

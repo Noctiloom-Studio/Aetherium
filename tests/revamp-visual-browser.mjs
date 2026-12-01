@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 let endpoint;
-for(let i=0;i<60&&!endpoint;i++){
+for(let i=0;i<240&&!endpoint;i++){
  try{const targets=await (await fetch('http://127.0.0.1:9222/json/list')).json();endpoint=targets.find(t=>t.type==='page')?.webSocketDebuggerUrl;}catch{}
  if(!endpoint)await pause(250);
 }
@@ -112,6 +112,31 @@ try{
   assert.equal(await evalPage("document.querySelectorAll('.excavation-play-cell:disabled').length"),25);
   assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),excavationCoins+65);
   await snapshot('fouilles-interdites-defaite',w,h);await click('back');
+  await click('back');await click('trial:4');await click('alchemyStart');await snapshot('laboratoire-arcanique',w,h);
+  const alchemyCoins=await evalPage("Number(document.querySelector('#coins').textContent)");
+  const alchemySolution=async()=>{const clue=await evalPage("document.querySelector('.alchemy-play-clue').textContent");const values=[...clue.matchAll(/sceau (\d+)/g)].map(m=>Number(m[1])-1);assert.equal(values.length,2);return values;};
+  const waitAlchemy=async()=>{for(let i=0;i<60;i++){if(await evalPage("document.querySelectorAll('.alchemy-play-cell:not(:disabled)').length===6"))return;await pause(100);}throw Error('Chaudron bloqué');};
+  for(let round=0;round<3;round++){
+   for(const i of await alchemySolution())await click('alchemyValue:'+i);
+   await click('alchemyMix');
+   if(round<2)await waitAlchemy();
+  }
+  for(let i=0;i<60;i++){if(await evalPage("Number(document.querySelector('#coins').textContent)")===alchemyCoins+60)break;await pause(100);}
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),alchemyCoins+60);
+  assert.equal(await evalPage("document.querySelectorAll('.alchemy-play-cell:disabled').length"),6);
+  await snapshot('laboratoire-victoire',w,h);await click('alchemyGrimoire');
+  assert.equal(await evalPage("document.querySelector('.alchemy-known-count').textContent"),'3 / 20 formules retrouvées');
+  await snapshot('grimoire',w,h);await click('close');
+  await click('alchemyStart');
+  for(let turn=0;turn<5;turn++){
+   const correct=await alchemySolution(),wrong=[0,1,2,3,4,5].filter(i=>!correct.includes(i)).slice(0,2);
+   for(const i of wrong)await click('alchemyValue:'+i);
+   await click('alchemyMix');if(turn<4)await waitAlchemy();
+  }
+  for(let i=0;i<60;i++){if(await evalPage("document.querySelector('.rune-play-status').textContent.includes('scellé')"))break;await pause(100);}
+  assert.ok(await evalPage("document.querySelector('.rune-play-status').textContent.includes('scellé')"));
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),alchemyCoins+60);
+  await snapshot('laboratoire-defaite',w,h);await click('back');
   await click('tab:play');await click('expeditions');await snapshot('expeditions',w,h);await click('route:verriers');await snapshot('parcours',w,h);await click('close');
   await click('tab:play');await click('circuits');await snapshot('circuits',w,h);
   await click('tab:packs');await snapshot('boosters',w,h);await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');
