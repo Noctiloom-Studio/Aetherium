@@ -69,3 +69,18 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
  .difficulty-tile { min-height: 32px; }
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after { scroll-behavior: auto!important; animation-duration: .01ms!important; transition-duration: .01ms!important; }}
+
+/* Adaptateur visuel du Chemin runique, atlas officiel conservé. */
+.rune-rule { text-align:center; }
+.rune-rule strong { color:var(--ui-or-clair); font: bold 15px/1.2 Georgia,serif; }
+.rune-rule p { margin-top:4px; }
+.rune-play-hud { display:flex; justify-content:space-between; align-items:center; gap:6px; flex:none; color:var(--ui-or-clair); font:12px/1.2 system-ui; }
+.rune-play-hud span { color:var(--ui-secondaire); }
+.rune-play-grid { flex:1 1 0; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:5px; }
+.rune-play-cell { min-width:0; min-height:0; padding:3px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:1px solid var(--ui-or-sombre); border-radius:6px; background:linear-gradient(#392a45,#21182e); color:var(--ui-or-clair); }
+.rune-play-art { display:block; flex:none; width:min(100%,65px); aspect-ratio:1; background:url('../assets/minigames/runes-origines-compact.webp') var(--rx) var(--ry)/400% 300% no-repeat; }
+.rune-play-cell strong { font:600 12px system-ui; flex:none; }
+.rune-play-cell[data-done=true] { border-color:#eed096; opacity:.65; }
+.rune-play-status { text-align:center; flex:none; margin:0; min-height:28px; color:var(--ui-or-clair); font:12px/1.3 system-ui; }
+@media(max-height:740px){.rune-rule strong { font-size:13px; }.rune-play-status { font-size:11px; }.rune-play-art {width:min(100%,48px);}}
+@media(max-height:520px){.rune-play-grid { min-height:145px; }.rune-play-art {width:min(100%,28px);}}

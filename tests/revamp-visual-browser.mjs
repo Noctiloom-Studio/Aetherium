@@ -40,6 +40,17 @@ try{
   await click('trials');await snapshot('epreuves',w,h);await click('trial:0');await snapshot('difficultes',w,h);
   assert.equal(await evalPage("document.querySelector('[data-go=\"difficulty:ascension\"]').disabled"),true);
   await click('difficulty:aventure');assert.equal(await evalPage("document.querySelector('[data-go=\"difficulty:aventure\"]').getAttribute('aria-pressed')"),'true');
+  await click('difficulty:initiation');await click('runeStart');await snapshot('chemin-runique',w,h);
+  const coinsBefore=await evalPage("Number(document.querySelector('#coins').textContent)");
+  for(let value=1;value<=12;value++)await click('runeValue:'+value);
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),coinsBefore+35);
+  assert.equal(await evalPage("document.querySelectorAll('.rune-play-cell:disabled').length"),12);
+  await snapshot('chemin-runique-victoire',w,h);
+  await click('runeStart');
+  for(let i=0;i<5;i++)await click('runeValue:12');
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),coinsBefore+35);
+  assert.equal(await evalPage("document.querySelectorAll('.rune-play-cell:disabled').length"),12);
+  await click('back');
   await click('tab:play');await click('expeditions');await snapshot('expeditions',w,h);await click('route:verriers');await snapshot('parcours',w,h);await click('close');
   await click('tab:play');await click('circuits');await snapshot('circuits',w,h);
   await click('tab:packs');await snapshot('boosters',w,h);await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');

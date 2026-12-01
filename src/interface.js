@@ -1,3 +1,5 @@
+import {nextRuneRitual,runeExpectedAt} from './rune-rituals.js';
+import {trialRules,trialObjective,trialScore,trialReward} from './trial-progress.js';
 import {achievementPreviews,titlePreviews} from './achievement-preview-data.js';
 import {SEASONS,cardsForCollection} from './seasons.js';
 import {forgePreviewCosts} from './forge-preview-data.js';
@@ -77,9 +79,9 @@ const difficultyTile=([id,label,image,icon])=>`<button class="difficulty-tile" d
 </button>`;
 const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
  '<div class="trial-hero"><img src="'+mini+t[1]+'" alt=""></div>'+
- '<div class="panel trial-rules"><p>'+safe(t[2])+'</p></div>'+
+ '<div class="panel trial-rules"><p>'+safe(trialObjective(state.trial,state.difficulty))+'</p></div>'+
  '<h2 class="difficulty-heading">Difficulté</h2><div class="difficulty-tiles" role="group" aria-label="Difficulté">'+difficultyModes.map(difficultyTile).join('')+'</div>'+
- '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button('Jouer · aperçu','preview');};
+ '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button(state.trial===0?'Jouer':'Jouer · aperçu',state.trial===0?'runeStart':'preview');};
 // Aperçu des parcours officiels, sans simuler une partie.
 const adventureModes={expeditions:{title:'Expéditions',subtitle:'Les Marches de Verre',art:'expeditions.webp',icon:'expeditions',items:expeditionPreviews},circuits:{title:'Circuits',subtitle:'Trois épreuves à enchaîner',art:'circuits.webp',icon:'circuits',items:circuitPreviews}};
 const modeNames={initiation:'Initiation',aventure:'Aventure',maitrise:'Maîtrise'};
@@ -243,6 +245,43 @@ function renderProfile(){
 function showProfileTitles(){
  modal('Titres honorifiques','<p>Les titres officiels se débloquent avec les médailles d’Or correspondantes.</p><div class="profile-title-list">'+titlePreviews.map(t=>'<div class="profile-title">'+uiIcon('verrou')+'<span><strong>'+safe(t.name)+'</strong><small>'+safe(t.trial)+' · Médaille d’Or</small></span></div>').join('')+'</div><p>Déblocage et équipement non raccordés.</p>'+button('Fermer','close','secondary'));
 }
+// Adaptateur de session du Chemin runique : règles historiques, aucune persistance.
+let runeRun=null,previousRuneRitual=null;
+const runeNames=['Soleil','Lune','Constellations','Œil','Spirale','Arbre','Rose des vents','Étoiles','Montagne','Vagues','Sablier','Flamme'];
+function startRuneRun(){
+ const mode=state.difficulty,ritual=nextRuneRitual(mode,previousRuneRitual);
+ previousRuneRitual=ritual.id;
+ const order=Array.from({length:12},(_,i)=>i+1);
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+ runeRun={mode,ritual,order,step:0,errors:0,ended:false,won:false,earned:0,status:'Observe la règle du rituel.'};
+ state.screen='runeRun';render();
+}
+function playRune(value){
+ const r=runeRun;if(state.screen!=='runeRun'||!r||r.ended||!Number.isInteger(value)||!r.order.includes(value)||r.ritual.order.slice(0,r.step).includes(value))return;
+ if(value===runeExpectedAt(r.ritual,r.step)){
+  r.step++;
+  if(r.step===12){
+   r.ended=true;r.won=true;r.earned=trialReward(trials[0][3],r.mode,trialScore(0,{errors:r.errors}));
+   state.coins+=r.earned;r.status='Sceau restauré ! '+trialScore(0,{errors:r.errors})+'/100 · +'+r.earned+' Couronnes';
+  }else r.status='Rune activée · poursuis le rituel.';
+ }else{
+  r.errors++;
+  if(r.errors>=trialRules(0,r.mode).maxErrors){r.ended=true;r.status='Le sceau s’est brisé. Relance une grille pour réessayer.';}
+  else r.status='La rune ne répond pas.';
+ }
+ render();
+}
+function renderRuneRun(){
+ const r=runeRun;if(!r)return renderTrial();
+ const limit=trialRules(0,r.mode).maxErrors;
+ const next=r.ended?(r.won?'Sceau restauré':'Sceau brisé'):r.mode==='maitrise'?'Étape '+(r.step+1)+' / 12':'Rune suivante : '+runeExpectedAt(r.ritual,r.step);
+ const cells=r.order.map(value=>{const done=r.ritual.order.slice(0,r.step).includes(value);return '<button class="rune-play-cell" data-go="runeValue:'+value+'" '+(r.ended||done?'disabled':'')+' data-done="'+done+'" aria-label="Rune '+value+' : '+runeNames[value-1]+'"><span class="rune-play-art" style="--rx:'+((value-1)%4/3*100)+'%;--ry:'+(Math.floor((value-1)/4)/2*100)+'%" aria-hidden="true"></span><strong>'+String(value).padStart(2,'0')+'</strong></button>';}).join('');
+ return heading(trials[0][0],true)+'<div class="panel rune-rule"><strong>'+safe(r.ritual.title)+'</strong><p>'+safe(r.ritual.rule)+'</p></div>'+
+ '<div class="rune-play-hud"><strong>'+safe(next)+'</strong><span>Erreurs : '+r.errors+' / '+limit+'</span></div>'+
+ '<div class="progress" role="progressbar" aria-label="Runes activées" aria-valuemin="0" aria-valuemax="12" aria-valuenow="'+r.step+'"><i style="width:'+r.step/12*100+'%"></i></div>'+
+ '<div class="rune-play-grid">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
+ button('Nouvelle grille','runeStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+}
 function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
@@ -254,6 +293,7 @@ if(state.tab==='play'){
  if(state.screen==='home')s=renderHub();
  else if(state.screen==='trials')s=renderTrials();
  else if(state.screen==='trial')s=renderTrial();
+ else if(state.screen==='runeRun')s=renderRuneRun();
  else if(state.screen==='expeditions'||state.screen==='circuits')s=renderAdventure(state.screen);
  else s=heading('Confrontations',true)+hero('Éveille la puissance de tes cartes',mini+'confrontations-arena.svg')+button('Explorer · aperçu','preview');
 }
@@ -289,17 +329,19 @@ if(a==='revealBack'){renderReveal();return}
 if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
-if(a==='tab'){inspectedCard=null;state.tab=v;state.screen='home';render();return}
+if(a==='tab'){runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
 if(a==='profileTitles'){showProfileTitles();return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
-if(a==='back'){if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='back'){if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){if(['initiation','aventure','maitrise'].includes(v)){state.difficulty=v;render()}return}
 if(a==='route'){showAdventureRoute(v);return}
+if(a==='runeStart'){if(state.tab==='play'&&state.trial===0&&['trial','runeRun'].includes(state.screen))startRuneRun();return}
+if(a==='runeValue'){playRune(Number(v));return}
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.length){state.pack=i;render()}return}
