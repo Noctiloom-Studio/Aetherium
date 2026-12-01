@@ -1,3 +1,4 @@
+import {enemies,stats,createBattle,intent,playTurn} from './confrontation-engine.js';
 import {ALCHEMY_ESSENCES,ALCHEMY_MODES,alchemyClue,selectAlchemyRecipes,recipeIndex,rememberAlchemyRecipe} from './alchemy-rituals.js';
 import {alchemyRecipes} from './alchemy-recipe-data.js';
 import {makeExcavationSite,chooseExcavationGuide} from './excavation-sites.js';
@@ -601,6 +602,49 @@ function showAlchemyGrimoire(){
  }).join('');
  modal('Le Grimoire retrouvé','<p class="alchemy-known-count">'+alchemyKnown.length+' / '+alchemyRecipes.length+' formules retrouvées</p><div class="profile-title-list">'+entries+'</div><div class="pager"><button data-go="alchemyGrimoirePage:-1" '+(grimoirePage===0?'disabled':'')+'>‹ Préc.</button><span>'+(grimoirePage+1)+' / '+pages+'</span><button data-go="alchemyGrimoirePage:1" '+(grimoirePage>=pages-1?'disabled':'')+'>Suiv. ›</button></div>'+button('Fermer','close','secondary'));
 }
+// Confrontations : moteur expérimental historique, indépendant des ressources et sauvegardes.
+const allianceRoles=['Héros','Créature','Sort','Artefact'];
+let alliance={},battleRank=0,arenaBattle=null;
+function ownedAllianceCards(){return CARDS.filter(c=>state.owned.has(c.id)&&allianceRoles.includes(c.type));}
+function selectedAlliance(){return ownedAllianceCards().filter(c=>alliance[c.type]===c.id);}
+function renderConfrontations(){
+ const owned=ownedAllianceCards(),team=selectedAlliance(),valid=team.some(c=>['Héros','Créature'].includes(c.type));
+ const eligible=owned.some(c=>['Héros','Créature'].includes(c.type));
+ const title=heading('Confrontations',true)+'<div class="adventure-hero arena-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>Compose ton alliance</h2></div>';
+ if(!eligible)return title+'<div class="panel arena-empty"><strong>Une alliance reste à former</strong><p>Découvre au moins un Héros ou une Créature dans les boosters.</p></div>'+button('Découvrir les boosters','tab:packs')+'<p class="preview-note">Combat expérimental · aucune récompense ni perte de carte.</p>';
+ const slots=allianceRoles.map((role,i)=>{
+  const choices=owned.filter(c=>c.type===role),selected=choices.find(c=>c.id===alliance[role]);
+  const st=selected?stats(selected):null;
+  return '<label class="arena-slot"><span><strong>'+safe(role)+'</strong><small>'+(st?'Éclat '+st.attack+' · Garde '+st.health+' · Flux '+st.flux:'Emplacement libre')+'</small></span><select class="select" data-arena-role="'+i+'" aria-label="'+safe(role)+'"><option value="">Aucun</option>'+choices.map(c=>'<option value="'+c.id+'" '+(selected?.id===c.id?'selected':'')+'>'+safe(c.name)+'</option>').join('')+'</select></label>';
+ }).join('');
+ const rankOptions=enemies.map((e,i)=>'<option value="'+i+'" '+(i===battleRank?'selected':'')+'>'+['Initiation','Aventure','Maîtrise'][i]+' · '+safe(e.name)+'</option>').join('');
+ return title+'<div class="arena-team">'+slots+'</div><label class="arena-rank"><span>Adversaire</span><select id="arena-rank" class="select">'+rankOptions+'</select></label>'+
+ '<p class="hint arena-summary">'+(valid?team.length+' / 4 cartes · Garde '+team.reduce((s,c)=>s+c.health,0)+' · Adversaire '+enemies[battleRank].hp:'Une carte par catégorie · Héros ou Créature obligatoire')+'</p>'+
+ '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note">Combat expérimental · aucun coût, aucun gain.</p>';
+}
+function startArena(){
+ if(state.tab!=='play'||state.screen!=='confrontations')return;
+ const team=selectedAlliance();if(!team.some(c=>['Héros','Créature'].includes(c.type)))return;
+ arenaBattle=createBattle(team,battleRank);state.screen='arenaBattle';render();
+}
+function arenaTurn(action){
+ if(state.screen!=='arenaBattle'||!arenaBattle)return;
+ arenaBattle=playTurn(arenaBattle,action);render();
+}
+function arenaMeter(label,value,max){
+ return '<div class="arena-meter"><span>'+safe(label)+'</span><strong>'+value+' / '+max+'</strong><div class="progress" role="progressbar" aria-label="'+safe(label)+'" aria-valuemin="0" aria-valuemax="'+max+'" aria-valuenow="'+value+'"><i style="width:'+value/max*100+'%"></i></div></div>';
+}
+function renderArenaBattle(){
+ const b=arenaBattle;if(!b)return renderConfrontations();
+ const active=b.status==='active',intention={attaque:'Attaque imminente',charge:'Attaque renforcée imminente',garde:'Garde adverse : Éclat réduit, magie efficace'}[intent(b)];
+ const actions=[['attack','Éclat',b.attack+' dégâts · +1 Flux'],['spell','Flux',b.spell+' dégâts · −2 Flux'],['guard','Garde','−75 % dégâts · +2 Flux']];
+ return heading('Confrontations',true)+'<div class="adventure-hero arena-battle-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>'+safe(b.enemy.name)+'</h2></div>'+
+ '<div class="panel arena-field" data-status="'+b.status+'"><div class="arena-turn"><strong>'+(active?'Tour '+b.turn:b.status==='win'?'Victoire !':'Défaite')+'</strong><span>Flux : '+b.energy+' / 5</span></div>'+
+ arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<p>'+safe(intention)+'</p>':'')+'</div>'+
+ '<p class="rune-play-status arena-log" role="status">'+safe(b.log)+'</p>'+
+ (active?'<div class="arena-actions">'+actions.map(([id,label,detail])=>'<button class="secondary" data-go="arenaTurn:'+id+'" '+(id==='spell'&&b.energy<2?'disabled':'')+'><strong>'+label+'</strong><small>'+detail+'</small></button>').join('')+'</div>'+button('Abandonner la confrontation','arenaBack','secondary'):button('Recomposer mon alliance','arenaBack'))+
+ '<p class="preview-note">Aucune récompense · aucune perte de carte.</p>';
+}
 function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
@@ -620,7 +664,8 @@ if(state.tab==='play'){
  else if(state.screen==='expeditionDetail')s=renderExpeditionDetail();
  else if(state.screen==='circuitDetail')s=renderCircuitDetail();
  else if(state.screen==='expeditions'||state.screen==='circuits')s=renderAdventure(state.screen);
- else s=heading('Confrontations',true)+hero('Éveille la puissance de tes cartes',mini+'confrontations-arena.svg')+button('Explorer · aperçu','preview');
+ else if(state.screen==='arenaBattle')s=renderArenaBattle();
+ else s=renderConfrontations();
 }
 if(state.tab==='packs')s=renderPacks();
 if(state.tab==='collection'){
@@ -643,6 +688,8 @@ function inspectReveal(index){
  modal(c.name,'<img class="inspect" src="'+(CARD_ART[c.id]?.full||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><p>'+safe(c.type)+' · '+safe(RARITIES[c.rarity]?.label||c.rarity)+'</p><p>Finition : '+safe(finishNames[d.finish]||'Normale')+'</p><p>'+safe(c.lore)+'</p>'+button('Retour aux cartes révélées','revealBack','secondary'));
 }
 document.addEventListener('change',e=>{
+ if(state.screen==='confrontations'&&e.target.matches('[data-arena-role]')){const role=allianceRoles[Number(e.target.dataset.arenaRole)],id=Number(e.target.value);if(role){if(ownedAllianceCards().some(c=>c.id===id&&c.type===role))alliance[role]=id;else delete alliance[role];render()}}
+ if(state.screen==='confrontations'&&e.target.id==='arena-rank'){const rank=Number(e.target.value);if(Number.isInteger(rank)&&enemies[rank]){battleRank=rank;render()}}
  if(e.target.id==='group'){state.group=e.target.value;state.page=0;render()}
  if(e.target.id==='achievement-filter'&&(e.target.value==='all'||Object.hasOwn(achievementGroups,e.target.value))){achievementFilter=e.target.value;achievementPage=0;render()}
  if(e.target.id==='forge-mode'&&Object.hasOwn(forgePreviewCosts,e.target.value)){forgeMode=e.target.value;forgePage=0;render()}
@@ -654,13 +701,13 @@ if(a==='revealBack'){renderReveal();return}
 if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
-if(a==='tab'){pauseRoute();clearTrialBoards();inspectedCard=null;state.tab=v;state.screen='home';render();return}
+if(a==='tab'){arenaBattle=null;pauseRoute();clearTrialBoards();inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
 if(a==='profileTitles'){showProfileTitles();return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
-if(a==='back'){if(routeContext&&['runeRun','memoryRun','lockRun','excavationRun','alchemyRun'].includes(state.screen)){routeReturn();return}if(state.screen==='expeditionDetail'||state.screen==='circuitDetail'){state.screen=state.screen==='expeditionDetail'?'expeditions':'circuits';render();return}if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='back'){if(state.screen==='arenaBattle'){arenaBattle=null;state.screen='confrontations';render();return}if(routeContext&&['runeRun','memoryRun','lockRun','excavationRun','alchemyRun'].includes(state.screen)){routeReturn();return}if(state.screen==='expeditionDetail'||state.screen==='circuitDetail'){state.screen=state.screen==='expeditionDetail'?'expeditions':'circuits';render();return}if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){if(['initiation','aventure','maitrise'].includes(v)){state.difficulty=v;render()}return}
@@ -687,6 +734,9 @@ if(a==='alchemyValue'){selectAlchemyIngredient(Number(v));return}
 if(a==='alchemyMix'){mixAlchemy();return}
 if(a==='alchemyGrimoire'){grimoirePage=0;showAlchemyGrimoire();return}
 if(a==='alchemyGrimoirePage'){grimoirePage+=Number(v);showAlchemyGrimoire();return}
+if(a==='arenaStart'){startArena();return}
+if(a==='arenaTurn'){arenaTurn(v);return}
+if(a==='arenaBack'){if(state.screen==='arenaBattle'){arenaBattle=null;state.screen='confrontations';render()}return}
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.length){state.pack=i;render()}return}

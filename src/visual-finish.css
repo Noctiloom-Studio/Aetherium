@@ -165,3 +165,26 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
 .route-vows { flex:1 1 0; min-height:0; display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); gap:4px; }
 @media(max-height:740px){.route-live-story p { font-size:11px; }.route-live-hero { min-height:55px; }.route-vows .adventure-copy small { font-size:10px; }}
 @media(max-height:520px){.route-live-steps,.route-vows { min-height:150px; }}
+
+/* Confrontations : même moteur expérimental, habillage portrait commun. */
+.arena-hero,.arena-battle-hero { flex:1 1 0; min-height:65px; }
+.arena-empty { flex:none; text-align:center; }
+.arena-empty strong { color:var(--ui-or-clair); }
+.arena-team { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; flex:none; }
+.arena-slot { display:flex; flex-direction:column; gap:4px; min-width:0; padding:5px; border:1px solid var(--ui-or-sombre); border-radius:5px; background:#271d35; }
+.arena-slot > span { display:flex; flex-direction:column; gap:2px; min-height:28px; }
+.arena-slot strong,.arena-rank > span { color:var(--ui-or-clair); font:bold 13px/1.2 Georgia,serif; }
+.arena-slot small { color:var(--ui-secondaire); font:10px/1.2 system-ui; }
+.arena-slot select,.arena-rank select { min-width:0; width:100%; font-size:12px; }
+.arena-rank { display:flex; flex-direction:column; gap:4px; flex:none; }
+.arena-summary { margin:0; }
+.arena-field { flex:none; display:grid; gap:7px; }
+.arena-turn,.arena-meter { display:grid; grid-template-columns:1fr auto; gap:4px; font:12px/1.2 system-ui; color:var(--ui-secondaire); }
+.arena-turn strong,.arena-meter strong { color:var(--ui-or-clair); }
+.arena-meter .progress { grid-column:1/-1; }
+.arena-field[data-status=win] { border-color:#eed096; }
+.arena-field[data-status=loss] { border-color:#e69595; }
+.arena-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; flex:none; }
+.arena-actions button { min-width:0; min-height:54px; padding:4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; white-space:normal; }
+.arena-actions small { font:10px/1.2 system-ui; }
+@media(max-height:740px){.arena-slot { padding:4px; }.arena-slot select,.arena-rank select { min-height:34px; }.arena-slot > span { min-height:25px; }.arena-field { gap:5px; }.arena-hero { min-height:55px; }}

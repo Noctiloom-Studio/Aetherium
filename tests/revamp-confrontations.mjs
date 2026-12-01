@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {enemies,createBattle,playTurn} from '../src/confrontation-engine.js';
+const hero={type:'Héros',attack:20,health:25},spell={type:'Sort',attack:12,health:12};
+assert.equal(enemies.length,3);
+assert.throws(()=>createBattle([spell]));
+assert.throws(()=>createBattle([hero,hero]));
+const initial=createBattle([hero,spell],0);
+const before=JSON.stringify(initial);
+const guarded=playTurn(initial,'guard');
+assert.equal(guarded.energy,5);assert.equal(guarded.turn,2);assert.equal(JSON.stringify(initial),before);
+let battle=initial;
+for(let i=0;i<30&&battle.status==='active';i++)battle=playTurn(battle,battle.energy>=2?'spell':'attack');
+assert.equal(battle.status,'win');assert.equal(playTurn(battle,'attack'),battle);
+const weak=createBattle([{type:'Héros',attack:1,health:1}],2);
+assert.equal(playTurn(weak,'attack').status,'loss');
+console.log('Contrats des Confrontations vérifiés');

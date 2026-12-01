@@ -164,6 +164,28 @@ try{
   await click('routeLeave:circuits');
 
   await click('tab:packs');await snapshot('boosters',w,h);await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');
+  // Tirage déterministe supplémentaire : garantit une alliance testable via les vrais boosters.
+  await click('packSelect:0');
+  await evalPage("(()=>{const original=Math.random;try{Math.random=()=>0;document.querySelector('[data-go=open]').click()}finally{Math.random=original}return true})()");
+  await click('close');
+  await click('tab:play');await click('confrontations');await snapshot('confrontations-alliance',w,h);
+  assert.equal(await evalPage("document.querySelector('[data-go=arenaStart]').disabled"),true);
+  const pickRole=async role=>evalPage("(()=>{const s=document.querySelector('[data-arena-role=\""+role+"\"]');if(s.options.length>1){s.value=s.options[1].value;s.dispatchEvent(new Event('change',{bubbles:true}));}return true})()");
+  for(let role=0;role<4;role++)await pickRole(role);
+  assert.equal(await evalPage("document.querySelector('[data-go=arenaStart]').disabled"),false);
+  const arenaCoins=await evalPage("document.querySelector('#coins').textContent"),arenaDust=await evalPage("document.querySelector('#dust').textContent");
+  await click('arenaStart');await snapshot('confrontation-combat',w,h);
+  await click('arenaTurn:guard');
+  assert.ok(await evalPage("document.querySelector('.arena-turn').textContent.includes('Tour 2')"));
+  for(let turn=0;turn<40;turn++){
+   const status=await evalPage("document.querySelector('.arena-field').dataset.status");if(status!=='active')break;
+   const action=await evalPage("document.querySelector('[data-go=\"arenaTurn:spell\"]').disabled?'arenaTurn:attack':'arenaTurn:spell'");
+   await click(action);
+  }
+  assert.notEqual(await evalPage("document.querySelector('.arena-field').dataset.status"),'active');
+  assert.equal(await evalPage("document.querySelector('#coins').textContent"),arenaCoins);
+  assert.equal(await evalPage("document.querySelector('#dust').textContent"),arenaDust);
+  await snapshot('confrontation-resultat',w,h);await click('arenaBack');
   await click('tab:collection');await snapshot('collection',w,h);await click('inspect:1');await snapshot('inspection',w,h);await click('inspectionBack');
   await click('section:codex');await snapshot('codex',w,h);await click('codexSeason:plateau-nebuleux');await snapshot('codex-saison-2',w,h);
   await click('section:forge');await snapshot('forge',w,h);await click('tab:ach');await snapshot('succes',w,h);

@@ -20,6 +20,7 @@ jobs:
           for f in src/*.js; do node --input-type=module --check < "$f"; done
           node --check tests/revamp-visual-browser.mjs
           node --experimental-default-type=module tests/revamp-adventures.mjs
+          node --experimental-default-type=module tests/revamp-confrontations.mjs
       - name: Recette Chromium et captures
         shell: bash
         run: |
