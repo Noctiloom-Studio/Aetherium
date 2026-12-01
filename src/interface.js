@@ -17,6 +17,46 @@ const heading=(t,back=false)=>'<div class="heading">'+(back?'<button class="back
 const button=(t,a,cls='btn')=>'<button class="'+cls+'" data-go="'+a+'">'+safe(t)+'</button>';
 const tileIcons={trials:'jouer',expeditions:'expeditions',circuits:'circuits',confrontations:'jouer','trial:0':'astral','trial:1':'codex','trial:2':'verrou','trial:3':'recherche','trial:4':'potion','catalog:0':'collection','catalog:1':'collection','catalog:2':'collection'};
 const tile=(t,sub,img,a)=>'<button class="tile" data-go="'+a+'"><img src="'+img+'" alt="">'+(tileIcons[a]?'<img class="tile-emblem" src="./assets/ui-v2/hd/icons/'+tileIcons[a]+'.png" alt="">':'')+'<span class="tile-copy"><strong>'+safe(t)+'</strong><small>'+safe(sub)+'</small></span><i aria-hidden="true">›</i></button>';
+// Le hub conserve les destinations et illustrations existantes ; son habillage est indépendant des autres tuiles.
+const hubModes = [
+  [
+    "trials",
+    "Épreuves des Arcanes",
+    "Cinq mini-jeux",
+    "aventure.webp",
+    ""
+  ],
+  [
+    "expeditions",
+    "Expéditions",
+    "Explorer les Marches de Verre",
+    "expeditions.webp",
+    "expeditions"
+  ],
+  [
+    "circuits",
+    "Circuits",
+    "Enchaîner les épreuves",
+    "circuits.webp",
+    "circuits"
+  ],
+  [
+    "confrontations",
+    "Confrontations",
+    "Éveiller la puissance des cartes",
+    "confrontations-arena.svg",
+    "jouer"
+  ]
+];
+const hubTile=([action,title,subtitle,image,icon])=>`<button class="hub-tile" data-go="${action}">
+  <img class="hub-art" src="${mini+image}" alt="">
+  <span class="hub-caption">
+    ${icon?`<img class="hub-emblem" src="${root}ui-v2/hd/icons/${icon}.png" alt="">`:''}
+    <span class="hub-copy"><strong>${safe(title)}</strong><small>${safe(subtitle)}</small></span>
+    <img class="hub-arrow" src="${root}ui-v2/hd/ui/fleche-droite.png" alt="">
+  </span>
+</button>`;
+const renderHub=()=>heading('Les Épreuves')+'<p class="hint hub-season">Les Marches de Verre · Saison I</p><div class="hub-tiles">'+hubModes.map(hubTile).join('')+'</div>';
 const hero=(title,img)=>'<div class="hero"><img src="'+img+'" alt=""><h2>'+safe(title)+'</h2></div>';
 const switcher=(options,value,action)=>'<div class="tabs">'+options.map(([k,t])=>'<button data-go="'+action+':'+k+'" aria-pressed="'+(value===k)+'">'+safe(t)+'</button>').join('')+'</div>';
 const card=(c,show=false)=>'<button class="card '+(!state.owned.has(c.id)&&!show?'missing':'')+'" data-rarity="'+c.rarity+'" data-go="inspect:'+c.id+'"><span>'+safe(c.name)+'</span><img src="'+(CARD_ART[c.id]?.thumbnail||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><small>'+safe(RARITIES[c.rarity]?.label||c.rarity)+'</small></button>';
@@ -27,7 +67,7 @@ $('#coins').textContent=state.coins;$('#dust').textContent=state.dust;
 nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?'aria-current="page"':'')+'><img class="navIcon" src="./assets/ui-v2/hd/icons/'+['jouer','boosters','collection','succes'][i]+'.png" alt="">'+t+'</button>').join('');
 let s='';
 if(state.tab==='play'){
- if(state.screen==='home')s=heading('Les Épreuves')+'<p class="hint">Les Marches de Verre · Saison I</p><div class="tiles">'+tile('Épreuves des Arcanes','Cinq mini-jeux',mini+'aventure.webp','trials')+tile('Expéditions','Explorer les Marches de Verre',mini+'expeditions.webp','expeditions')+tile('Circuits','Enchaîner les épreuves',mini+'circuits.webp','circuits')+tile('Confrontations','Éveiller la puissance des cartes',mini+'confrontations-arena.svg','confrontations')+'</div>';
+ if(state.screen==='home')s=renderHub();
  else if(state.screen==='trials')s=heading('Les Arcanes',true)+'<div class="tiles">'+trials.map((t,i)=>tile(t[0],t[3]+' Couronnes · gain de base',mini+t[1],'trial:'+i)).join('')+'</div>';
  else if(state.screen==='trial'){const t=trials[state.trial];s=heading(t[0],true)+hero(t[0],mini+t[1])+'<div class="panel"><p>'+safe(t[2])+'</p></div><p class="hint">Difficulté</p>'+switcher([['initiation','Initiation'],['maitrise','Maîtrise']],state.difficulty,'difficulty')+'<button class="secondary" disabled>Ascension · À venir</button><p class="hint">Gain de base : '+t[3]+' Couronnes</p>'+button('Jouer · aperçu','preview');}
  else {const x={expeditions:['Expéditions','expeditions.webp','Les Marches de Verre'],circuits:['Circuits','circuits.webp','Trois épreuves à enchaîner'],confrontations:['Confrontations','confrontations-arena.svg','Éveille la puissance de tes cartes']}[state.screen];s=heading(x[0],true)+hero(x[2],mini+x[1])+button('Explorer · aperçu','preview');}

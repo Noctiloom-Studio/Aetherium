@@ -202,3 +202,65 @@ dialog .btn, dialog .secondary { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .tile, .btn, .card, #nav button { transition: none; }
 }
+
+/* Hub des Épreuves : composition paysagère, bandeau lisible et cadre commun. */
+.hub-season { margin: 0; color: var(--ui-or-clair); letter-spacing: .15px; }
+.hub-tiles {
+  flex: 1 1 0; min-height: 0; display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr)); gap: var(--ui-gap);
+}
+.hub-tile {
+  position: relative; isolation: isolate; display: flex; align-items: flex-end;
+  min-width: 0; min-height: 0; width: 100%; padding: 0; overflow: hidden;
+  border: 1px solid var(--ui-or-sombre); border-radius: 7px;
+  background: var(--ui-panneau); text-align: left;
+  box-shadow: 0 2px 6px #0006;
+}
+.hub-art {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 45%; z-index: -2;
+}
+.hub-tile::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  background: linear-gradient(0deg,#100b1ceb 0%,#140d2099 32%,#140d201a 60%,transparent 80%);
+}
+.hub-tile::after {
+  content: ''; position: absolute; inset: 2px; pointer-events: none;
+  border: 1px solid #e8bb7255; border-radius: 5px;
+}
+.hub-caption {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0;
+  padding: 7px 10px 8px; color: var(--ui-or-clair);
+  background: linear-gradient(90deg,#21142ae6,#23172b99 70%,#1d122680);
+  border-top: 1px solid #d5ab7366;
+}
+.hub-copy { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.hub-copy strong {
+  font: bold clamp(15px,4vw,19px)/1.12 Georgia,serif;
+  color: #ffe8b9; text-shadow: 0 2px 3px #100a18; overflow-wrap: anywhere;
+}
+.hub-copy small {
+  margin-top: 3px; font: 11px/1.2 system-ui; color: #e9d8df;
+  overflow-wrap: anywhere;
+}
+.hub-emblem { width: 32px; height: 32px; object-fit: contain; flex: none; filter: drop-shadow(0 1px 3px #000a); }
+.hub-arrow { width: 25px; height: 25px; object-fit: contain; flex: none; }
+.hub-tile:active { filter: brightness(1.12); }
+.hub-tile:focus-visible { outline-offset: -4px; outline: 2px solid var(--ui-focus); }
+@media (hover: hover) and (pointer: fine) {
+  .hub-tile:hover { border-color: var(--ui-or-clair); }
+}
+@media (max-height: 680px) {
+  .hub-caption { padding: 4px 8px; gap: 6px; }
+  .hub-copy strong { font-size: 15px; }
+  .hub-copy small { font-size: 10px; margin-top: 2px; }
+  .hub-emblem { width: 27px; height: 27px; }
+  .hub-arrow { width: 22px; height: 22px; }
+}
+@media (max-height: 520px) {
+  .hub-tiles { min-height: 240px; }
+  .hub-copy small { display: none; }
+  .hub-caption { padding: 3px 7px; }
+  .hub-copy strong { font-size: 14px; }
+  .hub-emblem, .hub-arrow { width: 22px; height: 22px; }
+}
