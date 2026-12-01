@@ -4,43 +4,43 @@ import {createHash} from 'node:crypto';
 const assets=[
   [
     "epreuves-1080",
-    166538,
-    "16d9353f8329da80878ab1adcc830bb771f5c7b2"
+    227632,
+    "057dd714d5e910778b53ef0480c8689f0ee4dc91"
   ],
   [
-    "epreuves-2172",
-    506068,
-    "a0c2e087f6d12845827c82a37557a8976bd16e71"
+    "epreuves-2000",
+    491380,
+    "b5bbcb306f5a14c2f0c6c254473564dd9010c3b3"
   ],
   [
     "expeditions-1080",
-    168404,
-    "03646ee743b5646436d18dc19b4f831e11ce0dd1"
+    231488,
+    "4313325ffa111a467b36bb9e33f13b2896e8f781"
   ],
   [
-    "expeditions-2172",
-    514064,
-    "9cb1c8c28a3d276c57346cb1954ad47791d4bb7f"
+    "expeditions-2000",
+    502276,
+    "21c488ee1fef69e1f3db3107bd63cd54cc5230fe"
   ],
   [
     "circuits-1080",
-    173780,
-    "df4aaeb27af62556c37292deb2ad26de59e6671f"
+    228514,
+    "d6b3987eb614d63e811cad38d29023711fda4d8f"
   ],
   [
-    "circuits-2172",
-    528368,
-    "9620be93acdbcc1064707edbd634b038dbd4a012"
+    "circuits-2000",
+    494570,
+    "d6edd9f5b622ae6060da92567fb7f55c461b3545"
   ],
   [
     "confrontations-1080",
-    199838,
-    "5165944f3ce8dce4bf886133cb3c698d975cfb02"
+    228088,
+    "458399b3f0247e70a78d1876379f30ba77b08758"
   ],
   [
-    "confrontations-2172",
-    623528,
-    "9fe47d2541f59bdd1d4fd4c990e4b58544588751"
+    "confrontations-2000",
+    492242,
+    "28dde7cda49b72b8edf224032807ea8d1969fa23"
   ],
   [
     "icone-epreuves-256",

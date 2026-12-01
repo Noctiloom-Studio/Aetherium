@@ -43,9 +43,9 @@ const noms=new Set([...ui.matchAll(/['"`]([a-z0-9][a-z0-9-]*\.(?:webp|png|svg))[
 assert.ok(noms.size>=15,'Le scan des visuels trouve les noms cités ('+noms.size+')');
 for(const n of noms)assert.ok(tous.has(n),'Visuel cité dans interface.js introuvable : '+n);
 
-// 6. Icônes passées à uiIcon('nom') et visuels des hubs (1080, 2172 et emblème 256/512).
+// 6. Icônes passées à uiIcon('nom') et visuels des hubs (1080, 2000 et emblème 256/512).
 for(const m of ui.matchAll(/uiIcon\('([a-z]+)'/g))assert.ok(existsSync('assets/ui-v2/hd/icons/'+m[1]+'.png'),'Icône introuvable : '+m[1]);
-for(const n of ['epreuves','expeditions','circuits','confrontations'])for(const w of [1080,2172])assert.ok(existsSync('assets/ui-v2/hub/'+n+'-'+w+'.webp'),'Visuel du hub introuvable : '+n+'-'+w);
+for(const n of ['epreuves','expeditions','circuits','confrontations'])for(const w of [1080,2000])assert.ok(existsSync('assets/ui-v2/hub/'+n+'-'+w+'.webp'),'Visuel du hub introuvable : '+n+'-'+w);
 for(const s of [256,512])assert.ok(existsSync('assets/ui-v2/hub/icone-epreuves-'+s+'.webp'));
 
 // 7. Silence : aucun moteur sonore.
