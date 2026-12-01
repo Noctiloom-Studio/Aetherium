@@ -56,3 +56,7 @@ Chaque décor doit être individuel, sans HUD ni texte incrusté, dans la DA val
 La branche dev a été remise à zéro pour la reconstruction 2.0 (commit `2586850b66ca7383b216eb7b6ebc297d463f1ae4`). L'arbre actuel ne contient pas les répertoires de tests ni les workflows du jeu historique. Il s'agit d'un prototype de reconstruction, pas d'une version prête à remplacer main. La recette Chromium n'a pas été exécutée à ce stade. Ne pas fusionner simplement dev vers main : préparer une réintégration contrôlée, inventorier les écarts et conserver toutes les fonctionnalités et protections de la version publique.
 
 Le suivi quotidien est dans [TRAVAUX.md](TRAVAUX.md).
+
+### Complément — planches sources reçues le 1er décembre
+
+Dix planches de kit et de méthodologie ont été reçues. Voir [l'inventaire des sources](revamp/references/INVENTAIRE.md). Archive des originaux préparée et contrôlée localement ; transfert des binaires non effectué. Les quatre références plein écran précédemment listées restent absentes.
