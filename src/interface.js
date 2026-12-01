@@ -457,7 +457,7 @@ function renderProfile(){
  '<div class="profile-stats">'+stats.map(([icon,label,value])=>'<div class="profile-stat">'+uiIcon(icon)+'<span><small>'+label+'</small><strong>'+value+'</strong></span></div>').join('')+'</div>'+
  '<div class="profile-links"><button class="adventure-card" data-go="tab:ach">'+uiIcon('succes','adventure-icon')+'<span class="adventure-copy"><strong>Succès</strong><small>'+reached+' objectifs atteints dans cette session</small></span>'+uiIcon('suivant','adventure-arrow')+'</button>'+
  '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+titles.filter(t=>t.earned).length+' / '+titles.length+' titres</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
- button('Sauvegardes','backupOpen','secondary')+button('Retour','profileBack','secondary');
+ '<div class="profile-utility-actions">'+button('Sauvegardes','backupOpen','secondary')+installAction()+'</div>'+button('Retour','profileBack','secondary');
 }
 function showProfileTitles(){
  const titles=earnedTrialTitles(trialStats,trialRecords);
@@ -916,6 +916,7 @@ if(a==='collectionApply'){collectionQuery=$('#collection-query').value;collectio
 if(a==='collectionReset'){resetCollectionFilters();if(dialog.open)dialog.close();render();return}
 if(a==='fullArt'){const c=CARD_BY_ID.get(Number(v));if(c&&state.owned.has(c.id))modal(c.name,'<img class="inspect" src="'+CARD_ART[c.id].full+'" alt="'+safe(c.name)+'">'+button('Fermer','close','secondary'));return}
 if(a==='inspectFinish'){if(inspectedCard!==null&&FINISHES[v]&&finishQuantity(sessionInventory.finishCounts,v,inspectedCard)>0){inspectionFinish=v;render()}return}
+if(a==='installGame'){const native=Array.from(document.querySelectorAll('body > button[style*="z-index:99999"][style*="position:fixed"]')).find(el=>el.textContent==='Installer le jeu');native?.click();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
 if(a==='titleNews'){const t=document.querySelector('.title-screen');if(t)t.innerHTML='<div class="title-news-panel"><h2>Nouveautés des Arcanes</h2><p>26 novembre · Nouvelle identité : écran titre, icône et recto harmonisé.</p><p>23 novembre · Interface des boosters et des Épreuves améliorée.</p><p>19 novembre · Finitions Calligraphique, Chromatique et Holographique.</p>'+button('Retour','titleMenu','secondary')+'</div>';return}
 if(a==='titleMenu'){const t=document.querySelector('.title-screen');if(t)t.innerHTML=titleMenuMarkup();return}
@@ -986,5 +987,7 @@ if(a==='page'){state.page+=Number(v);render();return}
 if(a==='inspect'){inspect(+v);return}
 if(a==='forgeCards'||a==='forgeFinishes'){state.tab='collection';state.section='forge';forgeMode=a==='forgeCards'?'discovery':'normal';forgePage=0;render();return}
 });
-function titleMenuMarkup(){return '<p>Chroniques des Arcanes</p>'+button('Jouer','enter')+button('Nouveautés','titleNews','secondary');}
+// Le kit PWA conserve le prompt natif ; seules ses commandes visibles sont intégrées à l'interface.
+function installAction(){return '<button class="secondary install-action" data-go="installGame">Installer le jeu</button>';}
+function titleMenuMarkup(){return '<p>Chroniques des Arcanes</p>'+button('Jouer','enter')+button('Nouveautés','titleNews','secondary')+installAction();}
 render();const title=document.createElement('div');title.className='title-screen';title.innerHTML=titleMenuMarkup();$('#app').append(title);
