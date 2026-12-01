@@ -1,3 +1,4 @@
+import {nextMemoryRitual,buildMemoryDeck} from './memory-rituals.js';
 import {nextRuneRitual,runeExpectedAt} from './rune-rituals.js';
 import {trialRules,trialObjective,trialScore,trialReward} from './trial-progress.js';
 import {achievementPreviews,titlePreviews} from './achievement-preview-data.js';
@@ -81,7 +82,7 @@ const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
  '<div class="trial-hero"><img src="'+mini+t[1]+'" alt=""></div>'+
  '<div class="panel trial-rules"><p>'+safe(trialObjective(state.trial,state.difficulty))+'</p></div>'+
  '<h2 class="difficulty-heading">Difficulté</h2><div class="difficulty-tiles" role="group" aria-label="Difficulté">'+difficultyModes.map(difficultyTile).join('')+'</div>'+
- '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button(state.trial===0?'Jouer':'Jouer · aperçu',state.trial===0?'runeStart':'preview');};
+ '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button(state.trial<2?'Jouer':'Jouer · aperçu',['runeStart','memoryStart'][state.trial]||'preview');};
 // Aperçu des parcours officiels, sans simuler une partie.
 const adventureModes={expeditions:{title:'Expéditions',subtitle:'Les Marches de Verre',art:'expeditions.webp',icon:'expeditions',items:expeditionPreviews},circuits:{title:'Circuits',subtitle:'Trois épreuves à enchaîner',art:'circuits.webp',icon:'circuits',items:circuitPreviews}};
 const modeNames={initiation:'Initiation',aventure:'Aventure',maitrise:'Maîtrise'};
@@ -282,6 +283,63 @@ function renderRuneRun(){
  '<div class="rune-play-grid">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
  button('Nouvelle grille','runeStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
 }
+// Adaptateur Mémoire ancienne : disposition et score historiques, état de session uniquement.
+let memoryRun=null,previousMemoryRitual=null,memoryTimer=null;
+const memorySymbols=[
+ {id:'sun',label:'Soleil',sprite:1},{id:'moon',label:'Lune',sprite:2},
+ {id:'stars',label:'Constellations',sprite:3},{id:'eye',label:'Œil ancien',sprite:4},
+ {id:'spiral',label:'Spirale',sprite:5},{id:'tree',label:'Arbre-mémoire',sprite:6},
+ {id:'compass',label:'Rose des vents',sprite:7},{id:'flare',label:'Étoiles jumelles',sprite:8}
+];
+function shuffledMemory(items){
+ const arr=[...items];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;
+}
+function clearMemoryRun(){
+ if(memoryTimer!==null)clearTimeout(memoryTimer);memoryTimer=null;memoryRun=null;
+}
+function refreshMemory(r){if(memoryRun===r&&state.screen==='memoryRun')render();}
+function startMemoryRun(){
+ clearMemoryRun();
+ const mode=state.difficulty,ritual=nextMemoryRitual(mode,previousMemoryRitual);
+ previousMemoryRitual=ritual.id;
+ const r={mode,ritual,deck:buildMemoryDeck(memorySymbols,ritual,shuffledMemory),matched:new Set(),shown:[],moves:0,mistakes:0,preview:!!ritual.previewMs,locked:!!ritual.previewMs,ended:false,won:false,status:ritual.previewMs?'Observe les seize symboles avant que le voile retombe.':'Retrouve les huit paires pour reconstituer la fresque.'};
+ memoryRun=r;state.screen='memoryRun';render();
+ if(r.preview)memoryTimer=setTimeout(()=>{memoryTimer=null;if(memoryRun!==r)return;r.preview=false;r.locked=false;r.status='Le voile est retombé. Retrouve les huit paires.';refreshMemory(r);},ritual.previewMs);
+}
+function playMemory(index){
+ const r=memoryRun;if(state.screen!=='memoryRun'||!r||r.ended||r.locked||!Number.isInteger(index)||!r.deck[index]||r.matched.has(index)||r.shown.includes(index))return;
+ r.shown.push(index);
+ if(r.shown.length===1){r.status='Choisis une seconde tablette.';render();return;}
+ r.moves++;
+ const [a,b]=r.shown;
+ if(r.deck[a].id===r.deck[b].id){
+  r.matched.add(a);r.matched.add(b);r.shown=[];r.status='Paire trouvée : '+r.deck[a].label+'.';
+  if(r.matched.size===16){
+   r.ended=true;r.won=true;
+   const score=trialScore(1,{moves:r.moves,errors:r.mistakes}),earned=trialReward(trials[1][3],r.mode,score);
+   state.coins+=earned;r.status='Fresque restaurée ! '+score+'/100 · +'+earned+' Couronnes';
+  }
+ }else{r.mistakes++;r.locked=true;r.status='Les deux reliques ne résonnent pas ensemble.';}
+ const max=trialRules(1,r.mode).maxMoves;
+ if(!r.ended&&max!==null&&r.moves>=max){r.ended=true;r.status='Limite de '+max+' coups atteinte. Relance une table.';}
+ if(r.locked&&!r.ended)memoryTimer=setTimeout(()=>{memoryTimer=null;if(memoryRun!==r)return;r.shown=[];r.locked=false;r.status='Retrouve les paires.';refreshMemory(r);},560);
+ render();
+}
+function renderMemoryRun(){
+ const r=memoryRun;if(!r)return renderTrial();
+ const pairs=r.matched.size/2,limit=trialRules(1,r.mode).maxMoves;
+ const cells=r.deck.map((item,i)=>{
+  const matched=r.matched.has(i),shown=matched||r.preview||r.shown.includes(i),sprite=item.sprite-1;
+  return '<button class="memory-play-cell" data-go="memoryValue:'+i+'" data-matched="'+matched+'" aria-pressed="'+shown+'" aria-label="'+safe(shown?item.label+(matched?' · paire trouvée':' · révélée'):'Tablette '+(i+1)+' · face cachée')+'" '+(r.ended||r.locked||shown?'disabled':'')+'>'+
+  (shown?'<span class="memory-play-art" style="--rx:'+((sprite%4)/3*100)+'%;--ry:'+(Math.floor(sprite/4)/2*100)+'%" aria-hidden="true"></span>':'<span class="memory-play-back" aria-hidden="true">✧</span>')+'</button>';
+ }).join('');
+ const fresco=Array.from({length:8},(_,i)=>'<span class="memory-piece" data-revealed="'+(i<pairs)+'" style="--fx:'+((i%4)/3*100)+'%;--fy:'+(Math.floor(i/4)*100)+'%" aria-hidden="true"></span>').join('');
+ return heading(trials[1][0],true)+'<div class="panel rune-rule"><strong>'+safe(r.ritual.title)+'</strong><p>'+safe(r.ritual.rule)+'</p></div>'+
+ '<div class="rune-play-hud"><strong>Paires : '+pairs+' / 8</strong><span>Coups : '+r.moves+(limit===null?'':' / '+limit)+' · Erreurs : '+r.mistakes+'</span></div>'+
+ '<div class="memory-fresco-preview" role="group" aria-label="Fresque : '+pairs+' fragments sur 8"><div>'+fresco+'</div></div>'+
+ '<div class="memory-play-grid" role="group" aria-label="Seize tablettes à associer">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
+ button('Nouvelle table','memoryStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+}
 function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
@@ -294,6 +352,7 @@ if(state.tab==='play'){
  else if(state.screen==='trials')s=renderTrials();
  else if(state.screen==='trial')s=renderTrial();
  else if(state.screen==='runeRun')s=renderRuneRun();
+ else if(state.screen==='memoryRun')s=renderMemoryRun();
  else if(state.screen==='expeditions'||state.screen==='circuits')s=renderAdventure(state.screen);
  else s=heading('Confrontations',true)+hero('Éveille la puissance de tes cartes',mini+'confrontations-arena.svg')+button('Explorer · aperçu','preview');
 }
@@ -329,19 +388,21 @@ if(a==='revealBack'){renderReveal();return}
 if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
-if(a==='tab'){runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
+if(a==='tab'){clearMemoryRun();runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
 if(a==='profileTitles'){showProfileTitles();return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
-if(a==='back'){if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='back'){if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){if(['initiation','aventure','maitrise'].includes(v)){state.difficulty=v;render()}return}
 if(a==='route'){showAdventureRoute(v);return}
 if(a==='runeStart'){if(state.tab==='play'&&state.trial===0&&['trial','runeRun'].includes(state.screen))startRuneRun();return}
 if(a==='runeValue'){playRune(Number(v));return}
+if(a==='memoryStart'){if(state.tab==='play'&&state.trial===1&&['trial','memoryRun'].includes(state.screen))startMemoryRun();return}
+if(a==='memoryValue'){playMemory(Number(v));return}
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.length){state.pack=i;render()}return}

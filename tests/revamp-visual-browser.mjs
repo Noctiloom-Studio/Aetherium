@@ -51,6 +51,24 @@ try{
   assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),coinsBefore+35);
   assert.equal(await evalPage("document.querySelectorAll('.rune-play-cell:disabled').length"),12);
   await click('back');
+  await click('back');await click('trial:1');await click('memoryStart');await snapshot('memoire-ancienne',w,h);
+  const memoryCoins=await evalPage("Number(document.querySelector('#coins').textContent)");
+  for(let row=0;row<4;row++){
+   const first=row*4;
+   for(let j=1;j<4;j++){
+    await click('memoryValue:'+first);await click('memoryValue:'+(first+j));
+    const matched=await evalPage("document.querySelector('[data-go=\"memoryValue:"+first+"\"]').dataset.matched==='true'");
+    if(matched){
+     const rest=[1,2,3].filter(k=>k!==j).map(k=>first+k);
+     await click('memoryValue:'+rest[0]);await click('memoryValue:'+rest[1]);break;
+    }
+    await pause(600);
+   }
+  }
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),memoryCoins+45);
+  assert.equal(await evalPage("document.querySelectorAll('.memory-play-cell[data-matched=true]').length"),16);
+  await snapshot('memoire-ancienne-victoire',w,h);
+  await click('back');
   await click('tab:play');await click('expeditions');await snapshot('expeditions',w,h);await click('route:verriers');await snapshot('parcours',w,h);await click('close');
   await click('tab:play');await click('circuits');await snapshot('circuits',w,h);
   await click('tab:packs');await snapshot('boosters',w,h);await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');

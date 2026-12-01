@@ -84,3 +84,17 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
 .rune-play-status { text-align:center; flex:none; margin:0; min-height:28px; color:var(--ui-or-clair); font:12px/1.3 system-ui; }
 @media(max-height:740px){.rune-rule strong { font-size:13px; }.rune-play-status { font-size:11px; }.rune-play-art {width:min(100%,48px);}}
 @media(max-height:520px){.rune-play-grid { min-height:145px; }.rune-play-art {width:min(100%,28px);}}
+
+/* Mémoire ancienne : tablettes runiques et fresque progressive. */
+.memory-fresco-preview { flex:none; padding:3px; border:1px solid var(--ui-or-sombre); border-radius:5px; background:#1b1427; }
+.memory-fresco-preview > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,1fr); gap:2px; height:clamp(38px,7dvh,60px); }
+.memory-piece { background:#31253d; border:1px solid #97774955; border-radius:2px; }
+.memory-piece[data-revealed=true] { background:url('../assets/scenery/dusk-horizon.webp') var(--fx) var(--fy)/400% 200% no-repeat; border-color:#c8ad79; }
+.memory-play-grid { flex:1 1 0; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:5px; }
+.memory-play-cell { display:grid; place-items:center; min-width:0; min-height:0; padding:3px; border:1px solid #b89462; border-radius:5px; background:radial-gradient(ellipse,#543c63,#251c36); box-shadow:inset 0 0 0 2px #1a1424; color:#f2d89e; overflow:hidden; }
+.memory-play-cell:disabled { opacity:1; }
+.memory-play-back { display:grid; place-items:center; width:clamp(22px,6dvh,37px); aspect-ratio:1; border:1px solid #d5ab73; background:#21182c; transform:rotate(45deg); font:20px/1 Georgia,serif; }
+.memory-play-art { display:block; width:min(100%,54px); aspect-ratio:1; background:url('../assets/minigames/runes-origines-compact.webp') var(--rx) var(--ry)/400% 300% no-repeat; }
+.memory-play-cell[data-matched=true] { border-color:#e6c58e; background:radial-gradient(ellipse,#41616d,#222e3d); box-shadow:inset 0 0 0 1px #e6c58e55; }
+@media(max-height:740px){.memory-play-art { width:min(100%,40px); }.memory-fresco-preview > div { height:40px; }}
+@media(max-height:520px){.memory-play-grid { min-height:160px; }.memory-play-art { width:min(100%,28px); }.memory-play-back { width:20px; }}
