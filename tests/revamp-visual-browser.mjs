@@ -205,7 +205,32 @@ try{
   assert.equal(await evalPage("document.querySelectorAll('.collection-grid [data-rarity]').length"),0);
   await click('filter:all');
   await click('section:codex');await snapshot('codex',w,h);await click('codexSeason:plateau-nebuleux');await snapshot('codex-saison-2',w,h);
-  await click('section:forge');await snapshot('forge',w,h);await click('tab:ach');await snapshot('succes',w,h);
+  await click('section:forge');await snapshot('forge',w,h);
+  const forgeDust=await evalPage("Number(document.querySelector('#dust').textContent)");
+  const forgeCoins=await evalPage("Number(document.querySelector('#coins').textContent)");
+  await click('forgeRecipe:5');await snapshot('forge-confirmation',w,h);
+  assert.equal(await evalPage("document.querySelector('[data-go=forgeConfirm]').disabled"),false);
+  await click('forgeConfirm');
+  assert.equal(await evalPage("Number(document.querySelector('#dust').textContent)"),forgeDust-20);
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),forgeCoins);
+  await snapshot('forge-reussite',w,h);await click('forgeInspect:5');
+  assert.equal(await evalPage("document.querySelector('.recto-lab-card').dataset.cardId"),'5');
+  await click('inspectionBack');
+  // Un nouveau booster de doublons finance une finition Normale manquante.
+  await click('tab:packs');await click('packSelect:0');
+  await evalPage("(()=>{const original=Math.random;try{Math.random=()=>0;document.querySelector('[data-go=open]').click()}finally{Math.random=original}return true})()");
+  await click('close');await click('tab:collection');await click('section:forge');
+  await evalPage("(()=>{const s=document.querySelector('#forge-mode');s.value='normal';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+  const finishDust=await evalPage("Number(document.querySelector('#dust').textContent)");
+  await click('forgeRecipe:1');await click('forgeConfirm');
+  assert.equal(await evalPage("Number(document.querySelector('#dust').textContent)"),finishDust-20);
+  await click('forgeInspect:1');
+  assert.equal(await evalPage("document.querySelector('[data-go=\"inspectFinish:normal\"]').disabled"),false);
+  assert.equal(await evalPage("document.querySelector('[data-go=\"inspectFinish:chromatic\"]').disabled"),false);
+  await click('inspectFinish:normal');await snapshot('forge-finition-normale',w,h);await click('inspectionBack');
+  await click('section:forge');
+  assert.equal(await evalPage("!!document.querySelector('[data-go=\"forgeRecipe:1\"]')"),false);
+  await click('tab:ach');await snapshot('succes',w,h);
   await click('profile');await snapshot('profil',w,h);await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
   assert.equal(await evalPage("document.querySelector('#stage h1').textContent"),'Les Succès');
  }

@@ -1,3 +1,5 @@
+import {craftCard} from './crafting.js';
+import {craftFinish} from './finish-crafting.js';
 // Inventaire temporaire : aucune lecture ni écriture de sauvegarde.
 import {FINISHES,FINISH_KEYS,newFinishCounts,synchronizeFinishCounts} from './finishes.js';
 import {duplicateDustReward} from './duplicate-rewards.js';
@@ -23,3 +25,18 @@ export function collectSessionPack(wallet,inventory,edition,rng=Math.random){
  return {results,newCount,duplicates,dustEarned};
 }
 export function sessionCopies(inventory){return FINISH_KEYS.reduce((n,f)=>n+Object.values(inventory.finishCounts[f]).reduce((a,b)=>a+b,0),0);}
+
+// Applique une transaction validée par le moteur historique à la seule session.
+export function forgeSessionCard(wallet,inventory,id,mode){
+ const card=CARD_BY_ID.get(id);
+ if(!card)return {ok:false,reason:'Carte inconnue.'};
+ const source={...inventory,dust:wallet.dust};
+ const result=mode==='discovery'?craftCard(source,card):craftFinish(source,card,mode);
+ if(!result.ok)return result;
+ const next=result.state;
+ inventory.owned=next.owned;inventory.shiny=next.shiny;
+ inventory.finishCounts=next.finishCounts;
+ synchronizeFinishCounts(inventory);
+ wallet.dust=next.dust;wallet.owned.add(id);
+ return {ok:true,cost:result.cost,id,finish:mode==='discovery'?'normal':mode};
+}
