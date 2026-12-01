@@ -113,6 +113,8 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 - 01/12/2026 : ouverture des boosters retravaillée sur retour du propriétaire : la fenêtre prend la forme de l’écran du jeu, les cartes forment un tas face cachée ; un toucher retourne la carte du dessus en grande vue (recto officiel, nom, rareté, finition, gain), un second passe à la suivante, « Tout révéler » saute au bilan, qui n’apparaît qu’à la fin. Tirage et sauvegarde inchangés. Recette Chromium adaptée (tas, grande vue, fenêtre à la taille de l’écran) sans rien affaiblir. Vérifié en local : tests v2-*/revamp-*, recette graphique réelle (captures 360 à 1440 px) et parcours Chromium.
 
+- 01/12/2026 : le lien « Voir l’illustration entière » d’une carte du Codex s’ouvre maintenant à la taille de l’écran du jeu (au lieu d’une petite fenêtre), image au plus grand ; recette Chromium complétée. Vérifié en local : tests v2-*/revamp-*, recette graphique réelle 360 à 1440 px. Parcours d’achat Chromium non relancé pour ce changement.
+
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
 | 1 déc. 2026 | Claude | Nettoyage de `main` et tests de la 2.0 (publié sur `main`, `c72c70c`) : fichiers inutilisés et 67 anciens tests retirés, audits économiques portés sur la 2.0, 6 tests `v2-*` dont un parcours Chromium, `verify.yml` et porte de publication mis à jour, double écran-titre corrigé, audit dans `docs/AUDIT-V2.md` | Workflows GitHub verts sur `c72c70c` (Verify, Publish, Season conformity, recette graphique) ; contrôles locaux ; mutations des nouveaux tests | Comparaison d'images à une référence ; accessibilité et hors-ligne. Le 1er déc., l'échec local de `revamp-visual-browser` à l'étape PWA (Chrome 158 sans fenêtre) n'est pas reproduit sur GitHub |
