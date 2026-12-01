@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {createSessionInventory,collectSessionPack,sessionCopies} from '../src/session-inventory.js';
+import {FINISH_KEYS,finishQuantity} from '../src/finishes.js';
+const wallet={coins:300,dust:0,opened:0,owned:new Set()},inv=createSessionInventory();
+const first=collectSessionPack(wallet,inv,'origines',()=>0);
+assert.equal(first.results.length,5);assert.equal(first.newCount,5);assert.equal(first.dustEarned,0);assert.equal(wallet.coins,200);
+assert.equal(sessionCopies(inv),5);
+const second=collectSessionPack(wallet,inv,'origines',()=>0);
+assert.equal(second.duplicates,5);assert.equal(second.dustEarned,27);assert.equal(wallet.dust,27);assert.equal(sessionCopies(inv),10);
+assert.ok(second.results.every(d=>finishQuantity(inv.finishCounts,'chromatic',d.id)===2));
+const third=collectSessionPack(wallet,inv,'origines',()=>.04);
+assert.ok(third.results.every(d=>d.finish==='holographic'));assert.equal(sessionCopies(inv),15);
+assert.equal(collectSessionPack(wallet,inv,'origines',()=>0),null);
+for(const [id,count] of Object.entries(inv.owned))assert.equal(FINISH_KEYS.reduce((s,f)=>s+finishQuantity(inv.finishCounts,f,id),0),count);
+assert.equal(wallet.opened,3);assert.equal(wallet.coins,0);
+console.log('Inventaire des boosters vérifié');

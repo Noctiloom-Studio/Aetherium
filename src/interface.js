@@ -1,3 +1,6 @@
+import {FINISHES,FINISH_KEYS,finishQuantity,preferredFinish,synchronizeFinishCounts} from './finishes.js';
+import {enableHolographicInspection} from './finish-interaction.js';
+import {createSessionInventory,collectSessionPack} from './session-inventory.js';
 import {enemies,stats,createBattle,intent,playTurn} from './confrontation-engine.js';
 import {ALCHEMY_ESSENCES,ALCHEMY_MODES,alchemyClue,selectAlchemyRecipes,recipeIndex,rememberAlchemyRecipe} from './alchemy-rituals.js';
 import {alchemyRecipes} from './alchemy-recipe-data.js';
@@ -25,6 +28,7 @@ const trials=[
 ['Laboratoire arcanique','laboratoire-arcanique.webp','Déduis deux ingrédients du nom de chaque potion et mémorise les mélanges réussis.',60]];
 const packs=[['origines','Origines','origines-unified-v5.webp'],['reflets-brises','Les Reflets brisés','reflets-brises-unified-v5.webp'],['au-dela-du-verre','Au-delà du Verre','au-dela-du-verre-unified-v5.webp']];
 const state={tab:'play',screen:'home',pack:0,coins:300,dust:0,owned:new Set(),opened:0,page:0,filter:'all',group:'all',section:'cards',difficulty:'initiation',trial:0};
+const sessionInventory=createSessionInventory();
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const heading=(t,back=false)=>'<div class="heading">'+(back?'<button class="back" data-go="back" aria-label="Retour">‹</button>':'')+'<h1>'+safe(t)+'</h1></div>';
 const button=(t,a,cls='btn')=>'<button class="'+cls+'" data-go="'+a+'">'+safe(t)+'</button>';
@@ -161,8 +165,8 @@ function recordRouteVictory(game,mode,score){
   const result=expeditionVictory(expeditionState,game,mode);
   expeditionState=result.state;if(!result.advanced)return;
   // Adaptation en mémoire : le moteur historique attend des dictionnaires, pas un Set.
-  const inventory={owned:Object.fromEntries([...state.owned].map(id=>[id,1])),shiny:signatureChromatic?{72:true}:{}};
-  const award=awardFinaleCard(inventory,result);
+  const award=awardFinaleCard(sessionInventory,result);
+  synchronizeFinishCounts(sessionInventory);
   if(award.normal)state.owned.add(72);
   if(award.chromatic)signatureChromatic=true;
  }else{
@@ -237,16 +241,25 @@ function renderCollectionCards(){
  '<div class="pager collection-pager"><button data-go="page:-1" '+(state.page===0?'disabled':'')+' aria-label="Page précédente">‹ Préc.</button><span>Page '+(state.page+1)+' / '+max+'</span><button data-go="page:1" '+(state.page>=max-1?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button></div>';
 }
 // Le retour à la grille conserve page et filtres. Les révélations restent dans leur fenêtre dédiée.
-let inspectedCard=null,lastReveal=null;
+let inspectedCard=null,lastReveal=null,lastDrawSummary=null,inspectionFinish='normal';
 const finishNames={normal:'Normale',chromatic:'Chromatique',holographic:'Holographique',calligraphic:'Calligraphique'};
 function renderCardDetail(c){
  const owned=state.owned.has(c.id);
- return heading(c.name,true)+'<div class="collection-inspection"><img class="inspection-art" src="'+(CARD_ART[c.id]?.full||root+'cards/aetherium-back-original-v3.webp')+'" alt="'+safe(c.name)+'"><div class="inspection-info panel"><p class="inspection-rarity">'+safe(c.type)+' · '+safe(c.signature?'Signature':RARITIES[c.rarity]?.label||c.rarity)+'</p><p>'+safe(owned?c.lore:c.signature?'Carte Signature obtenue en terminant la finale.':'Carte non découverte dans cette session.')+'</p></div></div>'+button('Retour à la collection','inspectionBack','secondary');
+ if(!owned)return heading('Archive scellée',true)+'<div class="collection-inspection"><img class="inspection-art" src="'+root+'cards/aetherium-back-original-v3.webp" alt="Archive scellée"><div class="inspection-info panel"><p>Archive '+String(c.id).padStart(3,'0')+'</p><p>'+safe(c.signature?'Signature obtenue en terminant la finale.':'Carte non découverte dans cette session.')+'</p></div></div>'+button('Retour à la collection','inspectionBack','secondary');
+ const finish=finishQuantity(sessionInventory.finishCounts,inspectionFinish,c.id)>0?inspectionFinish:preferredFinish(sessionInventory.finishCounts,c.id);
+ const options=FINISH_KEYS.map(f=>{const q=finishQuantity(sessionInventory.finishCounts,f,c.id);return '<button class="secondary finish-select" data-go="inspectFinish:'+f+'" aria-pressed="'+(f===finish)+'" '+(!q?'disabled':'')+'>'+safe(FINISHES[f].label)+' · ×'+q+'</button>';}).join('');
+ return heading(c.name,true)+'<div class="collection-inspection finish-inspection">'+finishArt(c,finish,true)+'<div class="inspection-info panel"><p class="inspection-rarity">'+safe(c.type)+' · '+safe(c.signature?'Signature':RARITIES[c.rarity]?.label||c.rarity)+'</p><p>'+safe(c.lore)+'</p></div></div><div class="finish-picker-session">'+options+'</div>'+button('Retour à la collection','inspectionBack','secondary');
+}
+function finishArt(c,finish,full=false){
+ const src=CARD_ART[c.id]?.[full?'full':'thumbnail']||root+'cards/aetherium-back-original-v3.webp';
+ return '<span class="finish-art '+(full?'finish-art-full ':'')+'finish-'+finish+'" data-finish="'+finish+'"><img src="'+src+'" alt="'+safe(c.name)+'"></span>';
 }
 function renderReveal(){
  if(!lastReveal)return;
- const cards=lastReveal.map((d,i)=>'<div class="reveal-slot"><button class="card" data-rarity="'+safe(CARD_BY_ID.get(d.id).rarity)+'" data-go="revealInspect:'+i+'"><span class="card-name">'+safe(CARD_BY_ID.get(d.id).name)+'</span><span class="card-picture"><img src="'+(CARD_ART[d.id]?.thumbnail||root+'cards/aetherium-back-original-v3.webp')+'" alt=""></span><small>'+safe(finishNames[d.finish]||'Normale')+'</small></button></div>').join('');
- modal('Cartes révélées','<div class="reveal-emblem">'+uiIcon('coffre')+'</div><div class="rewards reveal-grid">'+cards+'</div><p>Tirage de démonstration, sans sauvegarde.</p>'+button('Récupérer','close'));
+ enableHolographicInspection(null);
+ const cards=lastReveal.map((d,i)=>{const c=CARD_BY_ID.get(d.id);return '<div class="reveal-slot"><button class="card reveal-finished-card" data-rarity="'+safe(c.rarity)+'" data-go="revealInspect:'+i+'"><span class="card-name">'+safe(c.name)+'</span>'+finishArt(c,d.finish)+'<small>'+safe(finishNames[d.finish])+' · '+(d.isNew?'Nouvelle':'+'+d.dustGain+' Éclats')+'</small></button></div>';}).join('');
+ const summary=lastDrawSummary;
+ modal('Cartes révélées','<div class="reveal-emblem">'+uiIcon('coffre')+'</div><div class="rewards reveal-grid">'+cards+'</div><p class="draw-summary">'+summary.newCount+' nouvelle(s) · '+summary.duplicates+' doublon(s) · +'+summary.dustEarned+' Éclats</p><p>Tirage de session · sans sauvegarde.</p>'+button('Récupérer','close'));
 }
 // Codex : le catalogue des saisons reste la source de vérité.
 let codexSeason=SEASONS[0].id,forgeMode='discovery',forgePage=0,forgeRarity='all';
@@ -677,15 +690,17 @@ else s+=renderForge();
 if(state.tab==='ach')s=renderAchievements();
 stage.innerHTML=s;
 stage.scrollTop=0;
+enableHolographicInspection(stage.querySelector('.finish-art-full.finish-holographic'));
 }
 function inspect(id){
  const c=CARD_BY_ID.get(id);if(!c)return;
- if(state.tab==='collection'&&state.section==='cards'){inspectedCard=id;render();return;}
+ if(state.tab==='collection'&&state.section==='cards'){inspectedCard=id;inspectionFinish=preferredFinish(sessionInventory.finishCounts,id);render();return;}
  modal(c.name,'<img class="inspect" src="'+(CARD_ART[c.id]?.full||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><p>'+safe(c.type)+' · '+safe(RARITIES[c.rarity]?.label||c.rarity)+'</p><p>'+safe(state.owned.has(id)?c.lore:'Carte non découverte dans cette session.')+'</p>'+button('Fermer','close','secondary'));
 }
 function inspectReveal(index){
  const d=lastReveal?.[index],c=d&&CARD_BY_ID.get(d.id);if(!c)return;
- modal(c.name,'<img class="inspect" src="'+(CARD_ART[c.id]?.full||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><p>'+safe(c.type)+' · '+safe(RARITIES[c.rarity]?.label||c.rarity)+'</p><p>Finition : '+safe(finishNames[d.finish]||'Normale')+'</p><p>'+safe(c.lore)+'</p>'+button('Retour aux cartes révélées','revealBack','secondary'));
+ modal(c.name,finishArt(c,d.finish,true)+'<p>'+safe(c.type)+' · '+safe(RARITIES[c.rarity]?.label||c.rarity)+'</p><p>Finition : '+safe(finishNames[d.finish])+' · ×'+finishQuantity(sessionInventory.finishCounts,d.finish,c.id)+'</p><p>'+safe(c.lore)+'</p>'+button('Retour aux cartes révélées','revealBack','secondary'));
+ enableHolographicInspection(dialog.querySelector('.finish-art-full.finish-holographic'));
 }
 document.addEventListener('change',e=>{
  if(state.screen==='confrontations'&&e.target.matches('[data-arena-role]')){const role=allianceRoles[Number(e.target.dataset.arenaRole)],id=Number(e.target.value);if(role){if(ownedAllianceCards().some(c=>c.id===id&&c.type===role))alliance[role]=id;else delete alliance[role];render()}}
@@ -696,10 +711,11 @@ document.addEventListener('change',e=>{
  if(e.target.id==='forge-rarity'&&(e.target.value==='all'||Object.hasOwn(RARITIES,e.target.value))){forgeRarity=e.target.value;forgePage=0;render()}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b||b.disabled)return;const [a,v]=b.dataset.go.split(':');
-if(a==='close'){lastReveal=null;dialog.close();return}
+if(a==='close'){lastReveal=null;lastDrawSummary=null;enableHolographicInspection(null);dialog.close();return}
 if(a==='revealBack'){renderReveal();return}
 if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
+if(a==='inspectFinish'){if(inspectedCard!==null&&FINISHES[v]&&finishQuantity(sessionInventory.finishCounts,v,inspectedCard)>0){inspectionFinish=v;render()}return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
 if(a==='tab'){arenaBattle=null;pauseRoute();clearTrialBoards();inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
@@ -740,7 +756,7 @@ if(a==='arenaBack'){if(state.screen==='arenaBattle'){arenaBattle=null;state.scre
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.length){state.pack=i;render()}return}
-if(a==='open'){if(state.coins<PACK_PRICE)return;let draws=drawCollectionPack(packs[state.pack][0]);state.coins-=PACK_PRICE;state.opened++;draws.forEach(d=>state.owned.add(d.id));lastReveal=draws;render();renderReveal();return}
+if(a==='open'){if(dialog.open)return;const draw=collectSessionPack(state,sessionInventory,packs[state.pack][0]);if(!draw)return;lastDrawSummary=draw;lastReveal=draw.results;render();renderReveal();return}
 if(a==='packContents'){inspectedCard=null;state.tab='collection';state.section='cards';state.group=packs[state.pack][1];state.filter='all';state.page=0;render();return}
 if(a==='section'){inspectedCard=null;state.section=v;render();return}
 if(a==='codexSeason'){if(SEASONS.some(s=>s.id===v)){codexSeason=v;render()}return}

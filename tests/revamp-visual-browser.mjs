@@ -168,6 +168,11 @@ try{
   await click('packSelect:0');
   await evalPage("(()=>{const original=Math.random;try{Math.random=()=>0;document.querySelector('[data-go=open]').click()}finally{Math.random=original}return true})()");
   await click('close');
+  await click('packSelect:0');
+  await evalPage("(()=>{const original=Math.random;try{Math.random=()=>0;document.querySelector('[data-go=open]').click()}finally{Math.random=original}return true})()");
+  assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .finish-chromatic').length"),5);
+  assert.ok(await evalPage("document.querySelector('.draw-summary').textContent.includes('5 doublon(s)')"));
+  await click('revealInspect:0');await snapshot('chromatique-inspection',w,h);await click('revealBack');await click('close');
   await click('tab:play');await click('confrontations');await snapshot('confrontations-alliance',w,h);
   assert.equal(await evalPage("document.querySelector('[data-go=arenaStart]').disabled"),true);
   const pickRole=async role=>evalPage("(()=>{const s=document.querySelector('[data-arena-role=\""+role+"\"]');if(s.options.length>1){s.value=s.options[1].value;s.dispatchEvent(new Event('change',{bubbles:true}));}return true})()");

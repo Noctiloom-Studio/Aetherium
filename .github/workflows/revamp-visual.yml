@@ -21,6 +21,7 @@ jobs:
           node --check tests/revamp-visual-browser.mjs
           node --experimental-default-type=module tests/revamp-adventures.mjs
           node --experimental-default-type=module tests/revamp-confrontations.mjs
+          node --experimental-default-type=module tests/revamp-boosters.mjs
       - name: Recette Chromium et captures
         shell: bash
         run: |
