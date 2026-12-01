@@ -100,15 +100,25 @@ Une carte te résiste, une épreuve te bloque ? Prends le temps de t'y reprendre
 
 ### Sauvegarder et retrouver sa collection
 
-Ta progression est **enregistrée automatiquement et localement** dans ton navigateur. Elle reste liée à cet appareil et à ce navigateur : effacer les données du site peut effacer la sauvegarde.
+Ta progression est **enregistrée automatiquement et localement** dans ton navigateur. Sans compte, elle reste liée à cet appareil et à ce navigateur : effacer les données du site peut effacer la sauvegarde.
 
-Depuis le bas de la page du jeu, clique sur **Gérer ma sauvegarde**.
+Ouvre **Profil**, puis **Sauvegardes**.
 
 - **Télécharger ma sauvegarde** crée un fichier JSON personnel contenant cartes, Chromatiques, ressources, records et expéditions.
-- **Choisir un fichier JSON** permet d'importer un fichier Aetherium exporté depuis un autre navigateur ou appareil. Le jeu vérifie son intégrité et affiche un récapitulatif **avant de demander confirmation**.
-- **Annuler le dernier import** restaure la progression qui était enregistrée dans le navigateur avant l'importation, tant que les données locales n'ont pas été effacées.
+- **Importer une sauvegarde** permet de charger un fichier Aetherium exporté depuis un autre navigateur ou appareil. Le jeu vérifie son intégrité et affiche un récapitulatif **avant de demander confirmation**.
+- **Restaurer avant le dernier import** rétablit la progression qui était enregistrée dans le navigateur avant l'importation, tant que les données locales n'ont pas été effacées.
 
-Les fichiers ne sont **jamais envoyés à un serveur** : tout se passe sur ton appareil. Garde une copie du fichier exporté en dehors du navigateur (documents, stockage personnel…). Les sauvegardes locales de secours disparaissent elles aussi si les données du site sont effacées.
+#### Reprendre ta partie sur un autre appareil (compte Noctiloom, facultatif)
+
+Dans la même fenêtre, **Se connecter avec Google** relie ta partie à ton compte Noctiloom Studio.
+
+- **Rien n'est remplacé sans ton accord.** Si ton compte est vide, le jeu te propose d'y envoyer ta partie. Si l'appareil et le compte contiennent des progressions différentes, une fenêtre compare les deux (cartes, Chromatiques, Couronnes, Éclats, boosters) et te laisse choisir : reprendre la partie du compte, garder celle de l'appareil, ou décider plus tard.
+- Une fois reliée, ta progression est **envoyée automatiquement** dans ton compte. Si ton compte a été modifié depuis un autre appareil, le jeu te redemande au lieu d'écraser quoi que ce soit.
+- **Sauvegarder maintenant** envoie ta partie tout de suite ; **Reprendre la partie du compte** la récupère. Ta partie précédente reste récupérable avec « Restaurer avant le dernier import ».
+- La sauvegarde du compte est **visible par toi seul**. Elle est supprimée avec ton compte (Boutique > Profil > Mes données). La déconnexion retire ton profil Noctiloom de l'appareil, mais pas ta partie.
+- Le compte reste facultatif, et il est inactif dans les préversions de développement.
+
+Sans compte, tes fichiers ne sont **jamais envoyés à un serveur** : tout se passe sur ton appareil. Garde une copie du fichier exporté en dehors du navigateur (documents, stockage personnel…). Les sauvegardes locales de secours disparaissent elles aussi si les données du site sont effacées.
 
 ## 💬 Communauté
 
