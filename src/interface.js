@@ -64,6 +64,7 @@ const renderHub=()=>heading('Les Épreuves')+'<p class="hint hub-season">Les Mar
 // Les difficultés affichent leurs décors existants sans modifier les règles ni les gains.
 const difficultyModes=[
  ['initiation','Initiation','initiation.webp','etoile'],
+ ['aventure','Aventure','aventure.webp','expeditions'],
  ['maitrise','Maîtrise','maitrise.webp','jouer'],
  ['ascension','Ascension','ascension.webp','astral']
 ];
@@ -233,7 +234,7 @@ function showAchievement(id){
 function renderProfile(){
  const reached=achievementPreviews.filter(achievementReached).length;
  const stats=[['collection','Cartes découvertes',state.owned.size+' / '+CARDS.length],['boosters','Boosters ouverts',state.opened],['couronne','Couronnes',state.coins],['eclat','Éclats',state.dust]];
- return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>Explorateur des Archives</strong><small>Session de démonstration · profil non connecté</small></div>'+
+ return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>Profil de démonstration</strong><small>Session temporaire · profil non connecté</small></div>'+
  '<div class="profile-stats">'+stats.map(([icon,label,value])=>'<div class="profile-stat">'+uiIcon(icon)+'<span><small>'+label+'</small><strong>'+value+'</strong></span></div>').join('')+'</div>'+
  '<div class="profile-links"><button class="adventure-card" data-go="tab:ach">'+uiIcon('succes','adventure-icon')+'<span class="adventure-copy"><strong>Succès</strong><small>'+reached+' objectifs atteints dans cette session</small></span>'+uiIcon('suivant','adventure-arrow')+'</button>'+
  '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+titlePreviews.length+' titres à découvrir</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
@@ -242,12 +243,12 @@ function renderProfile(){
 function showProfileTitles(){
  modal('Titres honorifiques','<p>Les titres officiels se débloquent avec les médailles d’Or correspondantes.</p><div class="profile-title-list">'+titlePreviews.map(t=>'<div class="profile-title">'+uiIcon('verrou')+'<span><strong>'+safe(t.name)+'</strong><small>'+safe(t.trial)+' · Médaille d’Or</small></span></div>').join('')+'</div><p>Déblocage et équipement non raccordés.</p>'+button('Fermer','close','secondary'));
 }
-function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal()}
+function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
 $('#coins').textContent=state.coins;$('#dust').textContent=state.dust;
 nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?'aria-current="page"':'')+'><img class="navIcon" src="./assets/ui-v2/hd/icons/'+['jouer','boosters','collection','succes'][i]+'.png" alt="">'+t+'</button>').join('');
-if(state.screen==='profile'){stage.innerHTML=renderProfile();return}
+if(state.screen==='profile'){stage.innerHTML=renderProfile();stage.scrollTop=0;return}
 let s='';
 if(state.tab==='play'){
  if(state.screen==='home')s=renderHub();
@@ -265,6 +266,7 @@ else s+=renderForge();
 }
 if(state.tab==='ach')s=renderAchievements();
 stage.innerHTML=s;
+stage.scrollTop=0;
 }
 function inspect(id){
  const c=CARD_BY_ID.get(id);if(!c)return;
@@ -296,7 +298,7 @@ if(a==='achievementPage'){achievementPage+=Number(v);render();return}
 if(a==='back'){if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
-if(a==='difficulty'){state.difficulty=v;render();return}
+if(a==='difficulty'){if(['initiation','aventure','maitrise'].includes(v)){state.difficulty=v;render()}return}
 if(a==='route'){showAdventureRoute(v);return}
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
