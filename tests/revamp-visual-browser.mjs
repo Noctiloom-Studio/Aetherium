@@ -192,13 +192,18 @@ try{
   assert.equal(await evalPage("document.querySelector('#coins').textContent"),beforeSeason);
   await click('packSeason:-1');
   assert.equal(await evalPage("document.querySelectorAll('.pack-choices button').length"),3);
-  assert.equal(await evalPage("document.querySelector('.season-frame strong').textContent"),'Les Marches de Verre');await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');
+  assert.equal(await evalPage("document.querySelector('.season-frame strong').textContent"),'Les Marches de Verre');await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealAll');await snapshot('recompenses-revelees',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');
   // Tirage déterministe supplémentaire : garantit une alliance testable via les vrais boosters.
   await click('packSelect:0');
   await evalPage("(()=>{const original=Math.random;try{Math.random=()=>0;document.querySelector('[data-go=open]').click()}finally{Math.random=original}return true})()");
   await click('close');
   await click('packSelect:0');
   await evalPage("(()=>{const original=Math.random;try{Math.random=()=>0;document.querySelector('[data-go=open]').click()}finally{Math.random=original}return true})()");
+  assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .reveal-hidden').length"),5,'Les cinq cartes apparaissent de dos');
+  assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .finish-art').length"),0,'Aucune face visible avant le toucher');
+  await click('revealCard:0');
+  assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .reveal-hidden').length"),4,'Une seule carte se révèle par toucher');
+  await click('revealAll');
   assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .finish-chromatic').length"),5);
   assert.ok(await evalPage("document.querySelector('.draw-summary').textContent.includes('5 doublon(s)')"));
   await click('revealInspect:0');await snapshot('chromatique-inspection',w,h);await click('revealBack');await click('close');

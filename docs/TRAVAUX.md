@@ -109,6 +109,8 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 - 01/12/2026 : README mis à jour (section Sauvegarde : chemin Profil > Sauvegardes, compte Noctiloom facultatif, règles de décision, confidentialité) et deux entrées ajoutées aux Nouveautés de l’écran titre (compte Noctiloom, nouveaux décors du hub). Vérifié : syntaxe, v2-actions-assets, v2-sauvegarde-compte, revamp-pwa. Non vérifié : affichage du panneau Nouveautés dans Chromium.
 
+- 01/12/2026 : ouverture des boosters corrigée : les cartes apparaissent de dos (dos officiel) et se révèlent une à une au toucher, ou toutes avec « Tout révéler » ; le bilan (nouvelles, doublons, Éclats) n’apparaît qu’une fois toutes les cartes révélées. Le tirage lui-même et la sauvegarde ne changent pas. Recettes Chromium adaptées à ce nouveau parcours (dos, une carte, tout révéler), sans rien affaiblir. Vérifié en local : tous les tests v2-* et revamp-*, parcours Chromium et recette graphique réelle (captures 360 à 1440 px).
+
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
 | 1 déc. 2026 | Claude | Tests des épreuves jouées (branche `tests-epreuves`, non publiée) : `v2-epreuves-moteur` (règles, scores, rituels, énigmes, sites de fouilles, recettes) et `v2-epreuves-navigateur` (cinq épreuves en Aventure et en Maîtrise dans Chromium, hasard déterministe, victoires, seuils de défaite, récompenses, sauvegarde) ; ajoutés à `verify.yml` | Exécutés en local (Node 26, Chrome 158), quatre passages consécutifs du test navigateur (50 s) ; mutations de plusieurs règles | Exécution sur GitHub (Node 22) ; défaites de la Mémoire, des Fouilles et de l'Alchimie en Aventure et Maîtrise |
