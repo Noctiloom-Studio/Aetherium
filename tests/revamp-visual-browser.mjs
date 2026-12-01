@@ -1,0 +1,55 @@
+// Recette du prototype graphique, indépendante des tests historiques du moteur.
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+let endpoint;
+for(let i=0;i<60&&!endpoint;i++){
+ try{const targets=await (await fetch('http://127.0.0.1:9222/json/list')).json();endpoint=targets.find(t=>t.type==='page')?.webSocketDebuggerUrl;}catch{}
+ if(!endpoint)await pause(250);
+}
+assert.ok(endpoint,'Chromium inaccessible');
+const ws=new WebSocket(endpoint);
+await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
+const pending=new Map(),errors=[],failures=[];
+let seq=0;
+ws.addEventListener('message',e=>{
+ const m=JSON.parse(String(e.data));
+ if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);
+ if(m.id&&pending.has(m.id)){const {resolve,reject}=pending.get(m.id);pending.delete(m.id);m.error?reject(Error(m.error.message)):resolve(m.result);}
+});
+function cmd(method,params={}){return new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});}
+async function evalPage(expression){const r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;}
+async function waitReady(){for(let i=0;i<60;i++){if(await evalPage("document.readyState==='complete'&&!!document.querySelector('.title-screen')"))return;await pause(150);}throw Error('Application non chargée');}
+async function click(action){await evalPage("(()=>{const b=[...document.querySelectorAll('button[data-go]')].find(x=>x.dataset.go==="+JSON.stringify(action)+"&&x.getClientRects().length&&!x.disabled);if(!b)throw Error('Action absente : '+"+JSON.stringify(action)+");b.click();return true})()");await pause(100);}
+await mkdir('captures-revamp',{recursive:true});
+await cmd('Runtime.enable');await cmd('Page.enable');
+async function snapshot(name,width,height){
+ await evalPage("Promise.race([Promise.all([...document.images].filter(i=>i.getClientRects().length).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])");
+ const metrics=await evalPage("(()=>{const stage=document.querySelector('#stage'),nav=document.querySelector('#nav'),shell=document.querySelector('#app'),dialog=document.querySelector('dialog[open]'),r=shell.getBoundingClientRect(),nr=nav.getBoundingClientRect();return {width:innerWidth,height:innerHeight,global:document.documentElement.scrollWidth>innerWidth+2||document.documentElement.scrollHeight>innerHeight+2,stageOverflow:stage.scrollHeight-stage.clientHeight,navCount:nav.querySelectorAll('button').length,navFits:nr.bottom<=innerHeight+2&&nr.right<=innerWidth+2,portrait:r.height>=r.width,broken:[...document.images].filter(i=>i.getClientRects().length&&(!i.complete||!i.naturalWidth)).map(i=>i.getAttribute('src')),dialogFits:!dialog||dialog.getBoundingClientRect().bottom<=innerHeight+2}})()");
+ const label=width+'x'+height+'-'+name;
+ const {data}=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+ await writeFile('captures-revamp/'+label+'.png',Buffer.from(data,'base64'));
+ console.log(label,JSON.stringify(metrics));
+ if(metrics.global||!metrics.navFits||metrics.navCount!==4||!metrics.portrait||metrics.broken.length||!metrics.dialogFits||metrics.stageOverflow>2)failures.push({label,metrics});
+}
+try{
+ for(const [w,h] of [[360,740],[390,844],[768,1024],[1440,900]]){
+  await cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
+  await cmd('Page.navigate',{url:'http://127.0.0.1:8765/?recette='+w});await waitReady();
+  await snapshot('titre',w,h);await click('enter');await snapshot('hub',w,h);
+  await click('trials');await snapshot('epreuves',w,h);await click('trial:0');await snapshot('difficultes',w,h);
+  assert.equal(await evalPage("document.querySelector('[data-go=\"difficulty:ascension\"]').disabled"),true);
+  await click('difficulty:aventure');assert.equal(await evalPage("document.querySelector('[data-go=\"difficulty:aventure\"]').getAttribute('aria-pressed')"),'true');
+  await click('tab:play');await click('expeditions');await snapshot('expeditions',w,h);await click('route:verriers');await snapshot('parcours',w,h);await click('close');
+  await click('tab:play');await click('circuits');await snapshot('circuits',w,h);
+  await click('tab:packs');await snapshot('boosters',w,h);await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');
+  await click('tab:collection');await snapshot('collection',w,h);await click('inspect:1');await snapshot('inspection',w,h);await click('inspectionBack');
+  await click('section:codex');await snapshot('codex',w,h);await click('codexSeason:plateau-nebuleux');await snapshot('codex-saison-2',w,h);
+  await click('section:forge');await snapshot('forge',w,h);await click('tab:ach');await snapshot('succes',w,h);
+  await click('profile');await snapshot('profil',w,h);await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
+  assert.equal(await evalPage("document.querySelector('#stage h1').textContent"),'Les Succès');
+ }
+}finally{ws.close();await writeFile('captures-revamp/rapport.json',JSON.stringify({failures,errors},null,2));}
+assert.deepEqual(errors,[],'Exceptions JavaScript');
+assert.deepEqual(failures,[],'Défauts visuels aux résolutions nominales');
+console.log('Recette graphique réussie');

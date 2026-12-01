@@ -1,0 +1,38 @@
+name: Recette graphique du prototype dev
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Vérifier la syntaxe JavaScript
+        run: |
+          set -eu
+          for f in src/*.js; do node --input-type=module --check < "$f"; done
+          node --check tests/revamp-visual-browser.mjs
+      - name: Recette Chromium et captures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/aetherium-server.log 2>&1 &
+          SERVER_PID=$!
+          google-chrome --headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --remote-allow-origins='*' --remote-debugging-port=9222 --user-data-dir=/tmp/aetherium-revamp-browser http://127.0.0.1:8765/ >/tmp/aetherium-chrome.log 2>&1 &
+          CHROME_PID=$!
+          trap 'kill "$SERVER_PID" "$CHROME_PID" 2>/dev/null || true' EXIT
+          node tests/revamp-visual-browser.mjs
+      - name: Archiver les captures et le rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-revamp
+          path: captures-revamp/
+          if-no-files-found: warn
