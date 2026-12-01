@@ -1,3 +1,5 @@
+import {SEASONS,cardsForCollection} from './seasons.js';
+import {forgePreviewCosts} from './forge-preview-data.js';
 import {expeditionPreviews,circuitPreviews} from './adventure-preview-data.js';
 import {CARDS,CARD_BY_ID,drawCollectionPack,boosterById} from './collection-data.js';
 import {CARD_ART} from './card-art.js';
@@ -139,6 +141,46 @@ function renderReveal(){
  const cards=lastReveal.map((d,i)=>'<div class="reveal-slot"><button class="card" data-rarity="'+safe(CARD_BY_ID.get(d.id).rarity)+'" data-go="revealInspect:'+i+'"><span class="card-name">'+safe(CARD_BY_ID.get(d.id).name)+'</span><span class="card-picture"><img src="'+(CARD_ART[d.id]?.thumbnail||root+'cards/aetherium-back-original-v3.webp')+'" alt=""></span><small>'+safe(finishNames[d.finish]||'Normale')+'</small></button></div>').join('');
  modal('Cartes révélées','<div class="reveal-emblem">'+uiIcon('coffre')+'</div><div class="rewards reveal-grid">'+cards+'</div><p>Tirage de démonstration, sans sauvegarde.</p>'+button('Récupérer','close'));
 }
+// Codex : le catalogue des saisons reste la source de vérité.
+let codexSeason=SEASONS[0].id,forgeMode='discovery',forgePage=0,forgeRarity='all';
+const forgeModes=[['discovery','Carte manquante'],['normal','Normale'],['calligraphic','Calligraphique'],['chromatic','Chromatique'],['holographic','Holographique']];
+function renderCodex(){
+ const season=SEASONS.find(s=>s.id===codexSeason)||SEASONS[0];
+ const cards=season.collections.flatMap(p=>cardsForCollection(CARDS,season.id,p.id));
+ const owned=cards.filter(c=>state.owned.has(c.id)).length;
+ const rows=season.collections.map(part=>{
+  const list=cardsForCollection(CARDS,season.id,part.id),count=list.filter(c=>state.owned.has(c.id)).length;
+  const pack=packs.find(p=>p[0]===part.id),art=pack?'<img class="codex-pack" src="'+root+'boosters/'+pack[2]+'" alt="">':uiIcon('verrou','codex-pack');
+  return '<button class="codex-chapter" data-go="codexChapter:'+safe(part.id)+'" '+(!part.released?'disabled':'')+'>'+art+
+   '<span class="codex-chapter-copy"><strong>'+safe(part.number+' · '+part.title)+'</strong><small>'+safe(part.released?part.subtitle:'À venir')+'</small>'+
+   (part.released?'<span class="codex-count">'+count+' / '+list.length+' cartes</span><span class="codex-track"><i style="width:'+(list.length?count/list.length*100:0)+'%"></i></span>':'')+
+   '</span>'+uiIcon(part.released?'suivant':'verrou','codex-arrow')+'</button>';
+ }).join('');
+ return '<div class="codex-season-tabs" role="group" aria-label="Saisons">'+SEASONS.map(s=>'<button data-go="codexSeason:'+safe(s.id)+'" aria-pressed="'+(s.id===season.id)+'">Saison '+s.number+'</button>').join('')+'</div>'+
+ '<div class="adventure-hero codex-hero"><img src="'+scenery+'reference-left.webp" alt=""><h2>'+safe(season.title)+'</h2></div>'+
+ '<p class="codex-summary">'+(cards.length?owned+' / '+cards.length+' cartes découvertes':'Saison en préparation · aucune carte publiée')+'</p>'+
+ '<div class="codex-chapters">'+rows+'</div>';
+}
+function forgeRecipes(){
+ return CARDS.filter(c=>!c.signature&&c.id!==72&&Object.hasOwn(forgePreviewCosts[forgeMode],c.rarity)&&
+ (forgeMode==='discovery'?!state.owned.has(c.id):state.owned.has(c.id))&&
+ (forgeRarity==='all'||c.rarity===forgeRarity));
+}
+function renderForge(){
+ const list=forgeRecipes(),pages=Math.max(1,Math.ceil(list.length/4));forgePage=Math.max(0,Math.min(forgePage,pages-1));
+ return '<div class="adventure-hero forge-hero"><img src="'+mini+'laboratoire-arcanique.webp" alt=""><h2>La Forge arcanique</h2></div>'+
+ '<div class="forge-wallet">'+uiIcon('eclat')+'<strong>'+state.dust+' Éclats</strong><small>Solde de démonstration</small></div>'+
+ '<div class="forge-controls"><select id="forge-mode" class="select" aria-label="Recette">'+forgeModes.map(([id,label])=>'<option value="'+id+'" '+(forgeMode===id?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
+ '<select id="forge-rarity" class="select" aria-label="Rareté"><option value="all" '+(forgeRarity==='all'?'selected':'')+'>Toutes les raretés</option>'+Object.entries(RARITIES).map(([id,r])=>'<option value="'+id+'" '+(forgeRarity===id?'selected':'')+'>'+safe(r.label)+'</option>').join('')+'</select></div>'+
+ (list.length?'<div class="forge-recipes">'+list.slice(forgePage*4,forgePage*4+4).map(c=>'<button class="forge-recipe" data-go="forgeRecipe:'+c.id+'"><img class="forge-thumb" src="'+(CARD_ART[c.id]?.thumbnail||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><span class="forge-name"><strong>'+safe(c.name)+'</strong><small>'+safe(RARITIES[c.rarity].label)+'</small></span><span class="forge-cost">'+uiIcon('eclat')+forgePreviewCosts[forgeMode][c.rarity]+'</span></button>').join('')+'</div>':'<div class="collection-empty">'+uiIcon('forge')+'<p>'+(forgeMode==='discovery'?'Aucune recette affichée.':'Découvre d’abord des cartes dans cette session.')+'</p></div>')+
+ '<div class="pager"><button data-go="forgePage:-1" '+(forgePage===0?'disabled':'')+' aria-label="Page précédente">‹ Préc.</button><span>'+ (forgePage+1)+' / '+pages+'</span><button data-go="forgePage:1" '+(forgePage>=pages-1?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button></div>'+
+ '<p class="preview-note">Recettes indicatives · fabrication et inventaire non raccordés.</p>';
+}
+function showForgeRecipe(id){
+ const c=forgeRecipes().find(card=>card.id===id);if(!c)return;
+ const cost=forgePreviewCosts[forgeMode][c.rarity],label=forgeModes.find(([k])=>k===forgeMode)[1];
+ modal(c.name,'<img class="inspect" src="'+(CARD_ART[c.id]?.full||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><p>'+safe(label)+' · '+safe(RARITIES[c.rarity].label)+'</p><p>Coût officiel : '+cost+' Éclats</p><p>Fabrication indisponible dans cet aperçu. Aucune ressource ne sera dépensée.</p>'+button('Fermer','close','secondary'));
+}
 function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal()}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
@@ -156,8 +198,8 @@ if(state.tab==='packs')s=renderPacks();
 if(state.tab==='collection'){
 s=heading('La Collection')+switcher([['cards','Cartes'],['codex','Codex'],['forge','Forge']],state.section,'section');
 if(state.section==='cards')s=inspectedCard!==null?renderCardDetail(CARD_BY_ID.get(inspectedCard)):s+renderCollectionCards();
-else if(state.section==='codex')s+=hero('Les Marches de Verre',scenery+'reference-left.webp')+'<div class="tiles">'+packs.map((p,i)=>tile(p[1],CARDS.filter(c=>c.series===p[1]).length+' cartes',root+'boosters/'+p[2],'catalog:'+i)).join('')+'</div>';
-else s+=hero('La Forge arcanique',mini+'laboratoire-arcanique.webp')+'<div class="panel"><p>Les Éclats permettent de fabriquer des cartes et des finitions. L’économie et la fabrication restent à raccorder.</p></div>'+button('Cartes','forgeCards','secondary')+button('Finitions','forgeFinishes','secondary');
+else if(state.section==='codex')s+=renderCodex();
+else s+=renderForge();
 }
 if(state.tab==='ach')s=heading('Les Succès')+'<p class="hint">Progression de la session de démonstration</p><div class="list">'+[['Cartes découvertes',state.owned.size+' / '+CARDS.length],['Boosters ouverts',state.opened],['Épreuves réussies','Non raccordé'],['Chroniques et titres','Non raccordé']].map(([t,v])=>'<div class="entry"><strong>'+t+'</strong><b>'+v+'</b></div>').join('')+'</div>';
 if(state.screen==='profile')s=heading('Profil',true)+'<div class="panel"><p>Aperçu de l’interface. Les données sont temporaires et ne touchent pas aux sauvegardes du jeu.</p></div>'+button('Retour aux Épreuves','tab:play');
@@ -172,7 +214,11 @@ function inspectReveal(index){
  const d=lastReveal?.[index],c=d&&CARD_BY_ID.get(d.id);if(!c)return;
  modal(c.name,'<img class="inspect" src="'+(CARD_ART[c.id]?.full||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><p>'+safe(c.type)+' · '+safe(RARITIES[c.rarity]?.label||c.rarity)+'</p><p>Finition : '+safe(finishNames[d.finish]||'Normale')+'</p><p>'+safe(c.lore)+'</p>'+button('Retour aux cartes révélées','revealBack','secondary'));
 }
-document.addEventListener('change',e=>{if(e.target.id==='group'){state.group=e.target.value;state.page=0;render()}});
+document.addEventListener('change',e=>{
+ if(e.target.id==='group'){state.group=e.target.value;state.page=0;render()}
+ if(e.target.id==='forge-mode'&&Object.hasOwn(forgePreviewCosts,e.target.value)){forgeMode=e.target.value;forgePage=0;render()}
+ if(e.target.id==='forge-rarity'&&(e.target.value==='all'||Object.hasOwn(RARITIES,e.target.value))){forgeRarity=e.target.value;forgePage=0;render()}
+});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b||b.disabled)return;const [a,v]=b.dataset.go.split(':');
 if(a==='close'){lastReveal=null;dialog.close();return}
 if(a==='revealBack'){renderReveal();return}
@@ -192,6 +238,10 @@ if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.len
 if(a==='open'){if(state.coins<PACK_PRICE)return;let draws=drawCollectionPack(packs[state.pack][0]);state.coins-=PACK_PRICE;state.opened++;draws.forEach(d=>state.owned.add(d.id));lastReveal=draws;render();renderReveal();return}
 if(a==='packContents'){inspectedCard=null;state.tab='collection';state.section='cards';state.group=packs[state.pack][1];state.filter='all';state.page=0;render();return}
 if(a==='section'){inspectedCard=null;state.section=v;render();return}
+if(a==='codexSeason'){if(SEASONS.some(s=>s.id===v)){codexSeason=v;render()}return}
+if(a==='codexChapter'){const part=SEASONS.find(s=>s.id===codexSeason)?.collections.find(p=>p.id===v);if(!part?.released)return;const cards=cardsForCollection(CARDS,codexSeason,v);if(!cards.length)return;inspectedCard=null;state.section='cards';state.group=cards[0].series;state.filter='all';state.page=0;render();return}
+if(a==='forgePage'){forgePage+=Number(v);render();return}
+if(a==='forgeRecipe'){showForgeRecipe(Number(v));return}
 if(a==='catalog'){inspectedCard=null;state.section='cards';state.group=packs[+v][1];state.filter='all';state.page=0;render();return}
 if(a==='filter'){state.filter=v;state.page=0;render();return}
 if(a==='page'){state.page+=Number(v);render();return}
