@@ -1,3 +1,4 @@
+import {expeditionPreviews,circuitPreviews} from './adventure-preview-data.js';
 import {CARDS,CARD_BY_ID,drawCollectionPack} from './collection-data.js';
 import {CARD_ART} from './card-art.js';
 import {RARITIES,PACK_PRICE} from './data.js';
@@ -75,6 +76,24 @@ const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
  '<div class="panel trial-rules"><p>'+safe(t[2])+'</p></div>'+
  '<h2 class="difficulty-heading">Difficulté</h2><div class="difficulty-tiles" role="group" aria-label="Difficulté">'+difficultyModes.map(difficultyTile).join('')+'</div>'+
  '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button('Jouer · aperçu','preview');};
+// Aperçu des parcours officiels, sans simuler une partie.
+const adventureModes={expeditions:{title:'Expéditions',subtitle:'Les Marches de Verre',art:'expeditions.webp',icon:'expeditions',items:expeditionPreviews},circuits:{title:'Circuits',subtitle:'Trois épreuves à enchaîner',art:'circuits.webp',icon:'circuits',items:circuitPreviews}};
+const modeNames={initiation:'Initiation',aventure:'Aventure',maitrise:'Maîtrise'};
+const adventureCard=(item,kind)=>`<button class="adventure-card" data-go="route:${item.id}" ${item.locked?'disabled':''}>
+ <img class="adventure-icon" src="${root}ui-v2/hd/icons/${item.locked?'verrou':adventureModes[kind].icon}.png" alt="">
+ <span class="adventure-copy"><strong>${safe(item.title)}</strong><small>${safe(item.locked?'Terminer les trois expéditions':item.hint||modeNames[item.mode]+' · '+item.games.length+' épreuves')}</small></span>
+ ${item.locked?'<span class="adventure-tag">Verrouillé</span>':'<img class="adventure-arrow" src="'+root+'ui-v2/hd/ui/fleche-droite.png" alt="">'}
+</button>`;
+const renderAdventure=kind=>{const m=adventureModes[kind];return heading(m.title,true)+
+ '<div class="adventure-hero"><img src="'+mini+m.art+'" alt=""><h2>'+safe(m.subtitle)+'</h2></div>'+
+ '<div class="adventure-routes" data-kind="'+kind+'">'+m.items.map(item=>adventureCard(item,kind)).join('')+'</div>'+
+ '<p class="hint adventure-note">Aperçu des parcours · moteur à raccorder</p>';};
+function showAdventureRoute(id){
+ const m=adventureModes[state.screen];const item=m?.items.find(r=>r.id===id);
+ if(!item||item.locked)return;
+ const steps=item.games.map((game,i)=>'<li><span class="route-number">'+(i+1)+'</span><img src="'+mini+trials[game][1]+'" alt=""><strong>'+safe(trials[game][0])+'</strong></li>').join('');
+ modal(item.title,'<p>'+safe(item.lead)+'</p>'+(item.mode?'<p>Difficulté : '+safe(modeNames[item.mode])+'</p>':'')+'<ol class="route-steps">'+steps+'</ol><p>Le parcours n’est pas encore jouable dans cet aperçu.</p>'+button('Fermer','close','secondary'));
+}
 const hero=(title,img)=>'<div class="hero"><img src="'+img+'" alt=""><h2>'+safe(title)+'</h2></div>';
 const switcher=(options,value,action)=>'<div class="tabs">'+options.map(([k,t])=>'<button data-go="'+action+':'+k+'" aria-pressed="'+(value===k)+'">'+safe(t)+'</button>').join('')+'</div>';
 const card=(c,show=false)=>'<button class="card '+(!state.owned.has(c.id)&&!show?'missing':'')+'" data-rarity="'+c.rarity+'" data-go="inspect:'+c.id+'"><span>'+safe(c.name)+'</span><img src="'+(CARD_ART[c.id]?.thumbnail||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><small>'+safe(RARITIES[c.rarity]?.label||c.rarity)+'</small></button>';
@@ -88,7 +107,8 @@ if(state.tab==='play'){
  if(state.screen==='home')s=renderHub();
  else if(state.screen==='trials')s=renderTrials();
  else if(state.screen==='trial')s=renderTrial();
- else {const x={expeditions:['Expéditions','expeditions.webp','Les Marches de Verre'],circuits:['Circuits','circuits.webp','Trois épreuves à enchaîner'],confrontations:['Confrontations','confrontations-arena.svg','Éveille la puissance de tes cartes']}[state.screen];s=heading(x[0],true)+hero(x[2],mini+x[1])+button('Explorer · aperçu','preview');}
+ else if(state.screen==='expeditions'||state.screen==='circuits')s=renderAdventure(state.screen);
+ else s=heading('Confrontations',true)+hero('Éveille la puissance de tes cartes',mini+'confrontations-arena.svg')+button('Explorer · aperçu','preview');
 }
 if(state.tab==='packs'){const p=packs[state.pack];s=heading('Les Boosters')+'<p class="hint">Saison I · Les Marches de Verre</p><div class="carousel"><button class="arrow" data-go="pack:-1" aria-label="Précédent">‹</button><img src="'+root+'boosters/'+p[2]+'" alt="Booster '+safe(p[1])+'"><button class="arrow" data-go="pack:1" aria-label="Suivant">›</button></div><div class="dots">'+packs.map((_,i)=>'<span class="'+(i===state.pack?'active':'')+'"></span>').join('')+'</div><p class="hint">'+p[1]+' · 5 cartes</p><button class="btn" data-go="open" '+(state.coins<PACK_PRICE?'disabled':'')+'>Ouvrir · ◉ '+PACK_PRICE+'</button>'+button('Contenu du booster','packContents','secondary');}
 if(state.tab==='collection'){
@@ -112,6 +132,7 @@ if(a==='back'){state.screen=state.screen==='trial'?'trials':'home';render();retu
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){state.difficulty=v;render();return}
+if(a==='route'){showAdventureRoute(v);return}
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='pack'){state.pack=(state.pack+Number(v)+3)%3;render();return}
 if(a==='open'){if(state.coins<PACK_PRICE)return;let draws=drawCollectionPack(packs[state.pack][0]);state.coins-=PACK_PRICE;state.opened++;draws.forEach(d=>state.owned.add(d.id));render();modal('Cartes révélées','<div class="rewards">'+draws.map(d=>card(CARD_BY_ID.get(d.id),true)).join('')+'</div><p>Tirage de démonstration, sans sauvegarde.</p>'+button('Récupérer','close'));return}
