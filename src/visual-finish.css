@@ -219,3 +219,13 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
 .forge-goal strong { font:600 12px/1.2 Georgia,serif; }
 .forge-goal small { font:10px/1.2 system-ui; }
 #dialog .forge-modal-art { max-height:clamp(100px,28dvh,210px); object-fit:contain; }
+
+/* Records, titres et fragments. */
+.profile-title-choice,.journal-entry { width:100%; text-align:left; color:inherit; }
+.profile-title-choice[aria-pressed=true] { border-color:#eed096; }
+.profile-title-choice:disabled,.journal-entry:disabled { opacity:.65; }
+.session-records { display:grid; gap:4px; }
+.session-record { display:flex; flex-direction:column; gap:2px; padding:4px 6px; border:1px solid #97774977; border-radius:4px; text-align:left; }
+.session-record strong { font:600 12px Georgia,serif; color:var(--ui-or-clair); }
+.session-record small { font:11px system-ui; color:var(--ui-secondaire); }
+@media(max-height:740px){.profile-stats { gap:4px; }.profile-stat { padding:4px; }.profile-stat small { font-size:10px; }}

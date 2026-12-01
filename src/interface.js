@@ -1,3 +1,8 @@
+import {succesAcquis} from './noctiloom-succes.js';
+import {emptyTrialRecords,recordPersonalBest,recordMetricLabel} from './trial-records.js';
+import {trialChallengesFor} from './trial-challenges.js';
+import {earnedTrialTitles,toggleEquippedTitle} from './trial-titles.js';
+import {collectionMilestoneStatus,claimCollectionMilestone} from './collection-milestones.js';
 import {codexProgress,filterCodex} from './codex.js';
 import {finishObjective} from './finish-objectives.js';
 import {createCardFront} from './recto-lab.js';
@@ -11,8 +16,8 @@ import {makeExcavationSite,chooseExcavationGuide} from './excavation-sites.js';
 import {makeEtherPuzzle,etherRule,evaluateEtherAttempt,etherAttemptFeedback} from './ether-lock-puzzles.js';
 import {nextMemoryRitual,buildMemoryDeck} from './memory-rituals.js';
 import {nextRuneRitual,runeExpectedAt} from './rune-rituals.js';
-import {trialRules,trialObjective,trialScore,trialReward} from './trial-progress.js';
-import {achievementPreviews,titlePreviews} from './achievement-preview-data.js';
+import {trialRules,trialObjective,trialScore,trialReward,emptyTrialStats,recordTrialWin,masteryLevel} from './trial-progress.js';
+import {achievementPreviews} from './achievement-preview-data.js';
 import {SEASONS,cardsForCollection} from './seasons.js';
 import {getCraftCost} from './crafting.js';
 import {getFinishCraftCost,canCraftFinish} from './finish-crafting.js';
@@ -33,6 +38,7 @@ const trials=[
 const packs=[['origines','Origines','origines-unified-v5.webp'],['reflets-brises','Les Reflets brisés','reflets-brises-unified-v5.webp'],['au-dela-du-verre','Au-delà du Verre','au-dela-du-verre-unified-v5.webp']];
 const state={tab:'play',screen:'home',pack:0,coins:300,dust:0,owned:new Set(),opened:0,page:0,filter:'all',group:'all',section:'cards',difficulty:'initiation',trial:0};
 const sessionInventory=createSessionInventory();
+let trialStats=emptyTrialStats(),trialRecords=emptyTrialRecords(),sessionWins=0,sessionEarned=0,equippedTitle=null,milestoneClaims={};
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const heading=(t,back=false)=>'<div class="heading">'+(back?'<button class="back" data-go="back" aria-label="Retour">‹</button>':'')+'<h1>'+safe(t)+'</h1></div>';
 const button=(t,a,cls='btn')=>'<button class="'+cls+'" data-go="'+a+'">'+safe(t)+'</button>';
@@ -96,7 +102,7 @@ const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
  '<div class="trial-hero"><img src="'+mini+t[1]+'" alt=""></div>'+
  '<div class="panel trial-rules"><p>'+safe(trialObjective(state.trial,state.difficulty))+'</p></div>'+
  '<h2 class="difficulty-heading">Difficulté</h2><div class="difficulty-tiles" role="group" aria-label="Difficulté">'+difficultyModes.map(difficultyTile).join('')+'</div>'+
- '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button('Jouer',['runeStart','memoryStart','lockStart','excavationStart','alchemyStart'][state.trial]);};
+ '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button('Records et médailles','trialMedals:'+state.trial,'secondary')+button('Jouer',['runeStart','memoryStart','lockStart','excavationStart','alchemyStart'][state.trial]);};
 // Aperçu des parcours officiels, sans simuler une partie.
 // Les moteurs d'origine sont les seules sources de progression des parcours.
 let expeditionState=emptyExpedition(),circuitSession=createCircuitSession(),routeContext=null,signatureChromatic=false;
@@ -162,6 +168,12 @@ function routeStageLaunch(kind){
  clearTrialBoards();state.trial=exp?view.stage.game:view.game;state.difficulty=exp?view.current.mode:view.circuit.mode;
  routeContext={kind,game:state.trial,mode:state.difficulty,done:false};
  [startRuneRun,startMemoryRun,startLockRun,startExcavationRun,startAlchemyRun][state.trial]();
+}
+function recordSessionVictory(game,mode,score,performance,reward){
+ sessionWins++;sessionEarned+=reward;
+ trialStats=recordTrialWin(trialStats,game,mode,score);
+ trialRecords=recordPersonalBest(trialRecords,game,mode,score,performance);
+ recordRouteVictory(game,mode,score);
 }
 function recordRouteVictory(game,mode,score){
  const ctx=routeContext;if(!ctx||ctx.done||ctx.game!==game||ctx.mode!==mode)return;
@@ -314,7 +326,7 @@ function renderCodex(){
  return '<div class="codex-season-tabs" role="group" aria-label="Saisons">'+SEASONS.map(s=>'<button data-go="codexSeason:'+safe(s.id)+'" aria-pressed="'+(s.id===season.id)+'">Saison '+s.number+'</button>').join('')+'</div>'+
  '<div class="adventure-hero codex-hero"><img src="'+scenery+'reference-left.webp" alt=""><h2>'+safe(season.title)+'</h2></div>'+
  '<p class="codex-summary">'+(cards.length?owned+' / '+cards.length+' cartes découvertes':'Saison en préparation · aucune carte publiée')+'</p>'+
- '<div class="codex-chapters">'+rows+'</div>'+(cards.length?'<div class="codex-finish-summary">'+FINISH_KEYS.map(f=>{const p=finishObjective(cards,sessionInventory.finishCounts,f);return '<span>'+safe(FINISHES[f].label)+' <strong>'+p.unique+'/'+p.total+'</strong></span>'}).join('')+'</div>':'');
+ '<div class="codex-chapters">'+rows+'</div>'+(season.id==='marches-de-verre'?button('Journal des découvertes','journalOpen','secondary'):'')+(cards.length?'<div class="codex-finish-summary">'+FINISH_KEYS.map(f=>{const p=finishObjective(cards,sessionInventory.finishCounts,f);return '<span>'+safe(FINISHES[f].label)+' <strong>'+p.unique+'/'+p.total+'</strong></span>'}).join('')+'</div>':'');
 }
 let pendingForge=null,forgeGoal=null;
 function forgeCost(c,mode=forgeMode){return mode==='discovery'?getCraftCost(c):getFinishCraftCost(c,mode);}
@@ -368,57 +380,103 @@ const achievementGroups={
  trials:['premiers-pas','explorateur','archeologue','cent-victoires','maitre-polyvalent','medaille-or','cinq-medailles-or'],
  adventures:['premiere-expedition','quatre-expeditions','quatre-fragments','vingt-recettes','pactole','serment-secret']
 };
+function achievementState(){return {...sessionInventory,wins:sessionWins,earned:sessionEarned,opened:state.opened,trialStats,trialRecords,expedition:expeditionState,collectionMilestones:milestoneClaims,alchemyKnown};}
+function earnedAchievements(){return new Set(succesAcquis(CARDS,achievementState()).map(a=>a.id));}
 function achievementProgress(id){
  const count=(current,target)=>({current:Math.min(current,target),target});
  const range=(first,last)=>count(CARDS.filter(c=>c.id>=first&&c.id<=last&&state.owned.has(c.id)).length,last-first+1);
+ const gold=trialStats.filter((s,i)=>trialChallengesFor(i,s,trialRecords[i]).some(m=>m.id==='or'&&m.earned)).length;
+ const finish=f=>CARDS.some(c=>finishQuantity(sessionInventory.finishCounts,f,c.id)>0)?1:0;
+ const routes=expeditionState.completedRoutes.length;
  switch(id){
-  case 'curieux':return count(state.opened,1);
-  case 'dix-boosters':return count(state.opened,10);
-  case 'cinquante-boosters':return count(state.opened,50);
-  case 'premiere-carte':return count(state.owned.size,1);
-  case 'collectionneur':return count(state.owned.size,12);
-  case 'archiviste':return count(state.owned.size,24);
-  case 'chasseur-de-legendes':return count(CARDS.some(c=>c.rarity==='legendary'&&state.owned.has(c.id))?1:0,1);
-  case 'origines-complete':return range(1,24);
-  case 'reflets-brises-complet':return range(25,48);
-  case 'au-dela-du-verre-complet':return range(49,72);
-  case 'marches-de-verre-completes':return range(1,72);
-  default:return null;
+ case 'premiers-pas':return count(sessionWins,1);
+ case 'explorateur':return count(sessionWins,10);
+ case 'archeologue':return count(sessionWins,50);
+ case 'cent-victoires':return count(sessionWins,100);
+ case 'pactole':return count(sessionEarned,1000);
+ case 'curieux':return count(state.opened,1);
+ case 'dix-boosters':return count(state.opened,10);
+ case 'cinquante-boosters':return count(state.opened,50);
+ case 'premiere-carte':return count(state.owned.size,1);
+ case 'collectionneur':return count(state.owned.size,12);
+ case 'archiviste':return count(state.owned.size,24);
+ case 'chasseur-de-legendes':return count(CARDS.some(c=>c.rarity==='legendary'&&state.owned.has(c.id))?1:0,1);
+ case 'origines-complete':return range(1,24);
+ case 'reflets-brises-complet':return range(25,48);
+ case 'au-dela-du-verre-complet':return range(49,72);
+ case 'marches-de-verre-completes':return range(1,72);
+ case 'eclat-rare':return count(finish('chromatic'),1);
+ case 'premiere-holographique':return count(finish('holographic'),1);
+ case 'premiere-calligraphique':return count(finish('calligraphic'),1);
+ case 'quatre-finitions':return count(CARDS.some(c=>!c.signature&&c.id!==72&&FINISH_KEYS.every(f=>finishQuantity(sessionInventory.finishCounts,f,c.id)>0))?1:0,1);
+ case 'maitre-polyvalent':return count(trialRecords.filter(r=>r.maitrise.wins>0).length,5);
+ case 'medaille-or':return count(gold,1);
+ case 'cinq-medailles-or':return count(gold,5);
+ case 'premiere-expedition':return count(routes,1);
+ case 'quatre-expeditions':return count(routes,4);
+ case 'quatre-fragments':return count(Object.values(milestoneClaims).reduce((a,b)=>a+b.length,0),4);
+ case 'vingt-recettes':return count(alchemyKnown.length,20);
+ default:return null;
  }
 }
-const achievementReached=a=>{const p=achievementProgress(a.id);return !!p&&p.current>=p.target;};
+const achievementReached=a=>earnedAchievements().has(a.id);
 function renderAchievements(){
  const reached=achievementPreviews.filter(achievementReached).length;
  const list=achievementPreviews.filter(a=>achievementFilter==='all'||achievementGroups[achievementFilter]?.includes(a.id));
  const pages=Math.max(1,Math.ceil(list.length/5));achievementPage=Math.max(0,Math.min(achievementPage,pages-1));
  const rows=list.slice(achievementPage*5,achievementPage*5+5).map(a=>{
-  const p=achievementProgress(a.id),done=achievementReached(a),name=a.secret?'Succès secret':a.titre;
-  return '<button class="achievement-entry" data-go="achievement:'+safe(a.id)+'" data-status="'+(done?'reached':p?'pending':'unknown')+'">'+
+  const p=achievementProgress(a.id),done=achievementReached(a),name=a.secret&&!done?'Succès secret':a.titre;
+  return '<button class="achievement-entry" data-go="achievement:'+safe(a.id)+'" data-status="'+(done?'reached':'pending')+'">'+
   uiIcon(done?'succes':a.secret?'verrou':'etoile','achievement-icon')+
   '<span class="achievement-copy"><strong>'+safe(name)+'</strong><small>'+safe(a.description)+'</small></span>'+
-  '<span class="achievement-status">'+(done?'Atteint':p?p.current+' / '+p.target:'—')+'</span></button>';
+  '<span class="achievement-status">'+(done?'Atteint':p?p.current+' / '+p.target:'Secret')+'</span></button>';
  }).join('');
  return heading('Les Succès')+'<div class="achievement-summary">'+uiIcon('succes')+'<div><strong>'+reached+' / '+achievementPreviews.length+'</strong><small>Objectifs atteints dans cet aperçu</small><div class="progress" role="progressbar" aria-label="Objectifs atteints" aria-valuemin="0" aria-valuemax="'+achievementPreviews.length+'" aria-valuenow="'+reached+'"><i style="width:'+reached/achievementPreviews.length*100+'%"></i></div></div></div>'+
  '<select class="select" id="achievement-filter" aria-label="Catégorie de succès">'+[['all','Tous les succès'],['collection','Collection et finitions'],['boosters','Boosters'],['trials','Épreuves'],['adventures','Aventures et autres']].map(([id,label])=>'<option value="'+id+'" '+(achievementFilter===id?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
  '<div class="achievement-list">'+rows+'</div><div class="pager"><button data-go="achievementPage:-1" '+(achievementPage===0?'disabled':'')+' aria-label="Page précédente">‹ Préc.</button><span>Page '+(achievementPage+1)+' / '+pages+'</span><button data-go="achievementPage:1" '+(achievementPage>=pages-1?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button></div>'+
- '<p class="preview-note">Session temporaire · — : moteur non raccordé · aucun succès transmis.</p>';
+ '<p class="preview-note">Session temporaire · aucun succès transmis à la plateforme.</p>';
 }
 function showAchievement(id){
  const a=achievementPreviews.find(a=>a.id===id);if(!a)return;
  const p=achievementProgress(id),done=achievementReached(a);
- modal(a.secret?'Succès secret':a.titre,'<div class="profile-medal">'+uiIcon(done?'succes':a.secret?'verrou':'etoile')+'</div><p>'+safe(a.description)+'</p><p>'+safe(done?'Objectif atteint dans la session de démonstration.':p?'Progression : '+p.current+' / '+p.target:'Progression non disponible dans cet aperçu.')+'</p>'+button('Fermer','close','secondary'));
+ modal(a.secret&&!done?'Succès secret':a.titre,'<div class="profile-medal">'+uiIcon(done?'succes':a.secret?'verrou':'etoile')+'</div><p>'+safe(a.description)+'</p><p>'+safe(done?'Objectif atteint dans la session de démonstration.':p?'Progression : '+p.current+' / '+p.target:'Condition secrète.')+'</p>'+button('Fermer','close','secondary'));
 }
 function renderProfile(){
- const reached=achievementPreviews.filter(achievementReached).length;
- const stats=[['collection','Cartes découvertes',state.owned.size+' / '+CARDS.length],['boosters','Boosters ouverts',state.opened],['couronne','Couronnes',state.coins],['eclat','Éclats',state.dust]];
- return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>Profil de démonstration</strong><small>Session temporaire · profil non connecté</small></div>'+
+ const reached=earnedAchievements().size,titles=earnedTrialTitles(trialStats,trialRecords),equipped=titles.find(t=>t.id===equippedTitle&&t.earned);
+ const stats=[['collection','Cartes découvertes',state.owned.size+' / '+CARDS.length],['boosters','Boosters ouverts',state.opened],['couronne','Couronnes',state.coins],['eclat','Éclats',state.dust],['jouer','Victoires',sessionWins],['etoile','Couronnes gagnées',sessionEarned]];
+ return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>'+safe(equipped?.name||'Profil de démonstration')+'</strong><small>Session temporaire · profil non connecté</small></div>'+
  '<div class="profile-stats">'+stats.map(([icon,label,value])=>'<div class="profile-stat">'+uiIcon(icon)+'<span><small>'+label+'</small><strong>'+value+'</strong></span></div>').join('')+'</div>'+
  '<div class="profile-links"><button class="adventure-card" data-go="tab:ach">'+uiIcon('succes','adventure-icon')+'<span class="adventure-copy"><strong>Succès</strong><small>'+reached+' objectifs atteints dans cette session</small></span>'+uiIcon('suivant','adventure-arrow')+'</button>'+
- '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+titlePreviews.length+' titres à découvrir</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
+ '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+titles.filter(t=>t.earned).length+' / '+titles.length+' titres</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
  '<p class="preview-note">Aucune donnée de compte ou de sauvegarde n’est lue ni modifiée.</p>'+button('Retour','profileBack','secondary');
 }
 function showProfileTitles(){
- modal('Titres honorifiques','<p>Les titres officiels se débloquent avec les médailles d’Or correspondantes.</p><div class="profile-title-list">'+titlePreviews.map(t=>'<div class="profile-title">'+uiIcon('verrou')+'<span><strong>'+safe(t.name)+'</strong><small>'+safe(t.trial)+' · Médaille d’Or</small></span></div>').join('')+'</div><p>Déblocage et équipement non raccordés.</p>'+button('Fermer','close','secondary'));
+ const titles=earnedTrialTitles(trialStats,trialRecords);
+ modal('Titres honorifiques','<p>Les titres se débloquent avec les médailles d’Or correspondantes.</p><div class="profile-title-list">'+titles.map(t=>'<button class="profile-title profile-title-choice" data-go="titleEquip:'+t.id+'" aria-pressed="'+(equippedTitle===t.id)+'" '+(!t.earned?'disabled':'')+'>'+uiIcon(t.earned?'succes':'verrou')+'<span><strong>'+safe(t.name)+'</strong><small>'+safe(t.trial)+' · '+(equippedTitle===t.id?'Équipé':t.earned?'Disponible':'Médaille d’Or')+'</small></span></button>').join('')+'</div>'+button('Fermer','close','secondary'));
+}
+function showTrialMedals(id){
+ if(!Number.isInteger(id)||!trials[id])return;
+ const s=trialStats[id],medals=trialChallengesFor(id,s,trialRecords[id]),level=masteryLevel(s.wins);
+ const records=Object.entries(trialRecords[id]).map(([mode,r])=>'<div class="session-record"><strong>'+safe(modeNames[mode])+'</strong><small>'+r.wins+' victoire(s) · '+(r.bestScore===null?'—':r.bestScore+'/100')+' · '+safe(recordMetricLabel(id,r.bestMetric))+'</small></div>').join('');
+ modal('Records · '+trials[id][0],'<p>'+s.wins+' victoire(s) · '+safe(level.title)+'</p><div class="profile-title-list">'+medals.map(m=>'<div class="profile-title" data-earned="'+m.earned+'">'+uiIcon(m.earned?'succes':'verrou')+'<span><strong>'+safe(m.name)+'</strong><small>'+safe(m.description)+'</small></span></div>').join('')+'</div><div class="session-records">'+records+'</div>'+button('Fermer','close','secondary'));
+}
+let journalPart='origines';
+const journalSeason='marches-de-verre',journalParts=['origines','reflets-brises','au-dela-du-verre'];
+function journalEntries(){return collectionMilestoneStatus(journalSeason,journalPart,cardsForCollection(CARDS,journalSeason,journalPart),sessionInventory.owned,milestoneClaims);}
+function showJournal(){
+ const entries=journalEntries(),label=packs.find(p=>p[0]===journalPart)[1];
+ modal('Journal des découvertes','<div class="pack-choices">'+journalParts.map((id,i)=>'<button data-go="journalPart:'+id+'" aria-pressed="'+(id===journalPart)+'">'+safe(packs[i][1])+'</button>').join('')+'</div><p>'+safe(label)+' · '+entries.filter(e=>e.status==='claimed').length+' / 4 fragments</p><div class="profile-title-list">'+entries.map(e=>'<button class="profile-title journal-entry" data-status="'+e.status+'" data-go="journalEntry:'+e.threshold+'" '+(e.status==='locked'?'disabled':'')+'>'+uiIcon(e.status==='locked'?'verrou':e.status==='claimed'?'validation':'parchemin')+'<span><strong>'+safe(e.status==='locked'?'Fragment scellé':e.title)+'</strong><small>'+e.threshold+' cartes · '+(e.status==='claimed'?'Retrouvé':e.status==='claimable'?'À révéler':'Verrouillé')+'</small></span></button>').join('')+'</div>'+button('Fermer','close','secondary'));
+}
+function openJournalEntry(threshold){
+ const e=journalEntries().find(e=>e.threshold===threshold);if(!e||e.status==='locked')return;
+ if(e.status==='claimable'){
+  const result=claimCollectionMilestone({seasonId:journalSeason,collectionId:journalPart,threshold,cards:cardsForCollection(CARDS,journalSeason,journalPart),owned:sessionInventory.owned,claims:milestoneClaims});
+  if(!result.ok)return;
+  milestoneClaims=result.claims;const r=result.milestone.reward;
+  if(r.currency==='coins'){state.coins+=r.amount;sessionEarned+=r.amount;}else state.dust+=r.amount;
+  render();
+ }
+ modal(e.title,'<p>'+safe(e.fragment)+'</p><p>Récompense récupérée : '+e.reward.amount+' '+(e.reward.currency==='coins'?'Couronnes':'Éclats')+'</p>'+button('Retour au journal','journalOpen','secondary'));
 }
 // Adaptateur de session du Chemin runique : règles historiques, aucune persistance.
 let runeRun=null,previousRuneRitual=null;
@@ -437,7 +495,7 @@ function playRune(value){
   r.step++;
   if(r.step===12){
    r.ended=true;r.won=true;r.earned=trialReward(trials[0][3],r.mode,trialScore(0,{errors:r.errors}));
-   state.coins+=r.earned;recordRouteVictory(0,r.mode,trialScore(0,{errors:r.errors}));r.status='Sceau restauré ! '+trialScore(0,{errors:r.errors})+'/100 · +'+r.earned+' Couronnes';
+   state.coins+=r.earned;recordSessionVictory(0,r.mode,trialScore(0,{errors:r.errors}),{errors:r.errors},r.earned);r.status='Sceau restauré ! '+trialScore(0,{errors:r.errors})+'/100 · +'+r.earned+' Couronnes';
   }else r.status='Rune activée · poursuis le rituel.';
  }else{
   r.errors++;
@@ -491,7 +549,7 @@ function playMemory(index){
   if(r.matched.size===16){
    r.ended=true;r.won=true;
    const score=trialScore(1,{moves:r.moves,errors:r.mistakes}),earned=trialReward(trials[1][3],r.mode,score);
-   state.coins+=earned;recordRouteVictory(1,r.mode,score);r.status='Fresque restaurée ! '+score+'/100 · +'+earned+' Couronnes';
+   state.coins+=earned;recordSessionVictory(1,r.mode,score,{moves:r.moves},earned);r.status='Fresque restaurée ! '+score+'/100 · +'+earned+' Couronnes';
   }
  }else{r.mistakes++;r.locked=true;r.status='Les deux reliques ne résonnent pas ensemble.';}
  const max=trialRules(1,r.mode).maxMoves;
@@ -537,7 +595,7 @@ function validateLock(){
  if(result.won){
   r.ended=true;r.won=true;
   const score=trialScore(2,{attempts:r.tries}),earned=trialReward(trials[2][3],r.mode,score);
-  state.coins+=earned;recordRouteVictory(2,r.mode,score);r.status='Serrure ouverte ! '+score+'/100 · +'+earned+' Couronnes';
+  state.coins+=earned;recordSessionVictory(2,r.mode,score,{attempts:r.tries},earned);r.status='Serrure ouverte ! '+score+'/100 · +'+earned+' Couronnes';
  }else{
   r.tries++;r.selected=[];
   const left=trialRules(2,r.mode).maxAttempts-r.tries;
@@ -574,7 +632,7 @@ function digExcavation(i){
   if(r.dug.size===target){
    r.ended=true;r.won=true;
    const score=trialScore(3,{hints:r.hints}),earned=trialReward(trials[3][3],r.mode,score);
-   state.coins+=earned;recordRouteVictory(3,r.mode,score);r.status='Fouille accomplie ! '+score+'/100 · +'+earned+' Couronnes';
+   state.coins+=earned;recordSessionVictory(3,r.mode,score,{hints:r.hints},earned);r.status='Fouille accomplie ! '+score+'/100 · +'+earned+' Couronnes';
   }else r.status='Dalle '+(i+1)+' : '+(adjacent?adjacent+' piège(s) voisin(s).':'aucun piège adjacent.')+' Continue la fouille.';
  }
  render();
@@ -638,7 +696,7 @@ function mixAlchemy(){
    if(r.round===3){
     r.ended=true;r.won=true;
     const score=trialScore(4,{errors:r.errors}),earned=trialReward(trials[4][3],r.mode,score);
-    state.coins+=earned;recordRouteVictory(4,r.mode,score);r.status='Alchimie maîtrisée ! '+score+'/100 · +'+earned+' Couronnes';
+    state.coins+=earned;recordSessionVictory(4,r.mode,score,{errors:r.errors},earned);r.status='Alchimie maîtrisée ! '+score+'/100 · +'+earned+' Couronnes';
    }else r.status=name+' réussie ! Retiens ce mélange.';
   }else{
    r.errors++;r.phase='error';
@@ -788,6 +846,11 @@ if(a==='tab'){arenaBattle=null;pauseRoute();clearTrialBoards();inspectedCard=nul
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
 if(a==='profileTitles'){showProfileTitles();return}
+if(a==='titleEquip'){equippedTitle=toggleEquippedTitle(equippedTitle,Number(v),trialStats,trialRecords);render();showProfileTitles();return}
+if(a==='trialMedals'){showTrialMedals(Number(v));return}
+if(a==='journalOpen'){showJournal();return}
+if(a==='journalPart'){if(journalParts.includes(v)){journalPart=v;showJournal()}return}
+if(a==='journalEntry'){openJournalEntry(Number(v));return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
 if(a==='back'){if(state.screen==='arenaBattle'){arenaBattle=null;state.screen='confrontations';render();return}if(routeContext&&['runeRun','memoryRun','lockRun','excavationRun','alchemyRun'].includes(state.screen)){routeReturn();return}if(state.screen==='expeditionDetail'||state.screen==='circuitDetail'){state.screen=state.screen==='expeditionDetail'?'expeditions':'circuits';render();return}if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}

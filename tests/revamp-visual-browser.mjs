@@ -230,7 +230,19 @@ try{
   await click('inspectFinish:normal');await snapshot('forge-finition-normale',w,h);await click('inspectionBack');
   await click('section:forge');
   assert.equal(await evalPage("!!document.querySelector('[data-go=\"forgeRecipe:1\"]')"),false);
+  await click('section:codex');await click('codexSeason:marches-de-verre');await click('journalOpen');await snapshot('journal-decouvertes',w,h);
+  const fragmentCoins=await evalPage("Number(document.querySelector('#coins').textContent)");
+  await click('journalEntry:6');
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),fragmentCoins+30);
+  await click('journalOpen');await click('journalEntry:6');
+  assert.equal(await evalPage("Number(document.querySelector('#coins').textContent)"),fragmentCoins+30);
+  await click('close');
+  await click('tab:play');await click('trials');await click('trial:0');await click('trialMedals:0');await snapshot('records-medailles',w,h);
+  assert.equal(await evalPage("document.querySelector('[data-earned=true] strong').textContent"),'Bronze');
+  await click('close');
   await click('tab:ach');await snapshot('succes',w,h);
+  assert.equal(await evalPage("document.querySelector('[data-go=\"achievement:premiers-pas\"]').dataset.status"),'reached');
+  assert.equal(await evalPage("document.querySelector('[data-go=\"achievement:curieux\"]').dataset.status"),'reached');
   await click('profile');await snapshot('profil',w,h);await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
   assert.equal(await evalPage("document.querySelector('#stage h1').textContent"),'Les Succès');
  }
