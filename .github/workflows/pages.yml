@@ -32,10 +32,7 @@ jobs:
         run: |
           set -euxo pipefail
           node --version
-          # Porte de publication de la 2.0. Les anciens tests historiques
-          # (src/main.js, anciennes feuilles de style) sont retirés de cette
-          # porte à la demande du propriétaire ; de nouveaux tests les
-          # remplaceront après la mise en ligne. Voir docs/TRAVAUX.md.
+          # Porte de publication de la 2.0 : tests v2-*, revamp-*, audits économiques.
           test -f index.html
           test -f manifest.webmanifest
           test -f sw.js
@@ -59,14 +56,21 @@ jobs:
             esac
             node "$test_file"
           done
+          for test_file in tests/v2-*.mjs; do
+            case "$test_file" in
+              tests/v2-parcours-navigateur.mjs) continue ;;
+            esac
+            node "$test_file"
+          done
+          node scripts/audit-economy.mjs
+          node scripts/audit-finish-forge.mjs
+          node scripts/audit-trial-economy.mjs
           node tests/immersive-smoke.mjs
-          node tests/pwa-launch-smoke.mjs
           node tests/arcane-circuits-smoke.mjs
           node tests/codex-performance-smoke.mjs
           node tests/finish-crafting-smoke.mjs
           node tests/journey-progress-smoke.mjs
           node tests/lore-archive-smoke.mjs
-          node tests/onboarding-smoke.mjs
           node tests/signature-objectives-smoke.mjs
           node tests/stability-holo-lifecycle-smoke.mjs
           node tests/stability-odds-smoke.mjs
