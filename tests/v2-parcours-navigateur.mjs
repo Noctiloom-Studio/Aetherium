@@ -32,6 +32,10 @@ const clic=async action=>{
 const couronnes=()=>page("Number(document.querySelector('#coins').textContent)");
 
 await cmd('Runtime.enable');await cmd('Page.enable');
+// Isole le test de l'invite d'installation réelle du navigateur : le kit PWA retient le dernier
+// beforeinstallprompt reçu ; sans cette garde, un événement authentique arrivé après l'événement
+// simulé le remplace et le test dépend de la version de Chrome et du timing.
+await cmd('Page.addScriptToEvaluateOnNewDocument',{source:"window.addEventListener('beforeinstallprompt',e=>{if(e.isTrusted)e.stopImmediatePropagation()},true)"});
 async function ouvrir(largeur,hauteur){
   await cmd('Emulation.setDeviceMetricsOverride',{width:largeur,height:hauteur,deviceScaleFactor:1,mobile:largeur<700});
   await cmd('Storage.clearDataForOrigin',{origin:ORIGINE,storageTypes:'local_storage'});

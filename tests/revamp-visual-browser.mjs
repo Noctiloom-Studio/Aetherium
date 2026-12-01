@@ -23,6 +23,10 @@ async function waitReady(){for(let i=0;i<60;i++){if(await evalPage("document.rea
 async function click(action){await evalPage("(()=>{const b=[...document.querySelectorAll('button[data-go]')].find(x=>x.dataset.go==="+JSON.stringify(action)+"&&x.getClientRects().length&&!x.disabled);if(!b)throw Error('Action absente : '+"+JSON.stringify(action)+");b.click();return true})()");await pause(100);}
 await mkdir('captures-revamp',{recursive:true});
 await cmd('Runtime.enable');await cmd('Page.enable');
+// Isole le test de l'invite d'installation réelle du navigateur : le kit PWA retient le dernier
+// beforeinstallprompt reçu ; sans cette garde, un événement authentique arrivé après l'événement
+// simulé le remplace et le test dépend de la version de Chrome et du timing.
+await cmd('Page.addScriptToEvaluateOnNewDocument',{source:"window.addEventListener('beforeinstallprompt',e=>{if(e.isTrusted)e.stopImmediatePropagation()},true)"});
 async function snapshot(name,width,height){
  await evalPage("Promise.race([Promise.all([...document.images].filter(i=>i.getClientRects().length).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])");
  const metrics=await evalPage("(()=>{const stage=document.querySelector('#stage'),nav=document.querySelector('#nav'),shell=document.querySelector('#app'),dialog=document.querySelector('dialog[open]'),r=shell.getBoundingClientRect(),nr=nav.getBoundingClientRect();return {width:innerWidth,height:innerHeight,global:document.documentElement.scrollWidth>innerWidth+2||document.documentElement.scrollHeight>innerHeight+2,stageOverflow:stage.scrollHeight-stage.clientHeight,navCount:nav.querySelectorAll('button').length,navFits:nr.bottom<=innerHeight+2&&nr.right<=innerWidth+2,portrait:r.height>=r.width,broken:[...document.images].filter(i=>i.getClientRects().length&&(!i.complete||!i.naturalWidth)).map(i=>i.getAttribute('src')),dialogFits:!dialog||dialog.getBoundingClientRect().bottom<=innerHeight+2}})()");
