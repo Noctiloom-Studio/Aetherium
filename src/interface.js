@@ -48,6 +48,7 @@ const sessionInventory={owned:restoredState.owned,shiny:restoredState.shiny,fini
 let trialStats=restoredState.trialStats,trialRecords=restoredState.trialRecords,sessionWins=restoredState.wins,sessionEarned=restoredState.earned,equippedTitle=restoredState.titleId,milestoneClaims=restoredState.collectionMilestones,recentFinds=restoredState.recentFinds;
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const heading=(t,back=false)=>'<div class="heading">'+(back?'<button class="back" data-go="back" aria-label="Retour">‹</button>':'')+'<h1>'+safe(t)+'</h1></div>';
+const accessibleHeading=t=>'<h1 class="screen-reader-heading">'+safe(t)+'</h1>';
 const button=(t,a,cls='btn')=>'<button class="'+cls+'" data-go="'+a+'">'+safe(t)+'</button>';
 const tileIcons={trials:'jouer',expeditions:'expeditions',circuits:'circuits',confrontations:'jouer','trial:0':'astral','trial:1':'codex','trial:2':'verrou','trial:3':'recherche','trial:4':'potion','catalog:0':'collection','catalog:1':'collection','catalog:2':'collection'};
 const tile=(t,sub,img,a)=>'<button class="tile" data-go="'+a+'"><img src="'+img+'" alt="">'+(tileIcons[a]?'<img class="tile-emblem" src="./assets/ui-v2/hd/icons/'+tileIcons[a]+'.png" alt="">':'')+'<span class="tile-copy"><strong>'+safe(t)+'</strong><small>'+safe(sub)+'</small></span><i aria-hidden="true">›</i></button>';
@@ -55,7 +56,7 @@ const tile=(t,sub,img,a)=>'<button class="tile" data-go="'+a+'"><img src="'+img+
 const hubModes = [
   [
     "trials",
-    "Épreuves des Arcanes",
+    "Épreuves",
     "Cinq mini-jeux",
     "aventure.webp",
     ""
@@ -101,7 +102,7 @@ const hubTile=([action,title,subtitle,image,icon])=>`<button class="hub-tile" da
     <img class="hub-arrow" src="${root}ui-v2/hd/ui/fleche-droite.png" alt="">
   </span>
 </button>`;
-const renderHub=()=>heading('Les Épreuves')+'<p class="hint hub-season">Les Marches de Verre · Saison I</p><div class="hub-tiles">'+hubModes.map(hubTile).join('')+'</div>';
+const renderHub=()=>accessibleHeading('Les Épreuves')+'<div class="hub-tiles">'+hubModes.map(hubTile).join('')+'</div>';
 // Les difficultés affichent leurs décors existants sans modifier les règles ni les gains.
 const difficultyModes=[
  ['initiation','Initiation','initiation.webp','etoile'],
@@ -259,11 +260,30 @@ function card(c){
 }
 // Les ressources et tirages de cet aperçu restent strictement en mémoire.
 const uiIcon=(name,cls='')=>'<img class="'+cls+'" src="'+root+'ui-v2/hd/icons/'+name+'.png" alt="">';
+// Le choix de saison est une préférence d'affichage, jamais une donnée sauvegardée.
+let packSeasonIndex=0;
+function availablePackIndexes(){
+ const season=SEASONS[packSeasonIndex];
+ return packs.map((p,i)=>season.collections.some(c=>c.id===p[0]&&c.released)&&boosterById(p[0])?.pool?.length?i:-1).filter(i=>i>=0);
+}
+function changePackSeason(delta){
+ if(delta!==-1&&delta!==1)return;
+ const next=packSeasonIndex+delta;if(next<0||next>=SEASONS.length)return;
+ packSeasonIndex=next;const available=availablePackIndexes();
+ if(available.length&&!available.includes(state.pack))state.pack=available[0];
+ render();
+}
+function renderPackSeason(){
+ const season=SEASONS[packSeasonIndex],roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'][season.number-1]||season.number;
+ return '<div class="pack-season-picker" role="group" aria-label="Choisir la saison"><button class="arrow season-prev" data-go="packSeason:-1" aria-label="Saison précédente" '+(packSeasonIndex===0?'disabled':'')+'>‹</button><div class="season-frame" aria-live="polite"><small>Saison '+roman+'</small><strong>'+safe(season.title)+'</strong></div><button class="arrow season-next" data-go="packSeason:1" aria-label="Saison suivante" '+(packSeasonIndex===SEASONS.length-1?'disabled':'')+'>›</button></div>';
+}
 function renderPacks(){
+ const available=availablePackIndexes(),top=accessibleHeading('Les Boosters')+renderPackSeason();
+ if(!available.length)return top+'<div class="collection-empty season-unreleased">'+uiIcon('verrou')+'<h2>À venir</h2><p>Les boosters de cette saison ne sont pas encore disponibles.</p></div>';
+ if(!available.includes(state.pack))state.pack=available[0];
  const p=packs[state.pack], pool=boosterById(p[0])?.pool||[], discovered=pool.filter(c=>state.owned.has(c.id)).length;
- return heading('Les Boosters')+
- '<p class="hint pack-season">Saison I · Les Marches de Verre</p>'+
- '<div class="pack-choices" role="group" aria-label="Choisir un booster">'+packs.map((item,i)=>'<button data-go="packSelect:'+i+'" aria-pressed="'+(i===state.pack)+'">'+safe(item[1])+'</button>').join('')+'</div>'+
+ return top+
+ '<div class="pack-choices" role="group" aria-label="Choisir un booster">'+available.map(i=>'<button data-go="packSelect:'+i+'" aria-pressed="'+(i===state.pack)+'">'+safe(packs[i][1])+'</button>').join('')+'</div>'+
  '<div class="carousel pack-gallery"><button class="arrow" data-go="pack:-1" aria-label="Booster précédent">‹</button><img class="pack-art" src="'+root+'boosters/'+p[2]+'" alt="Booster '+safe(p[1])+'"><button class="arrow" data-go="pack:1" aria-label="Booster suivant">›</button></div>'+
  '<div class="pack-caption"><h2>'+safe(p[1])+'</h2><p>5 cartes par booster · '+discovered+' / '+pool.length+' cartes du paquet découvertes</p></div>'+
  (p[0]==='au-dela-du-verre'?'<p class="pack-signature">La Signature se gagne en expédition, pas en booster.</p>':'')+
@@ -450,7 +470,7 @@ function renderAchievements(){
   '<span class="achievement-copy"><strong>'+safe(name)+'</strong><small>'+safe(a.description)+'</small></span>'+
   '<span class="achievement-status">'+(done?'Atteint':p?p.current+' / '+p.target:'Secret')+'</span></button>';
  }).join('');
- return heading('Les Succès')+'<div class="achievement-summary">'+uiIcon('succes')+'<div><strong>'+reached+' / '+achievementPreviews.length+'</strong><small>Objectifs atteints dans cet aperçu</small><div class="progress" role="progressbar" aria-label="Objectifs atteints" aria-valuemin="0" aria-valuemax="'+achievementPreviews.length+'" aria-valuenow="'+reached+'"><i style="width:'+reached/achievementPreviews.length*100+'%"></i></div></div></div>'+
+ return accessibleHeading('Les Succès')+'<div class="achievement-summary">'+uiIcon('succes')+'<div><strong>'+reached+' / '+achievementPreviews.length+'</strong><small>Objectifs atteints dans cet aperçu</small><div class="progress" role="progressbar" aria-label="Objectifs atteints" aria-valuemin="0" aria-valuemax="'+achievementPreviews.length+'" aria-valuenow="'+reached+'"><i style="width:'+reached/achievementPreviews.length*100+'%"></i></div></div></div>'+
  '<select class="select" id="achievement-filter" aria-label="Catégorie de succès">'+[['all','Tous les succès'],['collection','Collection et finitions'],['boosters','Boosters'],['trials','Épreuves'],['adventures','Aventures et autres']].map(([id,label])=>'<option value="'+id+'" '+(achievementFilter===id?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
  '<div class="achievement-list">'+rows+'</div><div class="pager"><button data-go="achievementPage:-1" '+(achievementPage===0?'disabled':'')+' aria-label="Page précédente">‹ Préc.</button><span>Page '+(achievementPage+1)+' / '+pages+'</span><button data-go="achievementPage:1" '+(achievementPage>=pages-1?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button></div>'+
  '<p class="preview-note">'+(DEV_PREVIEW?'Succès DEV isolés · aucun envoi à la plateforme.':'Succès locaux · profil Noctiloom compatible.')+'</p>';
@@ -884,7 +904,7 @@ if(state.tab==='play'){
 }
 if(state.tab==='packs')s=renderPacks();
 if(state.tab==='collection'){
-s=heading('La Collection')+switcher([['cards','Cartes'],['codex','Codex'],['forge','Forge']],state.section,'section');
+s=accessibleHeading('La Collection')+switcher([['cards','Cartes'],['codex','Codex'],['forge','Forge']],state.section,'section');
 if(state.section==='cards')s=inspectedCard!==null?renderCardDetail(CARD_BY_ID.get(inspectedCard)):s+renderCollectionCards();
 else if(state.section==='codex')s+=renderCodex();
 else s+=renderForge();
@@ -979,10 +999,11 @@ if(a==='arenaStart'){startArena();return}
 if(a==='arenaTurn'){arenaTurn(v);return}
 if(a==='arenaBack'){if(state.screen==='arenaBattle'){arenaBattle=null;state.screen='confrontations';render()}return}
 if(a==='preview'){preview('Moteur à raccorder');return}
-if(a==='pack'){state.pack=(state.pack+Number(v)+packs.length)%packs.length;render();return}
-if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<packs.length){state.pack=i;render()}return}
-if(a==='open'){if(dialog.open)return;const priorShiny={...sessionInventory.shiny};const draw=collectSessionPack(state,sessionInventory,packs[state.pack][0]);if(!draw)return;for(const d of draw.results){const firstChromatic=d.finish==='chromatic'&&!priorShiny[d.id];if(firstChromatic||d.isNew)recentFinds=recordRecentFind(recentFinds,d.id,firstChromatic?'chromatic':'new');if(firstChromatic)priorShiny[d.id]=true;}lastDrawSummary=draw;lastReveal=draw.results;render();renderReveal();return}
-if(a==='packContents'){inspectedCard=null;state.tab='collection';state.section='cards';state.group=packs[state.pack][1];resetCollectionFilters();render();return}
+if(a==='packSeason'){changePackSeason(Number(v));return}
+if(a==='pack'){const available=availablePackIndexes(),i=available.indexOf(state.pack),delta=Number(v);if(i>=0&&(delta===-1||delta===1)){state.pack=available[(i+delta+available.length)%available.length];render()}return}
+if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&availablePackIndexes().includes(i)){state.pack=i;render()}return}
+if(a==='open'){if(dialog.open||state.tab!=='packs'||!availablePackIndexes().includes(state.pack))return;const priorShiny={...sessionInventory.shiny};const draw=collectSessionPack(state,sessionInventory,packs[state.pack][0]);if(!draw)return;for(const d of draw.results){const firstChromatic=d.finish==='chromatic'&&!priorShiny[d.id];if(firstChromatic||d.isNew)recentFinds=recordRecentFind(recentFinds,d.id,firstChromatic?'chromatic':'new');if(firstChromatic)priorShiny[d.id]=true;}lastDrawSummary=draw;lastReveal=draw.results;render();renderReveal();return}
+if(a==='packContents'){if(!availablePackIndexes().includes(state.pack))return;inspectedCard=null;state.tab='collection';state.section='cards';state.group=packs[state.pack][1];resetCollectionFilters();render();return}
 if(a==='section'){inspectedCard=null;state.section=v;render();return}
 if(a==='codexSeason'){if(SEASONS.some(s=>s.id===v)){codexSeason=v;render()}return}
 if(a==='codexChapter'){const part=SEASONS.find(s=>s.id===codexSeason)?.collections.find(p=>p.id===v);if(!part?.released)return;const cards=cardsForCollection(CARDS,codexSeason,v);if(!cards.length)return;inspectedCard=null;state.section='cards';state.group=cards[0].series;resetCollectionFilters();render();return}
@@ -999,11 +1020,14 @@ if(a==='inspect'){inspect(+v);return}
 if(a==='forgeCards'||a==='forgeFinishes'){state.tab='collection';state.section='forge';forgeMode=a==='forgeCards'?'discovery':'normal';forgePage=0;render();return}
 });
 // Le kit PWA conserve le prompt natif ; seules ses commandes visibles sont intégrées à l'interface.
-function nativeInstallButton(){
- return [...document.body.children].find(el=>el.tagName==='BUTTON'&&el.textContent.trim()==='Installer le jeu'&&el.style.position==='fixed');
+function nativeInstallButtons(){
+ return [...document.body.children].filter(el=>el.tagName==='BUTTON'&&el.textContent.trim()==='Installer le jeu'&&el.style.position==='fixed');
 }
+function nativeInstallButton(){return nativeInstallButtons().at(-1);}
 function secureInstallButton(){
- const native=nativeInstallButton();
+ const buttons=nativeInstallButtons(),native=buttons.at(-1);
+ // Le kit conserve le dernier prompt dans une variable commune : un ancien bouton ne doit pas survivre.
+ for(const obsolete of buttons.slice(0,-1))obsolete.remove();
  if(native){
   native.classList.add('pwa-native-install');
   native.hidden=true;
@@ -1012,7 +1036,7 @@ function secureInstallButton(){
  document.body.classList.toggle('pwa-install-available',!!native);
 }
 function installAction(){return '<button class="secondary install-action" data-go="installGame">Installer le jeu</button>';}
-function titleMenuMarkup(){return '<p>Chroniques des Arcanes</p>'+button('Jouer','enter')+button('Nouveautés','titleNews','secondary')+installAction();}
+function titleMenuMarkup(){return button('Jouer','enter')+button('Nouveautés','titleNews','secondary')+installAction();}
 render();const title=document.createElement('div');title.className='title-screen';title.innerHTML=titleMenuMarkup();$('#app').append(title);
 // Le kit peut créer son bouton après le chargement ou après une navigation.
 new MutationObserver(secureInstallButton).observe(document.body,{childList:true});

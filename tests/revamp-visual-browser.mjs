@@ -43,7 +43,9 @@ try{
   await pause(100);
   assert.ok(await evalPage("!!document.querySelector('.title-screen .install-action').getClientRects().length"));
   assert.ok(await evalPage("(()=>{const b=document.querySelector('body > .pwa-native-install');return b&&b.hidden&&b.style.getPropertyPriority('display')==='important'&&getComputedStyle(b).display==='none'})()"),'Le bouton natif est masqué indépendamment de la feuille CSS');
+  assert.ok(await evalPage("!document.querySelector('.title-screen > p')"),'Le sous-titre redondant est supprimé');
   await snapshot('titre-installation',w,h);await click('titleNews');await snapshot('nouveautes',w,h);await click('titleMenu');await click('enter');await snapshot('hub',w,h);
+  assert.ok(await evalPage("!document.querySelector('#stage .heading')&&!document.querySelector('.hub-season')&&document.querySelector('.hub-tiles [data-go=trials] strong').textContent==='Épreuves'"),'Hub sans titre ni saison redondants');
   assert.ok(await evalPage("(()=>{const tiles=[...document.querySelectorAll('.hub-tiles .hub-tile')];return tiles.length===4&&tiles.every(t=>{const img=t.querySelector('.hub-art'),r=img.getBoundingClientRect();return img.complete&&img.naturalWidth>0&&img.currentSrc.includes('/ui-v2/hub/')&&getComputedStyle(img).objectFit==='cover'&&r.width>0&&r.height>0})&&tiles[0].querySelector('.hub-emblem').currentSrc.includes('icone-epreuves-')})()"),'Les quatre panoramas HD et le nouvel emblème sont chargés sans étirement');
   assert.ok(await evalPage("(()=>{const b=document.querySelector('#nav [data-go=\"tab:ach\"]'),r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()"),'Succès accessible sans recouvrement par le bouton Installer');
   await click('tab:ach');await click('profile');await snapshot('profil-installation',w,h);
@@ -177,7 +179,16 @@ try{
   assert.ok(await evalPage("document.querySelector('.route-live-label').textContent.includes('100 / 300')"));
   await click('routeLeave:circuits');
 
-  await click('tab:packs');await snapshot('boosters',w,h);await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');
+  await click('tab:packs');await snapshot('boosters',w,h);
+  assert.ok(await evalPage("!document.querySelector('#stage .heading')&&!document.querySelector('.pack-season')&&document.querySelector('.season-frame strong').textContent==='Les Marches de Verre'"));
+  const beforeSeason=await evalPage("document.querySelector('#coins').textContent");
+  await click('packSeason:1');await snapshot('boosters-saison-2',w,h);
+  assert.equal(await evalPage("document.querySelector('.season-frame strong').textContent"),'Le Plateau Nébuleux');
+  assert.equal(await evalPage("document.querySelector('[data-go=open]')"),null);
+  assert.equal(await evalPage("document.querySelector('#coins').textContent"),beforeSeason);
+  await click('packSeason:-1');
+  assert.equal(await evalPage("document.querySelectorAll('.pack-choices button').length"),3);
+  assert.equal(await evalPage("document.querySelector('.season-frame strong').textContent"),'Les Marches de Verre');await click('packSelect:2');await snapshot('booster-signature',w,h);await click('open');await snapshot('recompenses',w,h);await click('revealInspect:0');await snapshot('recompense-detail',w,h);await click('revealBack');await click('close');
   // Tirage déterministe supplémentaire : garantit une alliance testable via les vrais boosters.
   await click('packSelect:0');
   await evalPage("(()=>{const original=Math.random;try{Math.random=()=>0;document.querySelector('[data-go=open]').click()}finally{Math.random=original}return true})()");
@@ -205,7 +216,8 @@ try{
   assert.equal(await evalPage("document.querySelector('#coins').textContent"),arenaCoins);
   assert.equal(await evalPage("document.querySelector('#dust').textContent"),arenaDust);
   await snapshot('confrontation-resultat',w,h);await click('arenaBack');
-  await click('tab:collection');await snapshot('collection',w,h);await click('inspect:1');await snapshot('inspection',w,h);await click('inspectionBack');
+  await click('tab:collection');await snapshot('collection',w,h);
+  assert.ok(await evalPage("!document.querySelector('#stage .heading')&&[...document.querySelectorAll('#stage > .tabs button')].every(b=>{const s=getComputedStyle(b);return s.display==='flex'&&s.alignItems==='center'&&parseFloat(s.paddingTop)>parseFloat(s.paddingBottom)})"),'Collection sans titre et onglets centrés sous leurs ornements');await click('inspect:1');await snapshot('inspection',w,h);await click('inspectionBack');
   await evalPage("(()=>{const s=document.querySelector('#collection-finish');s.value='chromatic';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
   assert.ok(await evalPage("document.querySelectorAll('.collection-grid .finish-chromatic').length>0"));
   await click('inspect:1');
@@ -255,6 +267,7 @@ try{
   assert.equal(await evalPage("document.querySelector('[data-earned=true] strong').textContent"),'Bronze');
   await click('close');
   await click('tab:ach');await snapshot('succes',w,h);
+  assert.ok(await evalPage("!document.querySelector('#stage .heading')&&document.querySelector('#stage h1.screen-reader-heading').textContent==='Les Succès'"),'Succès sans en-tête décoratif');
   assert.equal(await evalPage("document.querySelector('[data-go=\"achievement:premiers-pas\"]').dataset.status"),'reached');
   assert.equal(await evalPage("document.querySelector('[data-go=\"achievement:curieux\"]').dataset.status"),'reached');
   await click('profile');await snapshot('profil',w,h);await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
