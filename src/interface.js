@@ -8,7 +8,8 @@ import {trialRules,trialObjective,trialScore,trialReward} from './trial-progress
 import {achievementPreviews,titlePreviews} from './achievement-preview-data.js';
 import {SEASONS,cardsForCollection} from './seasons.js';
 import {forgePreviewCosts} from './forge-preview-data.js';
-import {expeditionPreviews,circuitPreviews} from './adventure-preview-data.js';
+import {EXPEDITION_ROUTES,FINALE_ID,FINALE_VOWS,canStartFinale,emptyExpedition,startExpedition,abandonExpedition,expeditionSummary,armExpedition,expeditionVictory,chooseFinaleVow,awardFinaleCard} from './expeditions.js';
+import {ARCANE_CIRCUITS,createCircuitSession} from './arcane-circuits.js';
 import {CARDS,CARD_BY_ID,drawCollectionPack,boosterById} from './collection-data.js';
 import {CARD_ART} from './card-art.js';
 import {RARITIES,PACK_PRICE} from './data.js';
@@ -88,22 +89,118 @@ const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
  '<h2 class="difficulty-heading">Difficulté</h2><div class="difficulty-tiles" role="group" aria-label="Difficulté">'+difficultyModes.map(difficultyTile).join('')+'</div>'+
  '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button('Jouer',['runeStart','memoryStart','lockStart','excavationStart','alchemyStart'][state.trial]);};
 // Aperçu des parcours officiels, sans simuler une partie.
-const adventureModes={expeditions:{title:'Expéditions',subtitle:'Les Marches de Verre',art:'expeditions.webp',icon:'expeditions',items:expeditionPreviews},circuits:{title:'Circuits',subtitle:'Trois épreuves à enchaîner',art:'circuits.webp',icon:'circuits',items:circuitPreviews}};
+// Les moteurs d'origine sont les seules sources de progression des parcours.
+let expeditionState=emptyExpedition(),circuitSession=createCircuitSession(),routeContext=null,signatureChromatic=false;
 const modeNames={initiation:'Initiation',aventure:'Aventure',maitrise:'Maîtrise'};
-const adventureCard=(item,kind)=>`<button class="adventure-card" data-go="route:${item.id}" ${item.locked?'disabled':''}>
- <img class="adventure-icon" src="${root}ui-v2/hd/icons/${item.locked?'verrou':adventureModes[kind].icon}.png" alt="">
- <span class="adventure-copy"><strong>${safe(item.title)}</strong><small>${safe(item.locked?'Terminer les trois expéditions':item.hint||modeNames[item.mode]+' · '+item.games.length+' épreuves')}</small></span>
- ${item.locked?'<span class="adventure-tag">Verrouillé</span>':'<img class="adventure-arrow" src="'+root+'ui-v2/hd/ui/fleche-droite.png" alt="">'}
-</button>`;
+const adventureModes={
+ expeditions:{title:'Expéditions',subtitle:'Les Marches de Verre',art:'expeditions.webp',icon:'expeditions',items:EXPEDITION_ROUTES.map(r=>({...r,title:r.name,games:r.stages.map(s=>s.game)}))},
+ circuits:{title:'Circuits',subtitle:'Trois épreuves à enchaîner',art:'circuits.webp',icon:'circuits',items:ARCANE_CIRCUITS.map(r=>({...r,lead:r.description}))}
+};
+const routeLocked=(kind,id)=>kind==='expeditions'&&id===FINALE_ID&&!canStartFinale(expeditionState);
+function adventureCard(item,kind){
+ const locked=routeLocked(kind,item.id),complete=kind==='expeditions'&&expeditionState.completedRoutes.includes(item.id),active=kind==='expeditions'?expeditionState.route===item.id&&!expeditionSummary(expeditionState).complete:circuitSession.view()?.circuit.id===item.id&&!circuitSession.view()?.finished;
+ const record=kind==='circuits'?circuitSession.best(item.id):null;
+ const hint=locked?'Terminer les trois expéditions':active?'Parcours en cours · reprendre':complete?'Fragment découvert · rejouable':item.hint||modeNames[item.mode]+' · '+item.games.length+' épreuves'+(record===null?'':' · Record '+record+'/300');
+ return '<button class="adventure-card" data-go="route:'+safe(item.id)+'" '+(locked?'disabled':'')+'>'+uiIcon(locked?'verrou':complete?'validation':adventureModes[kind].icon,'adventure-icon')+'<span class="adventure-copy"><strong>'+safe(item.title)+'</strong><small>'+safe(hint)+'</small></span>'+(locked?'<span class="adventure-tag">Verrouillé</span>':uiIcon('suivant','adventure-arrow'))+'</button>';
+}
 const renderAdventure=kind=>{const m=adventureModes[kind];return heading(m.title,true)+
  '<div class="adventure-hero"><img src="'+mini+m.art+'" alt=""><h2>'+safe(m.subtitle)+'</h2></div>'+
  '<div class="adventure-routes" data-kind="'+kind+'">'+m.items.map(item=>adventureCard(item,kind)).join('')+'</div>'+
- '<p class="hint adventure-note">Aperçu des parcours · moteur à raccorder</p>';};
+ '<p class="hint adventure-note">'+(kind==='expeditions'?expeditionState.completedRoutes.length+' / 4 fragments retrouvés':'Circuits sans chronomètre ni prime supplémentaire')+' · Session temporaire</p>';};
 function showAdventureRoute(id){
- const m=adventureModes[state.screen];const item=m?.items.find(r=>r.id===id);
- if(!item||item.locked)return;
+ const kind=state.screen,m=adventureModes[kind],item=m?.items.find(r=>r.id===id);
+ if(!item||routeLocked(kind,id))return;
+ const exp=kind==='expeditions',active=exp?expeditionState.route===id&&!expeditionSummary(expeditionState).complete:circuitSession.view()?.circuit.id===id&&!circuitSession.view()?.finished;
  const steps=item.games.map((game,i)=>'<li><span class="route-number">'+(i+1)+'</span><img src="'+mini+trials[game][1]+'" alt=""><strong>'+safe(trials[game][0])+'</strong></li>').join('');
- modal(item.title,'<p>'+safe(item.lead)+'</p>'+(item.mode?'<p>Difficulté : '+safe(modeNames[item.mode])+'</p>':'')+'<ol class="route-steps">'+steps+'</ol><p>Le parcours n’est pas encore jouable dans cet aperçu.</p>'+button('Fermer','close','secondary'));
+ const mode=exp?(id===FINALE_ID&&!expeditionState.completedRoutes.includes(FINALE_ID)&&state.difficulty==='maitrise'?'aventure':id===FINALE_ID&&expeditionState.completedRoutes.includes(FINALE_ID)&&!signatureChromatic?'maitrise':state.difficulty):item.mode;
+ const other=exp?expeditionState.route&&!expeditionSummary(expeditionState).complete:circuitSession.view()&&!circuitSession.view().finished;
+ modal(item.title,'<p>'+safe(item.lead)+'</p><p>Difficulté : '+safe(modeNames[active?(exp?expeditionState.mode:circuitSession.view().circuit.mode):mode])+'</p><ol class="route-steps">'+steps+'</ol>'+
+ (other&&!active?'<p>Ce choix remplace le parcours en cours de cette catégorie.</p>':'')+button(active?'Reprendre':'Commencer','routeBegin:'+id)+button('Fermer','close','secondary'));
+}
+function beginAdventure(id){
+ const kind=state.screen,item=adventureModes[kind]?.items.find(r=>r.id===id);if(!item||routeLocked(kind,id))return;
+ if(kind==='expeditions'){
+  const active=expeditionState.route===id&&!expeditionSummary(expeditionState).complete;
+  if(!active){
+   const first=id===FINALE_ID&&!expeditionState.completedRoutes.includes(FINALE_ID);
+   const reprise=id===FINALE_ID&&!first&&!signatureChromatic;
+   const mode=reprise?'maitrise':first&&state.difficulty==='maitrise'?'aventure':state.difficulty;
+   expeditionState=startExpedition(expeditionState,id,mode);
+  }
+  if(expeditionState.route!==id)return;
+ }else if(circuitSession.view()?.circuit.id!==id||circuitSession.view().finished){if(!circuitSession.start(id))return;}
+ if(dialog.open)dialog.close();
+ state.screen=kind==='expeditions'?'expeditionDetail':'circuitDetail';render();
+}
+function clearTrialBoards(){
+ clearAlchemyRun();excavationRun=null;lockRun=null;clearMemoryRun();runeRun=null;
+}
+function pauseRoute(){
+ if(routeContext?.kind==='expeditions')expeditionState={...expeditionState,armed:false};
+ if(routeContext?.kind==='circuits')circuitSession.pause();
+ routeContext=null;
+}
+function routeReturn(){
+ const kind=routeContext?.kind;if(!kind)return;
+ pauseRoute();clearTrialBoards();
+ state.screen=kind==='expeditions'?'expeditionDetail':'circuitDetail';render();
+}
+function routeStageLaunch(kind){
+ const exp=kind==='expeditions',view=exp?expeditionSummary(expeditionState):circuitSession.view();
+ if(!view||exp&&!view.stage||!exp&&view.finished)return;
+ if(exp){expeditionState=armExpedition(expeditionState);if(!expeditionState.armed)return;circuitSession.pause();}
+ else {if(!circuitSession.arm(expeditionState.armed))return;}
+ clearTrialBoards();state.trial=exp?view.stage.game:view.game;state.difficulty=exp?view.current.mode:view.circuit.mode;
+ routeContext={kind,game:state.trial,mode:state.difficulty,done:false};
+ [startRuneRun,startMemoryRun,startLockRun,startExcavationRun,startAlchemyRun][state.trial]();
+}
+function recordRouteVictory(game,mode,score){
+ const ctx=routeContext;if(!ctx||ctx.done||ctx.game!==game||ctx.mode!==mode)return;
+ if(ctx.kind==='expeditions'){
+  const result=expeditionVictory(expeditionState,game,mode);
+  expeditionState=result.state;if(!result.advanced)return;
+  // Adaptation en mémoire : le moteur historique attend des dictionnaires, pas un Set.
+  const inventory={owned:Object.fromEntries([...state.owned].map(id=>[id,1])),shiny:signatureChromatic?{72:true}:{}};
+  const award=awardFinaleCard(inventory,result);
+  if(award.normal)state.owned.add(72);
+  if(award.chromatic)signatureChromatic=true;
+ }else{
+  const result=circuitSession.victory(game,mode,score,expeditionState.armed);if(!result.advanced)return;
+ }
+ ctx.done=true;
+}
+function trialRestart(label,action){
+ return routeContext?.done?button('Continuer le parcours','routeReturn','secondary'):button(label,action,'secondary');
+}
+function routeProgress(games,step,scores=[]){
+ return '<div class="route-live-steps" role="list">'+games.map((game,i)=>'<div role="listitem" class="route-live-step" data-current="'+(i===step)+'"><span>'+ (i<step?'✓':i+1)+'</span><img src="'+mini+trials[game][1]+'" alt=""><strong>'+safe(trials[game][0])+'</strong><small>'+(i<step?(scores[i]===undefined?'Terminé':scores[i]+'/100'):i===step?'À jouer':'À venir')+'</small></div>').join('')+'</div>';
+}
+function renderExpeditionDetail(){
+ const v=expeditionSummary(expeditionState);if(!v.route)return renderAdventure('expeditions');
+ const r=v.route,c=v.current,mode=modeNames[c.mode],games=r.stages.map(s=>s.game);
+ const lead=heading(r.name,true)+'<p class="hint route-live-label">'+safe(mode)+' · '+c.step+' / '+games.length+' étapes</p>';
+ if(v.complete){
+  const vow=FINALE_VOWS.find(x=>x.id===c.choice),signature=r.id===FINALE_ID&&state.owned.has(72);
+  return lead+'<div class="adventure-hero route-live-hero"><img src="'+mini+'expeditions.webp" alt=""><h2>'+safe(r.fragment)+'</h2></div>'+
+  '<div class="panel route-live-story"><strong>Fragment retrouvé</strong><p>'+safe(r.ending)+'</p>'+(vow?'<p>'+safe(vow.ending)+'</p>':'')+'</div>'+
+  (signature?'<div class="panel route-live-story"><strong>Cœur des Marches'+(signatureChromatic?' · Chromatique':'')+'</strong><p>Signature obtenue dans cette session'+(signatureChromatic?'.':' · rejouable en Maîtrise pour la Chromatique.')+'</p></div>':'')+
+  button('Autres expéditions','routeList')+'<p class="preview-note">Fragments et récompenses de session uniquement.</p>';
+ }
+ const finalChoice=r.id===FINALE_ID&&c.step===3;
+ const vows=finalChoice?'<div class="route-vows">'+FINALE_VOWS.map(vow=>'<button class="adventure-card" data-go="routeVow:'+vow.id+'" aria-pressed="'+(c.choice===vow.id)+'"><span class="adventure-copy"><strong>'+safe(vow.name)+'</strong><small>'+safe(vow.text)+'</small></span></button>').join('')+'</div>':'';
+ return lead+'<div class="progress" role="progressbar" aria-label="Étapes achevées" aria-valuemin="0" aria-valuemax="'+games.length+'" aria-valuenow="'+c.step+'"><i style="width:'+c.step/games.length*100+'%"></i></div>'+
+ '<div class="adventure-hero route-live-hero"><img src="'+mini+trials[v.stage.game][1]+'" alt=""><h2>'+safe(v.stage.title)+'</h2></div>'+
+ '<div class="panel route-live-story"><p>'+safe(c.step?r.stages[c.step-1].after:r.prologue)+'</p><p>'+safe(v.stage.text)+'</p></div>'+
+ (finalChoice?vows:routeProgress(games,c.step))+
+ '<button class="btn" data-go="routePlay:expeditions" '+(finalChoice&&!c.choice?'disabled':'')+'>Rejoindre l’épreuve</button>'+button('Quitter le parcours','routeLeave:expeditions','secondary')+'<p class="preview-note">Progression de session uniquement.</p>';
+}
+function renderCircuitDetail(){
+ const v=circuitSession.view();if(!v)return renderAdventure('circuits');
+ return heading(v.circuit.title,true)+'<p class="hint route-live-label">'+safe(modeNames[v.circuit.mode])+' · '+v.total+' / '+v.max+' points'+(v.best===null?'':' · Record '+v.best)+'</p>'+
+ '<div class="adventure-hero route-live-hero"><img src="'+mini+'circuits.webp" alt=""><h2>'+safe(v.finished?'Circuit achevé':'Étape '+(v.step+1)+' / '+v.circuit.games.length)+'</h2></div>'+
+ '<div class="panel route-live-story"><p>'+safe(v.circuit.description)+'</p></div>'+routeProgress(v.circuit.games,v.step,v.scores)+
+ (v.finished?button('Rejouer ce circuit','routeReplay'):button('Jouer l’étape '+(v.step+1),'routePlay:circuits'))+
+ button(v.finished?'Autres circuits':'Quitter le circuit','routeLeave:circuits','secondary')+'<p class="preview-note">Aucun bonus de circuit · gains normaux des épreuves.</p>';
 }
 const hero=(title,img)=>'<div class="hero"><img src="'+img+'" alt=""><h2>'+safe(title)+'</h2></div>';
 const switcher=(options,value,action)=>'<div class="tabs">'+options.map(([k,t])=>'<button data-go="'+action+':'+k+'" aria-pressed="'+(value===k)+'">'+safe(t)+'</button>').join('')+'</div>';
@@ -267,7 +364,7 @@ function playRune(value){
   r.step++;
   if(r.step===12){
    r.ended=true;r.won=true;r.earned=trialReward(trials[0][3],r.mode,trialScore(0,{errors:r.errors}));
-   state.coins+=r.earned;r.status='Sceau restauré ! '+trialScore(0,{errors:r.errors})+'/100 · +'+r.earned+' Couronnes';
+   state.coins+=r.earned;recordRouteVictory(0,r.mode,trialScore(0,{errors:r.errors}));r.status='Sceau restauré ! '+trialScore(0,{errors:r.errors})+'/100 · +'+r.earned+' Couronnes';
   }else r.status='Rune activée · poursuis le rituel.';
  }else{
   r.errors++;
@@ -285,7 +382,7 @@ function renderRuneRun(){
  '<div class="rune-play-hud"><strong>'+safe(next)+'</strong><span>Erreurs : '+r.errors+' / '+limit+'</span></div>'+
  '<div class="progress" role="progressbar" aria-label="Runes activées" aria-valuemin="0" aria-valuemax="12" aria-valuenow="'+r.step+'"><i style="width:'+r.step/12*100+'%"></i></div>'+
  '<div class="rune-play-grid">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
- button('Nouvelle grille','runeStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+ trialRestart('Nouvelle grille','runeStart')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
 }
 // Adaptateur Mémoire ancienne : disposition et score historiques, état de session uniquement.
 let memoryRun=null,previousMemoryRitual=null,memoryTimer=null;
@@ -321,7 +418,7 @@ function playMemory(index){
   if(r.matched.size===16){
    r.ended=true;r.won=true;
    const score=trialScore(1,{moves:r.moves,errors:r.mistakes}),earned=trialReward(trials[1][3],r.mode,score);
-   state.coins+=earned;r.status='Fresque restaurée ! '+score+'/100 · +'+earned+' Couronnes';
+   state.coins+=earned;recordRouteVictory(1,r.mode,score);r.status='Fresque restaurée ! '+score+'/100 · +'+earned+' Couronnes';
   }
  }else{r.mistakes++;r.locked=true;r.status='Les deux reliques ne résonnent pas ensemble.';}
  const max=trialRules(1,r.mode).maxMoves;
@@ -342,7 +439,7 @@ function renderMemoryRun(){
  '<div class="rune-play-hud"><strong>Paires : '+pairs+' / 8</strong><span>Coups : '+r.moves+(limit===null?'':' / '+limit)+' · Erreurs : '+r.mistakes+'</span></div>'+
  '<div class="memory-fresco-preview" role="group" aria-label="Fresque : '+pairs+' fragments sur 8"><div>'+fresco+'</div></div>'+
  '<div class="memory-play-grid" role="group" aria-label="Seize tablettes à associer">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
- button('Nouvelle table','memoryStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+ trialRestart('Nouvelle table','memoryStart')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
 }
 // Serrure d'Éther : moteur historique et récompenses de session uniquement.
 let lockRun=null;
@@ -367,7 +464,7 @@ function validateLock(){
  if(result.won){
   r.ended=true;r.won=true;
   const score=trialScore(2,{attempts:r.tries}),earned=trialReward(trials[2][3],r.mode,score);
-  state.coins+=earned;r.status='Serrure ouverte ! '+score+'/100 · +'+earned+' Couronnes';
+  state.coins+=earned;recordRouteVictory(2,r.mode,score);r.status='Serrure ouverte ! '+score+'/100 · +'+earned+' Couronnes';
  }else{
   r.tries++;r.selected=[];
   const left=trialRules(2,r.mode).maxAttempts-r.tries;
@@ -383,7 +480,7 @@ function renderLockRun(){
  return heading(trials[2][0],true)+'<div class="lock-play-hud panel"><span class="lock-play-dial" data-result="'+(r.ended?(r.won?'won':'lost'):'pending')+'" aria-hidden="true"></span><div><small>Objectif du sceau</small><strong class="lock-target">'+p.target+'</strong><span>Somme : '+sum+' / '+p.target+' · Essais : '+(limit-r.tries)+' / '+limit+'</span><div class="lock-play-slots" aria-label="Cristaux sélectionnés">'+slots+'</div></div></div>'+
  '<div class="panel rune-rule"><strong>Règle du sceau</strong><p>'+safe(etherRule(p))+'</p></div>'+
  '<div class="lock-play-grid" role="group" aria-label="Six cristaux numérotés">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
- '<button class="btn" data-go="lockValidate" '+(r.ended||r.selected.length!==3?'disabled':'')+'>Activer le sceau</button>'+button('Nouveau mécanisme','lockStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+ '<button class="btn" data-go="lockValidate" '+(r.ended||r.selected.length!==3?'disabled':'')+'>Activer le sceau</button>'+trialRestart('Nouveau mécanisme','lockStart')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
 }
 // Fouilles interdites : sites et sondes historiques, état de session uniquement.
 let excavationRun=null,previousExcavationSite=null;
@@ -404,7 +501,7 @@ function digExcavation(i){
   if(r.dug.size===target){
    r.ended=true;r.won=true;
    const score=trialScore(3,{hints:r.hints}),earned=trialReward(trials[3][3],r.mode,score);
-   state.coins+=earned;r.status='Fouille accomplie ! '+score+'/100 · +'+earned+' Couronnes';
+   state.coins+=earned;recordRouteVictory(3,r.mode,score);r.status='Fouille accomplie ! '+score+'/100 · +'+earned+' Couronnes';
   }else r.status='Dalle '+(i+1)+' : '+(adjacent?adjacent+' piège(s) voisin(s).':'aucun piège adjacent.')+' Continue la fouille.';
  }
  render();
@@ -430,7 +527,7 @@ function renderExcavationRun(){
  '<div class="rune-play-hud"><strong>Dalles sûres : '+safeCount+' / '+target+'</strong><span>5 pièges · Sondes : '+r.hints+'</span></div>'+
  '<div class="progress" role="progressbar" aria-label="Dalles sûres" aria-valuemin="0" aria-valuemax="'+target+'" aria-valuenow="'+safeCount+'"><i style="width:'+safeCount/target*100+'%"></i></div>'+
  '<div class="excavation-play-grid" role="group" aria-label="Vingt-cinq dalles, cinq pièges">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
- '<button class="secondary excavation-probe" data-go="excavationProbe" '+(r.ended?'disabled':'')+' aria-label="Sonder un passage sûr : moins 10 points au score">Sonder un passage · −10 points</button>'+button('Nouvelle fouille','excavationStart','secondary')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
+ '<button class="secondary excavation-probe" data-go="excavationProbe" '+(r.ended?'disabled':'')+' aria-label="Sonder un passage sûr : moins 10 points au score">Sonder un passage · −10 points</button>'+trialRestart('Nouvelle fouille','excavationStart')+'<p class="preview-note">Gains de session uniquement · sans sauvegarde.</p>';
 }
 // Laboratoire : catalogue et règles historiques, découvertes en mémoire uniquement.
 const alchemyIngredients=['Mousse','Soleil','Cristal','Lune','Fleur','Givre'];
@@ -468,7 +565,7 @@ function mixAlchemy(){
    if(r.round===3){
     r.ended=true;r.won=true;
     const score=trialScore(4,{errors:r.errors}),earned=trialReward(trials[4][3],r.mode,score);
-    state.coins+=earned;r.status='Alchimie maîtrisée ! '+score+'/100 · +'+earned+' Couronnes';
+    state.coins+=earned;recordRouteVictory(4,r.mode,score);r.status='Alchimie maîtrisée ! '+score+'/100 · +'+earned+' Couronnes';
    }else r.status=name+' réussie ! Retiens ce mélange.';
   }else{
    r.errors++;r.phase='error';
@@ -493,7 +590,7 @@ function renderAlchemyRun(){
  '<div class="progress" role="progressbar" aria-label="Potions réussies" aria-valuemin="0" aria-valuemax="3" aria-valuenow="'+r.round+'"><i style="width:'+r.round/3*100+'%"></i></div>'+
  '<div class="alchemy-play-grid" role="group" aria-label="Six ingrédients">'+cells+'</div><p class="rune-play-status" role="status">'+safe(r.status)+'</p>'+
  '<button class="btn" data-go="alchemyMix" '+(r.ended||r.busy||r.selected.length!==r.required?'disabled':'')+'>Mélanger</button>'+
- '<div class="alchemy-play-actions">'+button('Grimoire '+alchemyKnown.length+'/20','alchemyGrimoire','secondary')+button('Nouvelle session','alchemyStart','secondary')+'</div><p class="preview-note">Gains et recettes de session · sans sauvegarde.</p>';
+ '<div class="alchemy-play-actions">'+button('Grimoire '+alchemyKnown.length+'/20','alchemyGrimoire','secondary')+trialRestart('Nouvelle session','alchemyStart')+'</div><p class="preview-note">Gains et recettes de session · sans sauvegarde.</p>';
 }
 function showAlchemyGrimoire(){
  const pages=Math.ceil(alchemyRecipes.length/5);
@@ -520,6 +617,8 @@ if(state.tab==='play'){
  else if(state.screen==='lockRun')s=renderLockRun();
  else if(state.screen==='excavationRun')s=renderExcavationRun();
  else if(state.screen==='alchemyRun')s=renderAlchemyRun();
+ else if(state.screen==='expeditionDetail')s=renderExpeditionDetail();
+ else if(state.screen==='circuitDetail')s=renderCircuitDetail();
  else if(state.screen==='expeditions'||state.screen==='circuits')s=renderAdventure(state.screen);
  else s=heading('Confrontations',true)+hero('Éveille la puissance de tes cartes',mini+'confrontations-arena.svg')+button('Explorer · aperçu','preview');
 }
@@ -555,17 +654,24 @@ if(a==='revealBack'){renderReveal();return}
 if(a==='revealInspect'){inspectReveal(Number(v));return}
 if(a==='inspectionBack'){inspectedCard=null;render();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
-if(a==='tab'){clearAlchemyRun();excavationRun=null;lockRun=null;clearMemoryRun();runeRun=null;inspectedCard=null;state.tab=v;state.screen='home';render();return}
+if(a==='tab'){pauseRoute();clearTrialBoards();inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
 if(a==='profileBack'){state.screen=profileReturn;render();return}
 if(a==='profileTitles'){showProfileTitles();return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
-if(a==='back'){if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='back'){if(routeContext&&['runeRun','memoryRun','lockRun','excavationRun','alchemyRun'].includes(state.screen)){routeReturn();return}if(state.screen==='expeditionDetail'||state.screen==='circuitDetail'){state.screen=state.screen==='expeditionDetail'?'expeditions':'circuits';render();return}if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){if(['initiation','aventure','maitrise'].includes(v)){state.difficulty=v;render()}return}
 if(a==='route'){showAdventureRoute(v);return}
+if(a==='routeBegin'){beginAdventure(v);return}
+if(a==='routePlay'){if((v==='expeditions'&&state.screen==='expeditionDetail')||(v==='circuits'&&state.screen==='circuitDetail'))routeStageLaunch(v);return}
+if(a==='routeReturn'){routeReturn();return}
+if(a==='routeVow'){if(state.screen==='expeditionDetail'){expeditionState=chooseFinaleVow(expeditionState,v);render()}return}
+if(a==='routeList'){if(state.screen==='expeditionDetail'){state.screen='expeditions';render()}return}
+if(a==='routeLeave'){if(v==='expeditions'&&state.screen==='expeditionDetail'){expeditionState=abandonExpedition(expeditionState);state.screen='expeditions';render()}else if(v==='circuits'&&state.screen==='circuitDetail'){circuitSession.leave();state.screen='circuits';render()}return}
+if(a==='routeReplay'){if(state.screen==='circuitDetail'&&circuitSession.view()?.finished){circuitSession.start(circuitSession.view().circuit.id);render()}return}
 if(a==='runeStart'){if(state.tab==='play'&&state.trial===0&&['trial','runeRun'].includes(state.screen))startRuneRun();return}
 if(a==='runeValue'){playRune(Number(v));return}
 if(a==='memoryStart'){if(state.tab==='play'&&state.trial===1&&['trial','memoryRun'].includes(state.screen))startMemoryRun();return}

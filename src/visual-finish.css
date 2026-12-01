@@ -149,3 +149,19 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
 .alchemy-play-actions button { min-width:0; font-size:12px; }
 @media(max-height:740px){.alchemy-play-art { width:min(100%,36px); }.alchemy-play-cauldron { width:48px; }.alchemy-play-name { font-size:13px; }.alchemy-play-actions button { font-size:11px; }}
 @media(max-height:520px){.alchemy-play-grid { min-height:110px; }.alchemy-play-art { width:min(100%,24px); }}
+
+/* Parcours jouables : progression et narration dans le gabarit portrait. */
+.route-live-label { margin:0; color:var(--ui-or-clair); }
+.route-live-hero { flex:1 1 0; min-height:62px; }
+.route-live-story { flex:none; text-align:center; }
+.route-live-story strong { color:var(--ui-or-clair); font:bold 15px/1.2 Georgia,serif; }
+.route-live-story p+p { margin-top:5px; }
+.route-live-steps { display:grid; grid-auto-rows:minmax(0,1fr); gap:4px; flex:1 1 0; min-height:0; }
+.route-live-step { display:flex; align-items:center; gap:5px; min-height:0; padding:3px 6px; border:1px solid var(--ui-or-sombre); border-radius:5px; background:#271d35; }
+.route-live-step[data-current=true],.route-vows button[aria-pressed=true] { border-color:#efcf97; background:#463445; }
+.route-live-step img { width:42px; height:100%; max-height:35px; object-fit:cover; border-radius:3px; flex:none; }
+.route-live-step strong { flex:1; min-width:0; color:var(--ui-or-clair); font:bold 12px/1.15 Georgia,serif; }
+.route-live-step span,.route-live-step small { flex:none; color:var(--ui-secondaire); font:11px/1.2 system-ui; }
+.route-vows { flex:1 1 0; min-height:0; display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); gap:4px; }
+@media(max-height:740px){.route-live-story p { font-size:11px; }.route-live-hero { min-height:55px; }.route-vows .adventure-copy small { font-size:10px; }}
+@media(max-height:520px){.route-live-steps,.route-vows { min-height:150px; }}
