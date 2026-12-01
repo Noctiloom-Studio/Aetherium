@@ -44,6 +44,7 @@ try{
   assert.ok(await evalPage("!!document.querySelector('.title-screen .install-action').getClientRects().length"));
   assert.ok(await evalPage("(()=>{const b=document.querySelector('body > .pwa-native-install');return b&&b.hidden&&b.style.getPropertyPriority('display')==='important'&&getComputedStyle(b).display==='none'})()"),'Le bouton natif est masqué indépendamment de la feuille CSS');
   await snapshot('titre-installation',w,h);await click('titleNews');await snapshot('nouveautes',w,h);await click('titleMenu');await click('enter');await snapshot('hub',w,h);
+  assert.ok(await evalPage("(()=>{const tiles=[...document.querySelectorAll('.hub-tiles .hub-tile')];return tiles.length===4&&tiles.every(t=>{const img=t.querySelector('.hub-art'),r=img.getBoundingClientRect();return img.complete&&img.naturalWidth>0&&img.currentSrc.includes('/ui-v2/hub/')&&getComputedStyle(img).objectFit==='cover'&&r.width>0&&r.height>0})&&tiles[0].querySelector('.hub-emblem').currentSrc.includes('icone-epreuves-')})()"),'Les quatre panoramas HD et le nouvel emblème sont chargés sans étirement');
   assert.ok(await evalPage("(()=>{const b=document.querySelector('#nav [data-go=\"tab:ach\"]'),r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()"),'Succès accessible sans recouvrement par le bouton Installer');
   await click('tab:ach');await click('profile');await snapshot('profil-installation',w,h);
   await click('installGame');assert.equal(await evalPage("window.__installCalls"),1);

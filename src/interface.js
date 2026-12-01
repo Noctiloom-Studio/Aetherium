@@ -82,10 +82,21 @@ const hubModes = [
     "jouer"
   ]
 ];
+// Les quatre décors du hub utilisent la même composition panoramique à deux densités.
+const hubArtworks={trials:'epreuves',expeditions:'expeditions',circuits:'circuits',confrontations:'confrontations'};
+const hubAssetRoot=root+'ui-v2/hub/';
+function hubArtwork(action,image){
+ const name=hubArtworks[action];if(!name)return '<img class="hub-art" src="'+mini+image+'" alt="">';
+ return '<img class="hub-art" src="'+hubAssetRoot+name+'-1080.webp" srcset="'+hubAssetRoot+name+'-1080.webp 1080w, '+hubAssetRoot+name+'-2172.webp 2172w" sizes="(min-width: 700px) 540px, (min-width: 480px) 460px, calc(100vw - 20px)" alt="" decoding="async">';
+}
+function hubEmblem(action,icon){
+ if(action==='trials')return '<img class="hub-emblem" src="'+hubAssetRoot+'icone-epreuves-256.webp" srcset="'+hubAssetRoot+'icone-epreuves-256.webp 1x, '+hubAssetRoot+'icone-epreuves-512.webp 2x" alt="">';
+ return icon?'<img class="hub-emblem" src="'+root+'ui-v2/hd/icons/'+icon+'.png" alt="">':'';
+}
 const hubTile=([action,title,subtitle,image,icon])=>`<button class="hub-tile" data-go="${action}">
-  <img class="hub-art" src="${mini+image}" alt="">
+  ${hubArtwork(action,image)}
   <span class="hub-caption">
-    ${icon?`<img class="hub-emblem" src="${root}ui-v2/hd/icons/${icon}.png" alt="">`:''}
+    ${hubEmblem(action,icon)}
     <span class="hub-copy"><strong>${safe(title)}</strong><small>${safe(subtitle)}</small></span>
     <img class="hub-arrow" src="${root}ui-v2/hd/ui/fleche-droite.png" alt="">
   </span>

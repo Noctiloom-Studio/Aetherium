@@ -245,3 +245,13 @@ body.pwa-install-available .install-action { display:block; }
 .title-screen .install-action { width:100%; max-width:280px; min-height:var(--ui-action); }
 .profile-utility-actions { display:flex; flex:none; gap:5px; }
 .profile-utility-actions > button { flex:1 1 0; min-width:0; min-height:var(--ui-action); font-size:12px; }
+
+/* Hub des Épreuves : panoramas 3:1 HD, sans étirement, quel que soit le viewport. */
+.hub-tiles .hub-art { object-fit:cover; object-position:50% 42%; }
+.hub-tiles [data-go="expeditions"] .hub-art { object-position:40% 35%; }
+.hub-tiles [data-go="circuits"] .hub-art { object-position:58% 45%; }
+.hub-tiles [data-go="confrontations"] .hub-art { object-position:50% 46%; }
+@media(min-width:700px){
+ .hub-tiles .hub-art { object-position:50% 50%; }
+ .hub-tiles [data-go="expeditions"] .hub-art { object-position:40% 40%; }
+}

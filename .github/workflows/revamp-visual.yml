@@ -29,6 +29,7 @@ jobs:
           node --experimental-default-type=module tests/revamp-save.mjs
           node --experimental-default-type=module --test tests/duplicate-rewards.test.mjs tests/living-archives.test.mjs
           node tests/revamp-pwa.mjs
+          node tests/revamp-hub-artworks.mjs
       - name: Recette Chromium et captures
         shell: bash
         run: |
