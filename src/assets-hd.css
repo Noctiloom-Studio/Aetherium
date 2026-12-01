@@ -264,3 +264,40 @@ dialog .btn, dialog .secondary { width: 100%; }
   .hub-copy strong { font-size: 14px; }
   .hub-emblem, .hub-arrow { width: 22px; height: 22px; }
 }
+
+/* Catalogue des épreuves et difficulté : même identité que le hub. */
+.trial-tiles { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: repeat(5,minmax(0,1fr)); gap: var(--ui-gap); }
+.trial-hero { position: relative; flex: 1 1 0; min-height: 65px; overflow: hidden; border: 1px solid var(--ui-or-sombre); border-radius: 7px; background: var(--ui-panneau); }
+.trial-hero img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.trial-rules { padding: 8px 10px; }
+.trial-rules p { font: 12px/1.35 system-ui; }
+.difficulty-heading { margin: 0; font: bold 15px/1.2 Georgia,serif; color: var(--ui-or-clair); text-align: center; flex: none; }
+.difficulty-tiles { display: grid; grid-template-rows: repeat(3,minmax(42px,1fr)); gap: 5px; flex: 0 0 auto; }
+.difficulty-tile {
+ position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+ min-width: 0; min-height: 44px; padding: 4px 9px; gap: 8px; text-align: left;
+ border: 1px solid var(--ui-or-sombre); border-radius: 6px; background: var(--ui-panneau);
+ color: var(--ui-texte); font: bold 15px/1.15 Georgia,serif;
+}
+.difficulty-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.difficulty-tile::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#140d20ec,#140d20ab 55%,#140d2030); }
+.difficulty-emblem,.difficulty-lock { width: 27px; height: 27px; object-fit: contain; flex: none; }
+.difficulty-tile span { flex: 1; min-width: 0; }
+.difficulty-tile small { display: inline-block; margin-left: 8px; font: 10px/1.2 system-ui; color: var(--ui-secondaire); }
+.difficulty-tile[aria-pressed=true] { border-color: var(--ui-or-clair); box-shadow: inset 0 0 0 1px #e8bb7255; color: var(--ui-or-clair); }
+.difficulty-tile:disabled { opacity: .8; cursor: default; }
+.trial-reward { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; flex: none; color: var(--ui-or-clair); font: 12px/1.2 system-ui; }
+.trial-reward img { width: 19px; height: 19px; object-fit: contain; }
+@media(max-height:680px){
+ .difficulty-tiles { grid-template-rows: repeat(3,minmax(35px,1fr)); gap: 4px; }
+ .difficulty-tile { min-height: 35px; padding-block: 3px; font-size: 14px; }
+ .difficulty-emblem,.difficulty-lock { width: 23px; height: 23px; }
+ .trial-rules { padding: 6px 8px; } .trial-rules p { font-size: 11px; }
+ .trial-hero { min-height: 52px; }
+}
+@media(max-height:520px){
+ .trial-tiles { min-height: 250px; }
+ .difficulty-tile { min-height: 31px; }
+ .difficulty-tiles { grid-template-rows: repeat(3,minmax(31px,1fr)); }
+ .difficulty-heading { font-size: 13px; }
+}

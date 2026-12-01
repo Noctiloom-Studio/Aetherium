@@ -57,6 +57,24 @@ const hubTile=([action,title,subtitle,image,icon])=>`<button class="hub-tile" da
   </span>
 </button>`;
 const renderHub=()=>heading('Les Épreuves')+'<p class="hint hub-season">Les Marches de Verre · Saison I</p><div class="hub-tiles">'+hubModes.map(hubTile).join('')+'</div>';
+// Les difficultés affichent leurs décors existants sans modifier les règles ni les gains.
+const difficultyModes=[
+ ['initiation','Initiation','initiation.webp','etoile'],
+ ['maitrise','Maîtrise','maitrise.webp','jouer'],
+ ['ascension','Ascension','ascension.webp','astral']
+];
+const renderTrials=()=>heading('Les Arcanes',true)+'<div class="trial-tiles">'+trials.map((t,i)=>hubTile(['trial:'+i,t[0],t[3]+' Couronnes · gain de base',t[1],tileIcons['trial:'+i]])).join('')+'</div>';
+const difficultyTile=([id,label,image,icon])=>`<button class="difficulty-tile" data-go="difficulty:${id}" ${id==='ascension'?'disabled':'aria-pressed="'+(state.difficulty===id)+'"'}>
+ <img class="difficulty-art" src="${mini+image}" alt="">
+ <img class="difficulty-emblem" src="${root}ui-v2/hd/icons/${icon}.png" alt="">
+ <span>${safe(label)}${id==='ascension'?'<small>À venir</small>':''}</span>
+ ${id==='ascension'?'<img class="difficulty-lock" src="'+root+'ui-v2/hd/icons/verrou.png" alt="">':state.difficulty===id?'<img class="difficulty-lock" src="'+root+'ui-v2/hd/icons/validation.png" alt="">':''}
+</button>`;
+const renderTrial=()=>{const t=trials[state.trial];return heading(t[0],true)+
+ '<div class="trial-hero"><img src="'+mini+t[1]+'" alt=""></div>'+
+ '<div class="panel trial-rules"><p>'+safe(t[2])+'</p></div>'+
+ '<h2 class="difficulty-heading">Difficulté</h2><div class="difficulty-tiles" role="group" aria-label="Difficulté">'+difficultyModes.map(difficultyTile).join('')+'</div>'+
+ '<p class="trial-reward"><img src="'+root+'ui-v2/hd/icons/couronne.png" alt=""> Gain de base : '+t[3]+' Couronnes</p>'+button('Jouer · aperçu','preview');};
 const hero=(title,img)=>'<div class="hero"><img src="'+img+'" alt=""><h2>'+safe(title)+'</h2></div>';
 const switcher=(options,value,action)=>'<div class="tabs">'+options.map(([k,t])=>'<button data-go="'+action+':'+k+'" aria-pressed="'+(value===k)+'">'+safe(t)+'</button>').join('')+'</div>';
 const card=(c,show=false)=>'<button class="card '+(!state.owned.has(c.id)&&!show?'missing':'')+'" data-rarity="'+c.rarity+'" data-go="inspect:'+c.id+'"><span>'+safe(c.name)+'</span><img src="'+(CARD_ART[c.id]?.thumbnail||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><small>'+safe(RARITIES[c.rarity]?.label||c.rarity)+'</small></button>';
@@ -68,8 +86,8 @@ nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?
 let s='';
 if(state.tab==='play'){
  if(state.screen==='home')s=renderHub();
- else if(state.screen==='trials')s=heading('Les Arcanes',true)+'<div class="tiles">'+trials.map((t,i)=>tile(t[0],t[3]+' Couronnes · gain de base',mini+t[1],'trial:'+i)).join('')+'</div>';
- else if(state.screen==='trial'){const t=trials[state.trial];s=heading(t[0],true)+hero(t[0],mini+t[1])+'<div class="panel"><p>'+safe(t[2])+'</p></div><p class="hint">Difficulté</p>'+switcher([['initiation','Initiation'],['maitrise','Maîtrise']],state.difficulty,'difficulty')+'<button class="secondary" disabled>Ascension · À venir</button><p class="hint">Gain de base : '+t[3]+' Couronnes</p>'+button('Jouer · aperçu','preview');}
+ else if(state.screen==='trials')s=renderTrials();
+ else if(state.screen==='trial')s=renderTrial();
  else {const x={expeditions:['Expéditions','expeditions.webp','Les Marches de Verre'],circuits:['Circuits','circuits.webp','Trois épreuves à enchaîner'],confrontations:['Confrontations','confrontations-arena.svg','Éveille la puissance de tes cartes']}[state.screen];s=heading(x[0],true)+hero(x[2],mini+x[1])+button('Explorer · aperçu','preview');}
 }
 if(state.tab==='packs'){const p=packs[state.pack];s=heading('Les Boosters')+'<p class="hint">Saison I · Les Marches de Verre</p><div class="carousel"><button class="arrow" data-go="pack:-1" aria-label="Précédent">‹</button><img src="'+root+'boosters/'+p[2]+'" alt="Booster '+safe(p[1])+'"><button class="arrow" data-go="pack:1" aria-label="Suivant">›</button></div><div class="dots">'+packs.map((_,i)=>'<span class="'+(i===state.pack?'active':'')+'"></span>').join('')+'</div><p class="hint">'+p[1]+' · 5 cartes</p><button class="btn" data-go="open" '+(state.coins<PACK_PRICE?'disabled':'')+'>Ouvrir · ◉ '+PACK_PRICE+'</button>'+button('Contenu du booster','packContents','secondary');}
