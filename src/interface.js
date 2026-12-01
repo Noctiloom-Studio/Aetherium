@@ -1,5 +1,6 @@
 import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
 import {createSaveSession,parseStoredSave} from './save-session.js';
+import {createCloudSave} from './cloud-save.js';
 import {loadHistoricalState} from './historical-state.js';
 import {recordRecentFind} from './living-archives.js';
 import {succesAcquis,verifierSucces,partageAutorise} from './noctiloom-succes.js';
@@ -41,6 +42,7 @@ const trials=[
 ['Laboratoire arcanique','laboratoire-arcanique.webp','Déduis deux ingrédients du nom de chaque potion et mémorise les mélanges réussis.',60]];
 const packs=[['origines','Origines','origines-unified-v5.webp'],['reflets-brises','Les Reflets brisés','reflets-brises-unified-v5.webp'],['au-dela-du-verre','Au-delà du Verre','au-dela-du-verre-unified-v5.webp']];
 const SAVE=GAME_SAVE_KEY;
+let cloud=null;// sauvegarde dans le compte Noctiloom (créée en fin de module)
 const saveCardIds=CARDS.map(c=>c.id),saveSession=createSaveSession(()=>localStorage,saveCardIds),restoredState=loadHistoricalState(saveSession);
 if(DEV_PREVIEW)document.title='[DEV] '+document.title;
 const state={tab:'play',screen:'home',pack:0,coins:restoredState.coins,dust:restoredState.dust,owned:new Set(Object.keys(restoredState.owned).map(Number)),opened:restoredState.opened,page:0,filter:'all',group:'all',section:'cards',difficulty:restoredState.difficulty,trial:0};
@@ -832,7 +834,7 @@ function showSaveWarning(message=''){
  saveNotice=message;const warning=$('#save-warning');warning.textContent=message;warning.hidden=!message;
 }
 function persistProgress(){
- try{const snapshot=persistentState();validateSaveState(snapshot,saveCardIds);saveSession.write(snapshot);showSaveWarning();
+ try{const snapshot=persistentState();validateSaveState(snapshot,saveCardIds);saveSession.write(snapshot);showSaveWarning();cloud?.changed();
   // En développement, aucun accès ni écriture au profil partagé, même sur le domaine du studio.
   if(!DEV_PREVIEW&&partageAutorise(DEV_PREVIEW,location.origin)&&globalThis.NoctiloomProfil)verifierSucces(CARDS,snapshot,globalThis.NoctiloomProfil);
  }
@@ -842,13 +844,30 @@ window.addEventListener('storage',event=>{
  if(event.key!==null&&event.key!==SAVE)return;
  try{saveSession.assertCurrent()}catch(error){showSaveWarning(error.message)}
 });
+function cloudStatusText(info){
+ return ({checking:'Vérification du compte…',ok:info.last?'Partie sauvegardée dans ton compte · '+new Date(info.last).toLocaleString('fr-FR'):'Compte relié. Ta partie est à jour.',attention:'Une décision est attendue pour ta partie.',pause:'Synchronisation en pause pour cette session.',error:info.message||'Compte indisponible pour le moment.',off:''})[info.status]||'';
+}
+function cloudBlock(){
+ if(!cloud)return '';
+ const info=cloud.info,connected=!!globalThis.NoctiloomCompte?.etat().connecte;
+ if(!connected)return '<h3 class="cloud-heading">Compte Noctiloom</h3><p>Connecte-toi avec Google pour retrouver ta partie sur un autre appareil. Rien n’est remplacé sans ton accord.</p><p id="cloud-status" role="status"></p>'+button('Se connecter avec Google','cloudLogin','secondary');
+ return '<h3 class="cloud-heading">Compte Noctiloom</h3><p id="cloud-status" role="status">'+safe(cloudStatusText(info))+'</p>'+button('Sauvegarder maintenant','cloudSend','secondary')+button('Reprendre la partie du compte','cloudCheck','secondary')+button('Se déconnecter','cloudLogout','secondary')+'<p class="preview-note">La déconnexion retire ton profil Noctiloom de cet appareil ; ta partie y reste.</p>';
+}
+function cloudMessage(message){const el=$('#cloud-status');if(el)el.textContent=message;}
+function cloudLine(label,s){return '<p><strong>'+label+'</strong><br>'+s.cards+' cartes · '+s.chromatic+' Chromatiques · '+s.crowns+' Couronnes · '+s.shards+' Éclats · '+s.opened+' boosters'+(s.date?'<br>Enregistrée le '+safe(new Date(s.date).toLocaleString('fr-FR')):'')+'</p>'}
+function showCloudChoice(){
+ const p=cloud?.info.pending;if(!p)return;
+ if(p.kind==='upload-first')return modal('Relier ta partie au compte','<p>Ton compte ne contient pas encore de partie Aetherium.</p>'+cloudLine('Cette partie',p.local)+'<p id="cloud-status" role="status"></p>'+button('Envoyer ma partie au compte','cloudKeep')+button('Plus tard','cloudLater','secondary'));
+ const newer=p.kind==='ask-newer';
+ modal(newer?'Partie différente sur ton compte':'Deux parties différentes','<p>'+(newer?'Ton compte contient une progression différente de celle de cet appareil.':'Cet appareil et ton compte ont chacun une progression différente. Choisis celle à conserver.')+'</p>'+cloudLine('Cet appareil',p.local)+cloudLine('Ton compte',p.cloud)+'<p id="cloud-status" role="status"></p>'+button('Reprendre la partie du compte','cloudAdopt')+'<p class="preview-note">Ta partie actuelle reste récupérable avec « Restaurer avant le dernier import ».</p>'+button('Garder cette partie et remplacer celle du compte','cloudKeep','secondary')+button('Décider plus tard','cloudLater','secondary'));
+}
 function backupMessage(message){const el=$('#backup-status');if(el)el.textContent=message;}
 function showBackup(){
  backupPending=null;
  let previous=false;try{previous=localStorage.getItem(PREVIOUS_SAVE_KEY)!==null}catch{}
  modal('Sauvegardes','<p>'+safe(DEV_PREVIEW?'Espace DEV isolé : les sauvegardes de production ne sont ni lues ni modifiées.':'Sauvegarde locale de ton aventure.')+'</p><p id="backup-status" role="status">'+safe(saveNotice||'Les fichiers restent sur ton appareil.')+'</p>'+
  '<button class="btn" data-go="backupExport">'+(saveSession.needsRecovery?'Télécharger les données brutes':'Télécharger ma sauvegarde')+'</button>'+
- button('Importer une sauvegarde','backupImport','secondary')+'<input id="backup-file" type="file" accept=".json,application/json" hidden>'+
+ button('Importer une sauvegarde','backupImport','secondary')+'<input id="backup-file" type="file" accept=".json,application/json" hidden>'+cloudBlock()+
  '<button class="secondary" data-go="backupRestore" '+(!previous?'disabled':'')+'>Restaurer avant le dernier import</button>'+button('Fermer','close','secondary'));
 }
 async function exportSave(){
@@ -962,6 +981,13 @@ if(a==='backupImport'){if(!backupBusy)$('#backup-file')?.click();return}
 if(a==='backupConfirm'){confirmBackup();return}
 if(a==='backupRestore'){modal('Restaurer la sauvegarde précédente','<p>La progression actuelle sera remplacée par celle précédant le dernier import.</p><p id="backup-status" role="status"></p>'+button('Confirmer la restauration','backupRestoreConfirm')+button('Annuler','backupOpen','secondary'));return}
 if(a==='backupRestoreConfirm'){confirmRestore();return}
+if(a==='cloudLogin'){cloudMessage('Connexion en cours…');globalThis.NoctiloomCompte.connecter().then(r=>{if(!r.ok)cloudMessage(r.raison==='annule'?'Connexion annulée.':r.raison==='bloque'?'Fenêtre bloquée par le navigateur : autorise-la puis réessaie.':'Connexion impossible pour le moment.')});return}
+if(a==='cloudLogout'){cloudMessage('Déconnexion…');globalThis.NoctiloomCompte.deconnecter().then(()=>showBackup());return}
+if(a==='cloudSend'){cloudMessage('Envoi en cours…');cloud.sendNow().then(r=>cloudMessage(r.ok?'Partie sauvegardée dans ton compte.':r.message));return}
+if(a==='cloudCheck'){cloudMessage('Vérification…');cloud.check().then(i=>{if(i.status==='attention')showCloudChoice();else cloudMessage(i.status==='error'?i.message:'Ta partie est déjà à jour avec ton compte.')});return}
+if(a==='cloudAdopt'){const r=cloud.adoptCloud();if(r.ok)window.location.reload();else cloudMessage(r.message);return}
+if(a==='cloudKeep'){cloudMessage('Envoi en cours…');cloud.sendNow().then(r=>{if(r.ok)dialog.close();else cloudMessage(r.message)});return}
+if(a==='cloudLater'){cloud.hold();dialog.close();return}
 if(a==='titleEquip'){equippedTitle=toggleEquippedTitle(equippedTitle,Number(v),trialStats,trialRecords);render();showProfileTitles();return}
 if(a==='trialMedals'){showTrialMedals(Number(v));return}
 if(a==='journalOpen'){showJournal();return}
@@ -1042,3 +1068,16 @@ render();const title=document.createElement('div');title.className='title-screen
 // Le kit peut créer son bouton après le chargement ou après une navigation.
 new MutationObserver(secureInstallButton).observe(document.body,{childList:true});
 secureInstallButton();
+// Compte Noctiloom : actif seulement sur l’adresse officielle du jeu, jamais dans l’espace de développement.
+if(!DEV_PREVIEW&&globalThis.NoctiloomCompte&&!saveSession.problem){
+ cloud=createCloudSave({compte:globalThis.NoctiloomCompte,storage:localStorage,getState:persistentState,cardIds:saveCardIds,createBackup,decodeBackup,
+  install:next=>{saveSession.assertCurrent();installImportedSave(localStorage,next)},
+  onChange:info=>{
+   if(info.status==='attention'&&info.pending){if(!dialog.open)showCloudChoice();return}
+   const line=$('#cloud-status');if(line&&dialog.open)line.textContent=cloudStatusText(info);
+  }});
+ let cloudWas=false;
+ window.addEventListener('noctiloom:compte',()=>{const now=!!globalThis.NoctiloomCompte.etat().connecte;if(now&&!cloudWas){cloudWas=true;cloud.check()}else if(!now&&cloudWas){cloudWas=false;cloud.forget()}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloud.flush()});
+ globalThis.NoctiloomCompte.init();
+}
