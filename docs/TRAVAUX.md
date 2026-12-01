@@ -6,6 +6,38 @@
 - Import des autres nouveaux sprites HD individuels et production des décors spécifiques.
 - Tests Chromium multi-résolutions et tests de non-régression avant toute publication.
 
+Qui travaille sur quoi en ce moment. Consulter cette liste **avant de modifier un fichier**.
+
+| Depuis | Qui | Travail | Fichiers concernés |
+| --- | --- | --- | --- |
+|  |  |  |  |
+
+## Erreurs remontées
+
+Un problème trouvé : bogue, test en échec, avertissement. Le retirer (ou le passer dans le journal) une fois corrigé.
+
+| Date | Signalé par | Problème | Comment le reproduire | État |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |
+
+## À terminer ou peaufiner
+
+Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
+
+| Priorité | Sujet | Détail | Qui |
+| --- | --- | --- | --- |
+| 1 | Succès : valider le déblocage en conditions réelles | Jouer, débloquer un succès, le retrouver dans la boutique (Profil > Succès) avant la promotion sur `main` | ChatGPT, propriétaire |
+| 2 | Promotion de `dev` sur `main` | Seulement sur ordre du propriétaire, tests au vert | Propriétaire |
+
+## Tests
+
+État des tests au dernier envoi. Aucun test ne doit être affaibli ou désactivé pour passer.
+
+| Date | Commande ou contrôle | Résultat | Remarque |
+| --- | --- | --- | --- |
+| 30 nov. 2026 | Suite locale de la candidate, Chromium et audits | 95 tests réussis, dont quatre parcours rejoués dans Chromium | Syntaxe JavaScript, conformité des saisons et trois audits économiques validés. |
+| 29 nov. 2026 | « Development sandbox checks » (branche `dev`, commit ce68a9a) | Succès | Vérifié par Claude via l'API GitHub, non rejoué en local |
+
 ## Journal
 - 01/12/2026 : nouveau shell HTML/CSS/JS, navigation principale à quatre destinations, cinq épreuves existantes et modes annexes, catalogue officiel de 72 cartes, carrousel des trois boosters et tirages temporaires, inspection, vue de progression. Atlas des quatre icônes de navigation extrait des nouveaux sprites (40 px, palette réduite pour ce premier envoi). Visuels officiels conservés. Aucun accès aux données sauvegardées. Tests navigateur non exécutés à ce stade.
 - Les travaux et résultats de la version publique restent documentés sur main.
@@ -71,3 +103,8 @@
 - 01/12/2026 : intégration des cinq visuels validés pour le hub Les Épreuves. 11 fichiers WebP transférés et SHA Git contrôlés, quatre panoramas 2172 × 724 et variantes 1080 × 360, emblème transparent 256/512 et master 1254. srcset selon largeur/densité, object-fit:cover avec points focaux par tuile, aucune modification du gabarit ni des autres écrans. Qualité WebP 90 à résolution native ; originaux PNG conservés hors dépôt. Test d'intégrité des 11 fichiers et recette Chromium enrichie aux quatre résolutions. Aucune modification du kit PWA, sauvegardes ni main ; résultat CI à confirmer.
 
 - 01/12/2026 : cinq retours visuels du propriétaire traités : sous-titre redondant du menu titre supprimé ; hub Épreuves sans en-tête ni saison, tuile renommée Épreuves ; Boosters sans en-tête et sélecteur gauche/droite encadré basé sur SEASONS (Saison II consultable mais aucun tirage avant publication), Collection/Codex/Forge et Succès sans en-têtes décoratifs ; titres sémantiques non visibles conservés pour l'accessibilité ; onglets de collection alignés sous les reliefs supérieurs. Correctif complémentaire de la recette 46678607671 : échec après fermeture du prompt PWA, possibilité de deux boutons du kit ; conserver le dernier bouton natif et retirer uniquement les doublons, sans toucher au kit. Tests précédents conservés, assertions et captures supplémentaires. Aucun changement de mécanique, sauvegarde, PWA officielle ou main. Nouvelle recette à confirmer.
+| Date | Qui | Travail | Vérifié | Non vérifié |
+| --- | --- | --- | --- | --- |
+| 30 nov. 2026 | ChatGPT | Correction des échecs de recette de la promotion de `dev` | Clés de sauvegarde, cascade des styles, Épreuves sans défilement, Circuit complet, Boosters, finitions et premiers pas | Exécution des workflows GitHub et profil de la boutique en production |
+| 30 nov. 2026 | ChatGPT | Intégration de la refonte des Épreuves, du Codex, des Confrontations et des succès Noctiloom | Les clés de sauvegarde de la production et de la préversion restent distinctes. Les fichiers d’installation de `main` sont conservés. | Déblocage des succès depuis le profil de la boutique en production et workflows GitHub de la candidate |
+| 29 nov. 2026 | Claude | Création de ce journal et des règles de travail du propriétaire | Fichier créé | |

@@ -1,0 +1,160 @@
+/* Fit the game screens to the available height without clipping content. */
+#app:has(.active:is(#page-boosters,#page-expeditions),
+         #page-jouer.active:is([data-trial-view="hub"],[data-trial-view="play"],[data-trial-view="circuits"])) {
+  --bottom-navigation: 0px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--bottom-navigation);
+}
+
+#app:has(.active:is(#page-boosters,#page-expeditions),
+         #page-jouer.active:is([data-trial-view="hub"],[data-trial-view="play"],[data-trial-view="circuits"])) > .layout {
+  flex: 1 0 auto;
+  min-height: 0;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: clamp(6px, 1.4dvh, 14px) max(10px, env(safe-area-inset-right))
+    6px max(10px, env(safe-area-inset-left));
+}
+
+#app:has(.active:is(#page-boosters,#page-expeditions),
+         #page-jouer.active:is([data-trial-view="hub"],[data-trial-view="circuits"])) > .game-footer {
+  flex-direction: row;
+  margin: 0;
+  padding: 2px 8px;
+}
+
+#app:has(#page-jouer.active[data-trial-view="play"]) > .game-footer {
+  display: none;
+}
+
+#page-jouer[data-trial-view="play"] .play-stage {
+  display: block;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+#page-jouer.mobile-play-ready[data-trial-view="play"] .game > .board {
+  max-width: 416px;
+}
+
+#page-jouer[data-trial-view="hub"] .trial-hub-portals .expedition-portal-copy strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+  #app:has(.active:is(#page-boosters,#page-expeditions),
+           #page-jouer.active:is([data-trial-view="hub"],[data-trial-view="play"],[data-trial-view="circuits"])) {
+    --bottom-navigation: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 600px) {
+  #page-boosters #booster-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  #page-boosters #booster-gallery .booster-choice {
+    min-width: 0;
+    padding: 8px 4px;
+  }
+
+  #page-boosters #booster-gallery .booster-tile-pack {
+    width: min(100%, 125px);
+  }
+
+  #page-boosters #booster-gallery .booster-tile-caption strong {
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+}
+
+@media (max-width: 599px) and (max-height: 740px) {
+  #page-jouer[data-trial-view="hub"] > .heading {
+    min-height: 44px;
+    margin-bottom: 5px;
+  }
+
+  #page-jouer[data-trial-view="hub"] .trial-setup .game-picker .game-choice::before {
+    width: clamp(30px, 6dvh, 44px);
+  }
+
+  #page-jouer[data-trial-view="hub"] .trial-hub-portals .expedition-portal-copy span {
+    display: none;
+  }
+
+  #page-jouer[data-trial-view="hub"] .trial-hub-portals .confrontation-portal {
+    min-height: 54px;
+    padding-block: 4px;
+  }
+}
+
+@media (max-width: 599px) and (max-height: 620px) {
+  #page-jouer[data-trial-view="hub"] > .kicker,
+  #page-boosters > .heading > span,
+  #app:has(.active:is(#page-boosters,#page-expeditions),
+           #page-jouer.active:is([data-trial-view="hub"],[data-trial-view="circuits"])) > .game-footer > span {
+    display: none;
+  }
+
+  #page-jouer[data-trial-view="hub"] .trial-setup .game-picker .game-choice {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+
+  #page-jouer[data-trial-view="hub"] .trial-setup .game-picker .game-choice.has-trial-art::before {
+    display: none;
+  }
+
+  #page-jouer[data-trial-view="hub"] .trial-hub-portals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  #page-jouer[data-trial-view="hub"] .trial-hub-portals .expedition-portal {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    min-height: 0;
+    padding: 4px;
+    text-align: center;
+  }
+
+  #page-jouer[data-trial-view="hub"] .trial-hub-portals .expedition-portal-symbol {
+    display: none;
+  }
+
+  #page-jouer[data-trial-view="hub"] .trial-hub-portals .expedition-portal-button {
+    grid-column: 1;
+    width: 100%;
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+
+  #page-expeditions.mobile-story-ready .expedition-hero {
+    margin-bottom: 0;
+  }
+
+  #page-boosters > .heading {
+    min-height: 0;
+    margin-bottom: 5px;
+  }
+
+  #page-boosters #booster-gallery .booster-tile-pack {
+    width: min(100%, 22vw);
+  }
+
+  #page-expeditions.mobile-story-ready .expedition-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #page-expeditions.mobile-story-ready .expedition-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #page-expeditions.mobile-story-ready .expedition-choice-symbol {
+    display: none;
+  }
+}

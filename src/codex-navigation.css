@@ -1,0 +1,132 @@
+/* One entry to the collection, followed by its three parts and the card grid. */
+#page-collection {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
+#page-collection .codex-masthead {
+  margin-bottom: 6px;
+  border-bottom: 1px solid #aa887760;
+}
+
+#page-collection .codex-masthead h1 {
+  margin: 0 0 6px;
+  color: #f4e0bd;
+  font: small-caps clamp(25px, 3vw, 36px)/1.1 Georgia, serif;
+}
+
+#page-collection :is(.codex-season-picker, .codex-journal) {
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+#page-collection :is(.codex-season-picker, .codex-journal) > summary {
+  min-height: 44px;
+  padding: 11px 8px;
+  color: #e8cfaa;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+#page-collection .codex-journal > summary {
+  border-block: 1px solid #aa887748;
+}
+
+#page-collection .codex-journal[open] > summary {
+  margin-bottom: 8px;
+}
+
+#page-collection .codex-chapters {
+  margin: 0 0 8px;
+}
+
+#page-collection .codex-chapter-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  overflow: visible;
+  padding: 0;
+}
+
+#page-collection .codex-chapter {
+  min-width: 0;
+  min-height: 68px;
+  padding: 6px 8px;
+  gap: 4px;
+}
+
+#page-collection .codex-chapter-name {
+  overflow-wrap: anywhere;
+  min-height: 0;
+}
+
+#page-collection .codex-chapter-track,
+#page-collection .codex-part-signature {
+  display: none;
+}
+
+#page-collection .codex-section-head {
+  margin-bottom: 6px;
+}
+
+#page-collection .collection-toolbar,
+#page-collection .codex-discovery-tabs {
+  margin-bottom: 8px;
+}
+
+@media (min-width: 981px) {
+  #page-collection .collection-layout {
+    grid-template-columns: minmax(145px, .75fr) minmax(0, 2.7fr) minmax(225px, 1.15fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 850px) {
+  #page-collection .codex-section-head p {
+    display: none;
+  }
+
+  #page-collection .codex-chapter {
+    padding-inline: 5px;
+  }
+
+  #page-collection .codex-chapter-name {
+    font-size: clamp(12px, 3.6vw, 15px);
+  }
+}
+
+#page-collection .codex-masthead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: start;
+}
+
+#page-collection .codex-masthead h1 {
+  margin: 0;
+  padding-block: 8px;
+}
+
+#page-collection .codex-masthead .codex-season-picker {
+  margin-bottom: 0;
+}
+
+#page-collection .codex-masthead .codex-season-picker > summary {
+  justify-self: end;
+  font-size: clamp(12px, 2.8vw, 15px);
+}
+
+#page-collection .codex-masthead .codex-season-picker[open] {
+  grid-column: 1 / -1;
+}
+
+#page-collection #codex-chapter-subtitle {
+  margin: 0 0 10px;
+  color: #d7c8df;
+  font-size: 13px;
+}
+
+#page-collection .codex-journal .chronicles-shortcut {
+  min-height: 44px;
+  margin-bottom: 8px;
+}

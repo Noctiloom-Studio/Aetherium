@@ -1,0 +1,320 @@
+name: Publish AETHERIUM to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use the same Node.js runtime as CI
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify browser app
+        shell: bash
+        run: |
+          set -euxo pipefail
+          node --version
+          test -f index.html
+          test -f src/main.js
+          # The player is intentionally silent: no sound engine or assets.
+          test ! -e src/audio.js
+          test ! -e src/audio.css
+          test ! -d assets/audio
+          node tests/soundscape-smoke.mjs
+          test -f src/style.css
+          test -f src/data.js
+          test -f src/art.js
+          test -f src/card-art.js
+          test -f src/scenery.js
+          test -f src/theme.css
+          test -f src/mobile.css
+          test -s src/booster.css
+          test -s src/booster-packaging.css
+          test -s src/booster-artworks.css
+          test -s src/booster-feedback.css
+          test -s src/booster-feedback.js
+          test -s assets/boosters/reflets-brises-pack-pixel-hd-v2.webp
+          test -s tests/booster-artworks-smoke.mjs
+          test -s tests/booster-variety-smoke.mjs
+          test -s tests/booster-packaging-smoke.mjs
+          test -s src/runes.css
+          test -s src/rune-rituals.js
+          test -s src/ether-lock-puzzles.js
+          test -s tests/ether-lock-puzzles-smoke.mjs
+          test -s tests/rune-rituals-smoke.mjs
+          test -s src/memory.css
+          test -s src/memory-rituals.js
+          test -s tests/memory-rituals-smoke.mjs
+          test -s src/lock.css
+          test -s src/mines.css
+          test -s src/excavation-sites.js
+          test -s tests/excavation-sites-smoke.mjs
+          test -s src/alchemy.css
+          test -s src/alchemy-rituals.js
+          test -s tests/alchemy-rituals-smoke.mjs
+          test -s src/shell.css
+          test -s src/navigation.css
+          test -s src/crafting.css
+          test -s src/chromatic.css
+          test -s src/codex.css
+          test -s src/codex.js
+          test -s src/save-backup.js
+          test -s src/reflets-brises-catalog.js
+          test -s src/au-dela-du-verre-catalog.js
+          test -s tests/au-dela-du-verre-smoke.mjs
+          test -s tests/au-dela-pilot-smoke.mjs
+          test -s assets/cards/passeur-des-aubes.webp
+          test -s assets/cards/passeur-des-aubes-thumb.webp
+          test -s src/au-dela-gallery.js
+          test -s src/au-dela-gallery.css
+          test -s src/au-dela-booster.css
+          test -s assets/boosters/au-dela-du-verre-unified-v5.webp
+          test -s assets/boosters/origines-unified-v5.webp
+          test -s assets/boosters/reflets-brises-unified-v5.webp
+          test -s assets/boosters/aetherium-booster-master-v1.webp
+          test -s tests/booster-unified-visual-smoke.mjs
+          test -s tests/au-dela-booster-smoke.mjs
+          test -s tests/au-dela-gallery-smoke.mjs
+          for slug in mousse-de-l-entreverre lanternes-jumelles brume-des-deux-rivages mesange-de-la-couture boussole-du-dedans emissaire-des-possibles tisserande-de-quartz clef-de-l-horizon rite-des-voix-accordees; do
+            test -s "assets/cards/${slug}.webp"
+            test -s "assets/cards/${slug}-thumb.webp"
+          done
+          for slug in renard-des-intervalles veilleur-des-passages soryn-des-deux-rives horloge-du-premier-choix griffon-de-verre-serein marche-entre-les-mondes serment-des-passages armure-de-l-aube-intacte observatoire-des-horizons aelys-gardienne-des-liens; do
+            test -s "assets/cards/${slug}.webp"
+            test -s "assets/cards/${slug}-thumb.webp"
+          done
+          for slug in convergence-des-souvenirs arpenteur-des-premiers-jours phenix-des-destins-reunis coeur-des-marches; do
+            test -s "assets/cards/${slug}.webp"
+            test -s "assets/cards/${slug}-thumb.webp"
+          done
+          test -s src/reflets-preview.css
+          test -s src/reflets-gallery.css
+          test -s src/reflets-gallery.js
+          test -s src/collection-data.js
+          test -s src/reflets-booster.css
+          test -s tests/reflets-booster-smoke.mjs
+          test -s tests/reflets-gallery-smoke.mjs
+          test -s tests/reflets-pilot-preview-smoke.mjs
+          test -s assets/cards/cerf-sans-reflet.webp
+          test -s assets/cards/cerf-sans-reflet-thumb.webp
+          for slug in eclat-fugueur guetteuse-du-revers papillon-de-silice pluie-a-l-envers miroir-d-ecorce loup-aux-deux-ombres cartographe-des-absents sentinelle-des-felures fil-des-deux-rives serment-retourne; do
+            test -s "assets/cards/${slug}.webp"
+            test -s "assets/cards/${slug}-thumb.webp"
+          done
+          test -s tests/reflets-brises-smoke.mjs
+          test -s docs/reflets-brises-design.md
+          test -s src/duplicate-rewards.js
+          test -s tests/duplicate-rewards.test.mjs
+          test -s src/save-backup.css
+          test -s tests/save-backup.test.mjs
+          test -s tests/save-backup-smoke.mjs
+          test -s src/seasons.js
+          test -s src/collection-milestones.js
+          test -s tests/collection-milestones-smoke.mjs
+          test -s src/trial-progress.js
+          test -s src/trial-records.js
+          test -s src/trial-challenges.js
+          test -s src/trial-titles.js
+          test -s src/trial-titles.css
+          test -s src/expeditions.js
+          test -s src/expedition.css
+          test -s src/expedition-finale.css
+          test -s tests/finale-smoke.mjs
+          test -s tests/expedition-smoke.mjs
+          test -s tests/trial-titles-smoke.mjs
+          test -s tests/trial-challenges-smoke.mjs
+          test -s tests/trial-records-smoke.mjs
+          test -s src/trial-progress.css
+          test -s tests/trial-progress-smoke.mjs
+          test -s tests/mastery-economy-smoke.mjs
+          test -s tests/codex-smoke.mjs
+          test -s tests/codex-responsive-smoke.mjs
+          test -s tests/chromatic-smoke.mjs
+          test -s src/crafting.js
+          test -s tests/navigation-smoke.mjs
+          test -s tests/crafting-smoke.mjs
+          test -s assets/scenery/dusk-right.webp
+          test -s assets/scenery/dusk-horizon.webp
+          test -s tests/interface-smoke.mjs
+          test -s assets/minigames/alchemy-atlas.webp
+          test -s tests/alchemy-smoke.mjs
+          test -s assets/minigames/excavation-atlas.webp
+          test -s tests/mines-smoke.mjs
+          test -s assets/minigames/ether-lock-atlas.webp
+          test -s tests/lock-smoke.mjs
+          test -s assets/minigames/runes-origines-compact.webp
+          test -s assets/minigames/minigame-emblems.webp
+          test -s tests/runes-smoke.mjs
+          test -f tests/booster-smoke.mjs
+          test -s tests/booster-reveal-smoke.mjs
+          test -s tests/booster-feedback-smoke.mjs
+          test -s tests/booster-opening-smoke.mjs
+          grep -q 'id="filter-open"' index.html
+          grep -q 'id="inspect-close"' index.html
+          grep -q 'id="game-picker"' index.html
+          grep -q 'id="booster-progress"' index.html
+          grep -q 'id="reveal-all"' index.html
+          grep -q 'src/booster.css' index.html
+          grep -q 'src/runes.css' index.html
+          grep -q 'src/lock.css' index.html
+          grep -q 'src/mines.css' index.html
+          grep -q 'src/shell.css' index.html
+          grep -q 'src/navigation.css' index.html
+          grep -q 'src/crafting.css' index.html
+          grep -q 'src/chromatic.css' index.html
+          grep -q 'id="reflets-art-preview"' index.html
+          grep -q 'src/reflets-preview.css' index.html
+          grep -q 'src/reflets-gallery.css' index.html
+          grep -q 'id="reflets-gallery-grid"' index.html
+          grep -q 'src/save-backup.css' index.html
+          grep -q 'id="backup-dialog"' index.html
+          grep -q 'data-finish="chromatic"' index.html
+          grep -q 'id="atelier-confirm"' index.html
+          grep -q 'src/alchemy.css' index.html
+          test -s assets/cards/veilleuse-de-nacre.webp
+          test -s assets/cards/veilleuse-de-nacre-thumb.webp
+          test -s assets/cards/sylve-eclaireuse.webp
+          test -s assets/cards/sylve-eclaireuse-thumb.webp
+          test -s assets/cards/golem-de-rouille.webp
+          test -s assets/cards/golem-de-rouille-thumb.webp
+          test -s assets/cards/floraison-cendree.webp
+          test -s assets/cards/floraison-cendree-thumb.webp
+          test -s assets/cards/epee-de-brume.webp
+          test -s assets/cards/epee-de-brume-thumb.webp
+          test -s assets/cards/feu-follet.webp
+          test -s assets/cards/feu-follet-thumb.webp
+          test -s assets/cards/archiviste-nocturne.webp
+          test -s assets/cards/archiviste-nocturne-thumb.webp
+          test -s assets/cards/cerf-des-lueurs.webp
+          test -s assets/cards/cerf-des-lueurs-thumb.webp
+          test -s assets/cards/meduse-d-ether.webp
+          test -s assets/cards/meduse-d-ether-thumb.webp
+          test -s assets/cards/lame-prismatique.webp
+          test -s assets/cards/lame-prismatique-thumb.webp
+          test -s assets/cards/chant-des-cendres.webp
+          test -s assets/cards/chant-des-cendres-thumb.webp
+          test -s assets/cards/gardienne-de-jade.webp
+          test -s assets/cards/gardienne-de-jade-thumb.webp
+          test -s assets/cards/roi-des-lucioles.webp
+          test -s assets/cards/roi-des-lucioles-thumb.webp
+          test -s assets/cards/horloge-du-neant.webp
+          test -s assets/cards/horloge-du-neant-thumb.webp
+          test -s assets/cards/dragon-de-cristal.webp
+          test -s assets/cards/dragon-de-cristal-thumb.webp
+          test -s assets/cards/oracle-des-marees.webp
+          test -s assets/cards/oracle-des-marees-thumb.webp
+          test -s assets/cards/pluie-astrale.webp
+          test -s assets/cards/pluie-astrale-thumb.webp
+          test -s assets/cards/lion-d-obsidienne.webp
+          test -s assets/cards/lion-d-obsidienne-thumb.webp
+          test -s assets/cards/eclipse-vivante.webp
+          test -s assets/cards/eclipse-vivante-thumb.webp
+          test -s assets/cards/reine-des-ronces.webp
+          test -s assets/cards/reine-des-ronces-thumb.webp
+          test -s assets/cards/coeur-du-colosse.webp
+          test -s assets/cards/coeur-du-colosse-thumb.webp
+          test -s assets/cards/astra-reine-fractale.webp
+          test -s assets/cards/astra-reine-fractale-thumb.webp
+          test -s assets/cards/vyrath-fleau-celeste.webp
+          test -s assets/cards/vyrath-fleau-celeste-thumb.webp
+          test -s assets/cards/derniere-etoile.webp
+          test -s assets/cards/derniere-etoile-thumb.webp
+          grep -q '  24: Object.freeze' src/card-art.js
+          node --check --input-type=module < src/main.js
+          node --check --input-type=module < src/save-backup.js
+          node --check --input-type=module < src/reflets-brises-catalog.js
+          node --check --input-type=module < src/au-dela-du-verre-catalog.js
+          node --check --input-type=module < src/au-dela-gallery.js
+          node --check --input-type=module < src/reflets-gallery.js
+          node --check --input-type=module < src/duplicate-rewards.js
+          node --check --input-type=module < src/codex.js
+          node --check --input-type=module < src/seasons.js
+          node --check --input-type=module < src/collection-milestones.js
+          node --check --input-type=module < src/trial-progress.js
+          node --check --input-type=module < src/trial-records.js
+          node --check --input-type=module < src/trial-challenges.js
+          node --check --input-type=module < src/trial-titles.js
+          node --check --input-type=module < src/expeditions.js
+          node --check --input-type=module < src/rune-rituals.js
+          node --check --input-type=module < src/ether-lock-puzzles.js
+          node --check --input-type=module < src/memory-rituals.js
+          node --check --input-type=module < src/excavation-sites.js
+          node --check --input-type=module < src/alchemy-rituals.js
+          node --experimental-default-type=module --test tests/save-backup.test.mjs
+          node --experimental-default-type=module --test tests/duplicate-rewards.test.mjs
+          node tests/save-backup-smoke.mjs
+          node tests/reflets-brises-smoke.mjs
+          node tests/au-dela-du-verre-smoke.mjs
+          node tests/au-dela-pilot-smoke.mjs
+          node tests/au-dela-gallery-smoke.mjs
+          node tests/au-dela-booster-smoke.mjs
+          node tests/reflets-pilot-preview-smoke.mjs
+          node tests/reflets-gallery-smoke.mjs
+          node tests/reflets-booster-smoke.mjs
+          node tests/booster-smoke.mjs
+          node tests/booster-variety-smoke.mjs
+          node tests/booster-reveal-smoke.mjs
+          node tests/booster-feedback-smoke.mjs
+          node tests/booster-opening-smoke.mjs
+          node tests/booster-packaging-smoke.mjs
+          node tests/booster-artworks-smoke.mjs
+          node tests/runes-smoke.mjs
+          node tests/rune-rituals-smoke.mjs
+          node tests/memory-smoke.mjs
+          node tests/memory-rituals-smoke.mjs
+          node tests/lock-smoke.mjs
+          node tests/ether-lock-puzzles-smoke.mjs
+          node tests/mines-smoke.mjs
+          node tests/excavation-sites-smoke.mjs
+          node tests/alchemy-smoke.mjs
+          node tests/alchemy-rituals-smoke.mjs
+          node tests/interface-smoke.mjs
+          node tests/navigation-smoke.mjs
+          node tests/crafting-smoke.mjs
+          node tests/chromatic-smoke.mjs
+          node tests/codex-smoke.mjs
+          node tests/codex-responsive-smoke.mjs
+          node tests/collection-milestones-smoke.mjs
+          node tests/trial-progress-smoke.mjs
+          node tests/mastery-economy-smoke.mjs
+          node tests/trial-records-smoke.mjs
+          node tests/trial-challenges-smoke.mjs
+          node tests/trial-titles-smoke.mjs
+          node tests/expedition-smoke.mjs
+          node tests/finale-smoke.mjs
+          node --check --input-type=module < src/crafting.js
+          node --check --input-type=module < src/data.js
+          node --check --input-type=module < src/art.js
+          node --check --input-type=module < src/card-art.js
+          node --check --input-type=module < src/scenery.js
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload static website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+      # GitHub occasionally reports 0 artifacts immediately after a
+      # successful upload. Give the Actions artifact index time to catch up.
+      - name: Let GitHub index the Pages archive
+        run: sleep 12
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
