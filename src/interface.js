@@ -15,7 +15,8 @@ const state={tab:'play',screen:'home',pack:0,coins:300,dust:0,owned:new Set(),op
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const heading=(t,back=false)=>'<div class="heading">'+(back?'<button class="back" data-go="back" aria-label="Retour">‹</button>':'')+'<h1>'+safe(t)+'</h1></div>';
 const button=(t,a,cls='btn')=>'<button class="'+cls+'" data-go="'+a+'">'+safe(t)+'</button>';
-const tile=(t,sub,img,a)=>'<button class="tile" data-go="'+a+'"><img src="'+img+'" alt=""><strong>'+safe(t)+'</strong><small>'+safe(sub)+'</small><i aria-hidden="true">›</i></button>';
+const tileIcons={trials:'jouer',expeditions:'expeditions',circuits:'circuits',confrontations:'jouer','trial:0':'astral','trial:1':'codex','trial:2':'verrou','trial:3':'recherche','trial:4':'potion','catalog:0':'collection','catalog:1':'collection','catalog:2':'collection'};
+const tile=(t,sub,img,a)=>'<button class="tile" data-go="'+a+'"><img src="'+img+'" alt="">'+(tileIcons[a]?'<img class="tile-emblem" src="./assets/ui-v2/hd/icons/'+tileIcons[a]+'.png" alt="">':'')+'<span class="tile-copy"><strong>'+safe(t)+'</strong><small>'+safe(sub)+'</small></span><i aria-hidden="true">›</i></button>';
 const hero=(title,img)=>'<div class="hero"><img src="'+img+'" alt=""><h2>'+safe(title)+'</h2></div>';
 const switcher=(options,value,action)=>'<div class="tabs">'+options.map(([k,t])=>'<button data-go="'+action+':'+k+'" aria-pressed="'+(value===k)+'">'+safe(t)+'</button>').join('')+'</div>';
 const card=(c,show=false)=>'<button class="card '+(!state.owned.has(c.id)&&!show?'missing':'')+'" data-rarity="'+c.rarity+'" data-go="inspect:'+c.id+'"><span>'+safe(c.name)+'</span><img src="'+(CARD_ART[c.id]?.thumbnail||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><small>'+safe(RARITIES[c.rarity]?.label||c.rarity)+'</small></button>';
@@ -23,7 +24,7 @@ function modal(title,body){if(dialog.open)dialog.close();$('#modal-content').inn
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 function render(){
 $('#coins').textContent=state.coins;$('#dust').textContent=state.dust;
-nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?'aria-current="page"':'')+'><span class="navIcon" style="background-position:'+i*100/3+'% 0" aria-hidden="true"></span>'+t+'</button>').join('');
+nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?'aria-current="page"':'')+'><img class="navIcon" src="./assets/ui-v2/hd/icons/'+['jouer','boosters','collection','succes'][i]+'.png" alt="">'+t+'</button>').join('');
 let s='';
 if(state.tab==='play'){
  if(state.screen==='home')s=heading('Les Épreuves')+'<p class="hint">Les Marches de Verre · Saison I</p><div class="tiles">'+tile('Épreuves des Arcanes','Cinq mini-jeux',mini+'aventure.webp','trials')+tile('Expéditions','Explorer les Marches de Verre',mini+'expeditions.webp','expeditions')+tile('Circuits','Enchaîner les épreuves',mini+'circuits.webp','circuits')+tile('Confrontations','Éveiller la puissance des cartes',mini+'confrontations-arena.svg','confrontations')+'</div>';

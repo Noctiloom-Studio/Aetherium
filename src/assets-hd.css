@@ -1,0 +1,26 @@
+/* Sprites HD individuels : aucun redimensionnement destructif des fichiers. */
+#nav .navIcon{background:none!important;display:block;width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 2px #100a18);max-width:100%}
+#nav button:not([aria-current=page]) .navIcon{filter:saturate(.75) brightness(.9)}
+.hud-icon{background-size:contain;background-position:center;background-repeat:no-repeat}
+.hud-profile{background-image:url('../assets/ui-v2/hd/icons/profil.png')}
+.hud-coins{background-image:url('../assets/ui-v2/hd/icons/couronne.png')}
+.hud-shards{background-image:url('../assets/ui-v2/hd/icons/eclat.png')}
+button.secondary:not(.back),.tabs button,.pager button{border-image-source:url('../assets/ui-v2/hd/ui/secondaire.png');border-image-slice:39 72 fill;border-image-width:12px 22px;background:none}
+button.secondary:active,.tabs button:active,.pager button:active{border-image-source:url('../assets/ui-v2/hd/ui/secondaire-actif.png')}
+button.secondary:disabled{border-image-source:url('../assets/ui-v2/hd/ui/desactive.png')}
+.tabs button[aria-pressed=true]{border-image:none;border:1px solid #e6ba76;background:linear-gradient(#f2cc89,#ab713a)}
+.back,.arrow{font-size:0;background:transparent center/contain no-repeat;border:0;box-shadow:none}
+.back,.arrow[data-go='pack:-1']{background-image:url('../assets/ui-v2/hd/ui/fleche-gauche.png')}
+.arrow[data-go='pack:1']{background-image:url('../assets/ui-v2/hd/ui/fleche-droite.png')}
+.back{width:40px;height:40px}
+.heading:after{height:11px;bottom:-4px;left:30%;right:30%;background:url('../assets/ui-v2/hd/ui/barre-ornement.png') center/contain no-repeat;pointer-events:none}
+.heading{margin-bottom:3px}
+.tile .tile-emblem{position:relative;inset:auto;width:38px;height:38px;object-fit:contain;z-index:auto;flex:none;filter:drop-shadow(0 2px 3px #000b)}
+.tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+.tile-copy{display:flex;flex-direction:column;min-width:0}
+.tile-copy strong{line-height:1.15}
+#modal-content:before,#modal-content:after{background-image:none}
+dialog{border:12px solid transparent;border-image:url('../assets/ui-v2/hd/ui/modale.png') 95 100 fill;border-image-width:35px 36px;background:transparent;box-shadow:0 10px 45px #000b}
+#modal-content{position:relative}
+@media(max-height:680px){#nav .navIcon{width:30px;height:30px}.back{width:34px;height:34px}.tile .tile-emblem{width:30px;height:30px}}
+@media(max-height:520px){#nav .navIcon{width:24px;height:24px}.tile .tile-emblem{width:24px;height:24px}.back{width:30px;height:30px}}

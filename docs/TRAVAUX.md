@@ -11,3 +11,5 @@
 - Les travaux et résultats de la version publique restent documentés sur main.
 
 - 01/12/2026 : habillage du HUD, boutons, onglets, modales, navigation, cartes et fenêtres. Trois sprites web supplémentaires extraits des planches originales et vérifiés par empreinte Git (profil/ressources, bouton secondaire et ornement de cadre). Les originaux HD de 80 éléments sont préparés séparément mais non transférés dans le dépôt. Aucun changement de sauvegarde. Recette navigateur encore à faire.
+
+- 01/12/2026 : archivage des 80 PNG HD originaux, empreintes vérifiées individuellement ; manifeste d’assets et intégration des icônes de navigation, ressources, tuiles, flèches et composants secondaires. Aucun changement de sauvegarde. Recette navigateur non réalisée.

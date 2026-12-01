@@ -1,0 +1,405 @@
+{
+  "description": "Kit graphique original Aetherium — Noctiloom Studio",
+  "assets": [
+    {
+      "path": "effects/chargement.png",
+      "gitBlob": "60c790fbdf519ee37f1659ff170a50c29ba063ca",
+      "bytes": 67643
+    },
+    {
+      "path": "effects/coffre-ferme.png",
+      "gitBlob": "b0cda0e46ec691771620caf9c76c2e756e67f657",
+      "bytes": 130016
+    },
+    {
+      "path": "effects/coffre-ouvert.png",
+      "gitBlob": "982179c8587ad06a614821e62f937e1ff99556af",
+      "bytes": 167014
+    },
+    {
+      "path": "effects/couronne-face.png",
+      "gitBlob": "687c62b3be0876233a195cf8e02d97a2ddd7daa6",
+      "bytes": 43516
+    },
+    {
+      "path": "effects/couronne-inclinee.png",
+      "gitBlob": "5ce6bca4f4a8b8799b5d7b919fce3f95dc45058e",
+      "bytes": 40928
+    },
+    {
+      "path": "effects/couronnes-pile.png",
+      "gitBlob": "5c9db3b3a2d361b60a68221f2f82873fa3e31222",
+      "bytes": 98655
+    },
+    {
+      "path": "effects/cristaux.png",
+      "gitBlob": "fec06c53714df8c1592a19020fedc93ca8e4b4bd",
+      "bytes": 88009
+    },
+    {
+      "path": "effects/eclat-1.png",
+      "gitBlob": "530c7f6a772369fe3a534e989f4f1c2a304668be",
+      "bytes": 32682
+    },
+    {
+      "path": "effects/eclat-2.png",
+      "gitBlob": "8e2106cf96aa23b7d19dc3b772f0c160ca6295e0",
+      "bytes": 24529
+    },
+    {
+      "path": "effects/eclat-3.png",
+      "gitBlob": "e5c04be954f06c692e61e9cf68a2fa25fa1d07b2",
+      "bytes": 19734
+    },
+    {
+      "path": "effects/eclat-4.png",
+      "gitBlob": "c028772c39247387fb6ab1654aa00cfb4030947c",
+      "bytes": 18093
+    },
+    {
+      "path": "effects/energie-bleue.png",
+      "gitBlob": "68bc5dc6f82eb7358a986ce9d49503b5ff01cabc",
+      "bytes": 90601
+    },
+    {
+      "path": "effects/etincelle.png",
+      "gitBlob": "863279d3b66a1c1915f79696f06f1f7939b8b491",
+      "bytes": 82244
+    },
+    {
+      "path": "effects/etoile-lumiere.png",
+      "gitBlob": "c6ae7c121c1a9bcc29ed340ad2fcdcd0816405b7",
+      "bytes": 71522
+    },
+    {
+      "path": "effects/particules.png",
+      "gitBlob": "c4f24fa21dc386dec99b3cadfad0b4a47e99fb0a",
+      "bytes": 22370
+    },
+    {
+      "path": "effects/pastille-or.png",
+      "gitBlob": "8c0988516543d92f1757b68745a98c774d29473a",
+      "bytes": 32036
+    },
+    {
+      "path": "effects/pastille.png",
+      "gitBlob": "fb7ad59fe9d67dc679bf68f50cc86025d649eb57",
+      "bytes": 22837
+    },
+    {
+      "path": "effects/portail.png",
+      "gitBlob": "6d5be7472f17f712d52f979b7fb9640bde069be8",
+      "bytes": 110342
+    },
+    {
+      "path": "effects/recompense.png",
+      "gitBlob": "caf8e451744af842fa4720592bfcd1832c2a1c90",
+      "bytes": 174841
+    },
+    {
+      "path": "effects/ticket.png",
+      "gitBlob": "69d234d2e84c211fb2f57966ac8213c467798248",
+      "bytes": 159617
+    },
+    {
+      "path": "icons/accueil.png",
+      "gitBlob": "8f693c3a7deb9964f0f91c704db31b74fb2a3e90",
+      "bytes": 115441
+    },
+    {
+      "path": "icons/astral.png",
+      "gitBlob": "b8a3cf5cc67ede90495f1388b8c52cf415ac0dcd",
+      "bytes": 82928
+    },
+    {
+      "path": "icons/bas.png",
+      "gitBlob": "7370706c32d856d148244dd0a8e861d2944f4df1",
+      "bytes": 67150
+    },
+    {
+      "path": "icons/boosters.png",
+      "gitBlob": "19a933965e106670ffafc6099914a5d029244caf",
+      "bytes": 111845
+    },
+    {
+      "path": "icons/circuits.png",
+      "gitBlob": "38682827268de54f0b28c88c2b115f1720dbf3e6",
+      "bytes": 89079
+    },
+    {
+      "path": "icons/codex.png",
+      "gitBlob": "9e6d99672625a1a7199127e96140693a75ce801a",
+      "bytes": 121904
+    },
+    {
+      "path": "icons/coffre.png",
+      "gitBlob": "4305ebe2999359f835f227c76b33955ea461a6fd",
+      "bytes": 125912
+    },
+    {
+      "path": "icons/collection.png",
+      "gitBlob": "209391d98eafc048e5e8f397688b5223e56f1792",
+      "bytes": 124861
+    },
+    {
+      "path": "icons/couronne.png",
+      "gitBlob": "02af262c9bc80f938b11d9d6907a0a436dc86c2c",
+      "bytes": 133708
+    },
+    {
+      "path": "icons/deverrouille.png",
+      "gitBlob": "e268a574b5dcb29c2e08f096d514b9f307a22344",
+      "bytes": 107297
+    },
+    {
+      "path": "icons/eclat.png",
+      "gitBlob": "844fb6c7e10585a260cfc7e98e7d79a30a7beea4",
+      "bytes": 92127
+    },
+    {
+      "path": "icons/energie.png",
+      "gitBlob": "2f93bdd7c674adb5ed2187aa14d14c7bfba30056",
+      "bytes": 102020
+    },
+    {
+      "path": "icons/etoile.png",
+      "gitBlob": "f0ddd696e48eb194649202cc39893aab063cd896",
+      "bytes": 89610
+    },
+    {
+      "path": "icons/expeditions.png",
+      "gitBlob": "78c2b432ba3d21af3087a7a43b3a87d34ed85ea4",
+      "bytes": 117303
+    },
+    {
+      "path": "icons/filtre.png",
+      "gitBlob": "13179060093d61867cd91d39bbf7f7b141b94b15",
+      "bytes": 80034
+    },
+    {
+      "path": "icons/forge.png",
+      "gitBlob": "5d87cc1f6809e3b89bba49f0d0cbcaab0e496806",
+      "bytes": 102649
+    },
+    {
+      "path": "icons/haut.png",
+      "gitBlob": "bbda7c175a85e8fd50e9d019099c1ecda36d7da0",
+      "bytes": 68518
+    },
+    {
+      "path": "icons/info.png",
+      "gitBlob": "370852436fd471c9c17ce8a3035e921115588403",
+      "bytes": 113973
+    },
+    {
+      "path": "icons/jouer.png",
+      "gitBlob": "d6e043a06d72be4a16734ef5a59713ea4b100969",
+      "bytes": 118562
+    },
+    {
+      "path": "icons/messages.png",
+      "gitBlob": "ed9320d6a13d4249fb8f6b92104184604740413b",
+      "bytes": 110784
+    },
+    {
+      "path": "icons/parametres.png",
+      "gitBlob": "046b12bc2a66093f8ed4e416f38c6352f6fef5c6",
+      "bytes": 122109
+    },
+    {
+      "path": "icons/parchemin.png",
+      "gitBlob": "238f36a8b2c74d3c5c8efb6fb7ca7cd582c1c170",
+      "bytes": 128079
+    },
+    {
+      "path": "icons/potion.png",
+      "gitBlob": "25a010d69f0a8660b7f815c6fdf72398a3521e1a",
+      "bytes": 127266
+    },
+    {
+      "path": "icons/precedent.png",
+      "gitBlob": "4ce70ef57a3fcbd68766940458bc5a2b11e00184",
+      "bytes": 59217
+    },
+    {
+      "path": "icons/profil.png",
+      "gitBlob": "9040decaa88d8833ab58112df081a5a0ff233a19",
+      "bytes": 132618
+    },
+    {
+      "path": "icons/recherche.png",
+      "gitBlob": "7a0437c55e8f0882e49aa5b80b79bc2f47002d1e",
+      "bytes": 99632
+    },
+    {
+      "path": "icons/succes.png",
+      "gitBlob": "0deed9e01aa79743a875afe7bfc6f740132976f6",
+      "bytes": 141152
+    },
+    {
+      "path": "icons/suivant.png",
+      "gitBlob": "a69d892cb6623151e23a7010b5142f61bc222cf8",
+      "bytes": 58794
+    },
+    {
+      "path": "icons/temps.png",
+      "gitBlob": "ca4d04336bc18dc234c74edbed56365b3c58cb37",
+      "bytes": 129306
+    },
+    {
+      "path": "icons/tri.png",
+      "gitBlob": "4f4d4548bd0463551a01cefd5ac0ff80515d19d6",
+      "bytes": 79440
+    },
+    {
+      "path": "icons/validation.png",
+      "gitBlob": "f64215de1b14bf89cb635f4b5d4b33a3ca82b573",
+      "bytes": 120241
+    },
+    {
+      "path": "icons/verrou.png",
+      "gitBlob": "2c7c5587416060e78f2a1e3defe2f6fa506b9414",
+      "bytes": 114986
+    },
+    {
+      "path": "ui/badge.png",
+      "gitBlob": "8594c39cb2733bf724785f622c292740e917ad91",
+      "bytes": 36764
+    },
+    {
+      "path": "ui/barre-ornement.png",
+      "gitBlob": "93a519014214f96643442774577f8add58f91022",
+      "bytes": 35254
+    },
+    {
+      "path": "ui/cadre-argent.png",
+      "gitBlob": "5900302700ab197bc48f6fd2f3ed40dbad450dd5",
+      "bytes": 89859
+    },
+    {
+      "path": "ui/cadre-bleu.png",
+      "gitBlob": "76a9831b5fc7f6bc5ba3b5c04ee1d11266a07ac3",
+      "bytes": 106273
+    },
+    {
+      "path": "ui/cadre-violet.png",
+      "gitBlob": "9531c7de8ed143422973da3af37cb7ae3c3711a5",
+      "bytes": 119912
+    },
+    {
+      "path": "ui/desactive.png",
+      "gitBlob": "7cd703509c6c39f3ad9dae3cc3797adfc258f443",
+      "bytes": 110643
+    },
+    {
+      "path": "ui/dos-concept.png",
+      "gitBlob": "e3edd8982d26c2c4a8a2144dbffecd611fe178bf",
+      "bytes": 216314
+    },
+    {
+      "path": "ui/fleche-droite.png",
+      "gitBlob": "4bbf6dbcebbcf6388355ebf9a85ec7cbd34e0688",
+      "bytes": 40681
+    },
+    {
+      "path": "ui/fleche-gauche.png",
+      "gitBlob": "6868dc58d64996c579cb05debf20adc76cc80343",
+      "bytes": 40624
+    },
+    {
+      "path": "ui/losange.png",
+      "gitBlob": "4bcdff36bbff7e6ceefd6788d47fb358a871ff06",
+      "bytes": 20299
+    },
+    {
+      "path": "ui/modale.png",
+      "gitBlob": "c4cf6749f232aa03dc5980322416ed5d9934869b",
+      "bytes": 302908
+    },
+    {
+      "path": "ui/onglet-actif.png",
+      "gitBlob": "0b2a937c74eea29e5b0948512f6b8bc23b633f9d",
+      "bytes": 73994
+    },
+    {
+      "path": "ui/onglet-inactif.png",
+      "gitBlob": "efbd9d25f00a180d0f9b37f88685aa0501e011db",
+      "bytes": 58954
+    },
+    {
+      "path": "ui/panneau-carre.png",
+      "gitBlob": "cd11b0ee932acf4f99ff1eab3e730cb8b39430c0",
+      "bytes": 90820
+    },
+    {
+      "path": "ui/panneau-compact.png",
+      "gitBlob": "5254c641bac18915a04aed5cbd2201389f62db25",
+      "bytes": 80756
+    },
+    {
+      "path": "ui/panneau-large.png",
+      "gitBlob": "4a5f2a09d8e402fd477d10a8fe387cb0a13a806b",
+      "bytes": 223522
+    },
+    {
+      "path": "ui/panneau-portrait.png",
+      "gitBlob": "9049d1679c18b324bc5ffe166ae35ab9c7aff940",
+      "bytes": 259242
+    },
+    {
+      "path": "ui/pilule-active.png",
+      "gitBlob": "a9952d35b2ce8801b93517cd210ac3b556b80a47",
+      "bytes": 52108
+    },
+    {
+      "path": "ui/pilule-inactive.png",
+      "gitBlob": "d45fd8f880f9df5a3ae1bfb68ce86244fbeb1dd6",
+      "bytes": 45249
+    },
+    {
+      "path": "ui/principal-actif.png",
+      "gitBlob": "91bfd909e7007ed6186023208422ee106da874ae",
+      "bytes": 192955
+    },
+    {
+      "path": "ui/principal.png",
+      "gitBlob": "808a3b1192a279474a8d91ae7b5f9dd15eb67144",
+      "bytes": 184281
+    },
+    {
+      "path": "ui/progression-exemple.png",
+      "gitBlob": "abbe83ea856f54c5292d1c8ec7f53651ff2b6868",
+      "bytes": 156673
+    },
+    {
+      "path": "ui/progression-fond.png",
+      "gitBlob": "efe4e1377d213fd8dc5cccf10b0974a7d0cd3f11",
+      "bytes": 142931
+    },
+    {
+      "path": "ui/rond-actif.png",
+      "gitBlob": "937cd86ab861493209cc9afe5e00a8fde59f835f",
+      "bytes": 70290
+    },
+    {
+      "path": "ui/rond.png",
+      "gitBlob": "a9038951f18e32088bf22370d4bd57570ef34b48",
+      "bytes": 69177
+    },
+    {
+      "path": "ui/secondaire-actif.png",
+      "gitBlob": "7ab503fde891a417d08dedc9bad285debf985ef0",
+      "bytes": 124354
+    },
+    {
+      "path": "ui/secondaire.png",
+      "gitBlob": "f43f943421da03943a967010b4b8b71bca100db0",
+      "bytes": 117058
+    },
+    {
+      "path": "ui/separateur-vertical.png",
+      "gitBlob": "686ee6e17e8de23fb7ec5b06112d8becda90173a",
+      "bytes": 155552
+    }
+  ]
+}
