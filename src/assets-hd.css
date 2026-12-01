@@ -1,26 +1,204 @@
-/* Sprites HD individuels : aucun redimensionnement destructif des fichiers. */
-#nav .navIcon{background:none!important;display:block;width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 2px #100a18);max-width:100%}
-#nav button:not([aria-current=page]) .navIcon{filter:saturate(.75) brightness(.9)}
-.hud-icon{background-size:contain;background-position:center;background-repeat:no-repeat}
-.hud-profile{background-image:url('../assets/ui-v2/hd/icons/profil.png')}
-.hud-coins{background-image:url('../assets/ui-v2/hd/icons/couronne.png')}
-.hud-shards{background-image:url('../assets/ui-v2/hd/icons/eclat.png')}
-button.secondary:not(.back),.tabs button,.pager button{border-image-source:url('../assets/ui-v2/hd/ui/secondaire.png');border-image-slice:39 72 fill;border-image-width:12px 22px;background:none}
-button.secondary:active,.tabs button:active,.pager button:active{border-image-source:url('../assets/ui-v2/hd/ui/secondaire-actif.png')}
-button.secondary:disabled{border-image-source:url('../assets/ui-v2/hd/ui/desactive.png')}
-.tabs button[aria-pressed=true]{border-image:none;border:1px solid #e6ba76;background:linear-gradient(#f2cc89,#ab713a)}
-.back,.arrow{font-size:0;background:transparent center/contain no-repeat;border:0;box-shadow:none}
-.back,.arrow[data-go='pack:-1']{background-image:url('../assets/ui-v2/hd/ui/fleche-gauche.png')}
-.arrow[data-go='pack:1']{background-image:url('../assets/ui-v2/hd/ui/fleche-droite.png')}
-.back{width:40px;height:40px}
-.heading:after{height:11px;bottom:-4px;left:30%;right:30%;background:url('../assets/ui-v2/hd/ui/barre-ornement.png') center/contain no-repeat;pointer-events:none}
-.heading{margin-bottom:3px}
-.tile .tile-emblem{position:relative;inset:auto;width:38px;height:38px;object-fit:contain;z-index:auto;flex:none;filter:drop-shadow(0 2px 3px #000b)}
-.tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
-.tile-copy{display:flex;flex-direction:column;min-width:0}
-.tile-copy strong{line-height:1.15}
-#modal-content:before,#modal-content:after{background-image:none}
-dialog{border:12px solid transparent;border-image:url('../assets/ui-v2/hd/ui/modale.png') 95 100 fill;border-image-width:35px 36px;background:transparent;box-shadow:0 10px 45px #000b}
-#modal-content{position:relative}
-@media(max-height:680px){#nav .navIcon{width:30px;height:30px}.back{width:34px;height:34px}.tile .tile-emblem{width:30px;height:30px}}
-@media(max-height:520px){#nav .navIcon{width:24px;height:24px}.tile .tile-emblem{width:24px;height:24px}.back{width:30px;height:30px}}
+/* Aetherium — Socle graphique commun.
+ * Chargé après interface.css et graphic-skin.css.
+ * Les sprites HD restent intacts ; seuls les centres extensibles des cadres
+ * sont étirés par border-image. Les textes et les états restent en HTML.
+ */
+:root {
+  --ui-or: #f0c77e;
+  --ui-or-clair: #ffe5b1;
+  --ui-or-sombre: #987047;
+  --ui-nuit: #171322;
+  --ui-panneau: #2b2038;
+  --ui-texte: #f6e8d4;
+  --ui-secondaire: #d7c6db;
+  --ui-gap: 8px;
+  --ui-action: 44px;
+  --ui-nav-icon: 38px;
+  --ui-nav-height: 65px;
+  --ui-embleme: 38px;
+  --ui-focus: #ffe5ae;
+  --ui-cadre: 10px;
+}
+
+/* Composition portrait : le HUD et le menu occupent leurs propres lignes. */
+.shell { width: min(100%, 480px); grid-template-rows: auto minmax(0, 1fr) auto; }
+.stage { gap: var(--ui-gap); min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.stage > * { min-width: 0; }
+.heading { min-height: var(--ui-action); margin-bottom: 4px; padding: 2px 0 7px; }
+.heading h1 { font-size: clamp(18px, 5vw, 25px); padding-inline: var(--ui-action); overflow-wrap: anywhere; }
+.heading:after {
+  height: 12px; bottom: -5px; left: 18%; right: 18%;
+  background: url('../assets/ui-v2/hd/ui/barre-ornement.png') center/contain no-repeat;
+  pointer-events: none;
+}
+.hint { color: var(--ui-secondaire); }
+
+/* HUD : profil illustré et ressources réellement disponibles, sans valeur fictive ajoutée. */
+.hud {
+  min-width: 0; gap: 7px; padding: 6px 9px;
+  background: linear-gradient(180deg, #36283e, #1d1528);
+  border-bottom: 1px solid var(--ui-or-sombre);
+}
+.profile { width: 42px; height: 42px; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.hud-icon { background-size: contain; background-position: center; background-repeat: no-repeat; }
+.hud-profile { width: 100%; height: 100%; background-image: url('../assets/ui-v2/hd/icons/profil.png'); }
+.hud-coins { background-image: url('../assets/ui-v2/hd/icons/couronne.png'); }
+.hud-shards { background-image: url('../assets/ui-v2/hd/icons/eclat.png'); }
+.brand { min-width: 0; font-size: clamp(11px, 3vw, 16px); letter-spacing: 1px; }
+.brand small { font-size: 10px; white-space: normal; }
+.wallet { flex: 0 0 auto; gap: 4px; }
+.wallet span {
+  min-width: 0; min-height: 30px; gap: 3px; padding: 2px 6px 2px 3px;
+  border: 1px solid var(--ui-or-sombre); border-radius: 4px;
+  background: linear-gradient(#2c2038, #130e20);
+}
+.wallet b { font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* Navigation : quatre destinations réelles, un état actif doré, icônes non étirées. */
+#nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 5px 6px;
+  background: linear-gradient(#302338, #1c1425); border-top-color: var(--ui-or-sombre);
+}
+#nav button {
+  min-width: 0; min-height: var(--ui-nav-height); gap: 2px; padding: 3px 1px;
+  border-radius: 6px; border: 1px solid transparent; line-height: 1.15;
+  color: var(--ui-secondaire);
+}
+#nav .navIcon {
+  background: none !important; display: block; width: var(--ui-nav-icon); height: var(--ui-nav-icon);
+  object-fit: contain; max-width: 100%; flex: none;
+  filter: drop-shadow(0 2px 2px #100a18);
+}
+#nav button:not([aria-current=page]) .navIcon { filter: brightness(.92) saturate(.85); }
+#nav button[aria-current=page] {
+  background: radial-gradient(ellipse at 50% 20%, #8d6040, #3c2841 70%, #251b32);
+  border-color: var(--ui-or); color: var(--ui-or-clair);
+  box-shadow: inset 0 0 0 1px #e6ba792d, 0 1px 5px #0005;
+}
+#nav button[aria-current=page]:before { top: -5px; height: 2px; width: 62%; }
+#nav button[aria-current=page] .navIcon { filter: drop-shadow(0 1px 4px #f4c77866); }
+
+/* Actions : l'or reste réservé à l'action principale, le violet aux autres. */
+.btn, button.secondary:not(.back), .tabs button, .pager button {
+  min-height: var(--ui-action); line-height: 1.2; text-align: center;
+  font-weight: 600; overflow-wrap: anywhere;
+}
+.btn {
+  border-radius: 6px; border: 1px solid var(--ui-or-clair);
+  background: linear-gradient(#ffe5ab, #edb85e 30%, #d89c47 76%, #a66c31);
+  color: #281a1c; box-shadow: inset 0 0 0 2px #9b653b66, inset 0 1px #fff3d4, 0 3px 6px #0007;
+}
+button.secondary:not(.back), .tabs button, .pager button {
+  border: var(--ui-cadre) solid transparent; border-radius: 0;
+  border-image: url('../assets/ui-v2/hd/ui/secondaire.png') 30% 14% fill stretch;
+  border-image-width: 10px 19px;
+  background: none; color: var(--ui-texte); box-shadow: none; padding: 3px 6px;
+}
+button.secondary:not(.back):active:not(:disabled), .pager button:active:not(:disabled) {
+  border-image-source: url('../assets/ui-v2/hd/ui/secondaire-actif.png');
+}
+button.secondary:not(.back):disabled, .pager button:disabled {
+  border-image-source: url('../assets/ui-v2/hd/ui/desactive.png'); opacity: .8;
+}
+.btn:disabled { filter: grayscale(.85); opacity: .72; }
+.tabs { gap: 4px; }
+.tabs button { flex: 1; min-width: 0; font: 600 12px/1.15 system-ui; padding: 1px 3px; }
+.tabs button[aria-pressed=false] {
+  border-image-source: url('../assets/ui-v2/hd/ui/onglet-inactif.png');
+  border-image-slice: 28% 22% fill;
+  border-image-width: 11px 15px;
+}
+.tabs button[aria-pressed=true] {
+  border: var(--ui-cadre) solid transparent;
+  border-image: url('../assets/ui-v2/hd/ui/onglet-actif.png') 28% 22% fill stretch;
+  border-image-width: 11px 15px;
+  border-radius: 0; background: none; color: var(--ui-or-clair); box-shadow: none;
+}
+.back, .arrow {
+  font-size: 0; background: transparent center/contain no-repeat;
+  border: 0; box-shadow: none; width: var(--ui-action); height: var(--ui-action);
+}
+.back, .arrow[data-go='pack:-1'] { background-image: url('../assets/ui-v2/hd/ui/fleche-gauche.png'); }
+.arrow[data-go='pack:1'] { background-image: url('../assets/ui-v2/hd/ui/fleche-droite.png'); }
+.carousel { grid-template-columns: var(--ui-action) minmax(0, 1fr) var(--ui-action); }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.btn:focus-visible { outline-color: #3a2434; }
+
+/* Tuiles et panneaux réutilisables : illustrations en cover, icônes en contain. */
+.tiles { gap: var(--ui-gap); }
+.tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; padding: 6px 29px 6px 9px; }
+.tile .tile-emblem {
+  position: relative; inset: auto; width: var(--ui-embleme); height: var(--ui-embleme);
+  object-fit: contain; z-index: auto; flex: none; filter: drop-shadow(0 2px 3px #000b);
+}
+.tile-copy { display: flex; flex-direction: column; min-width: 0; }
+.tile-copy strong { font-size: clamp(14px, 3.8vw, 18px); line-height: 1.16; overflow-wrap: anywhere; }
+.tile i { width: 17px; right: 7px; color: var(--ui-or-clair); }
+.tile:after { background: linear-gradient(90deg, #140e1ce8, #160f20af 35%, #160f2033 76%), linear-gradient(0deg,#100b1b66,transparent 58%); }
+.panel {
+  background: linear-gradient(145deg, #392941, #261c32);
+  border: 1px solid var(--ui-or-sombre); box-shadow: inset 0 0 0 2px #140f1c66;
+  border-radius: 5px; padding: 10px;
+}
+.entry { border-color: #d4ae77; background: linear-gradient(#f2dcb8, #d9b78c); color: #352439; }
+.entry b { white-space: normal; text-align: right; }
+.progress { height: 9px; border-color: var(--ui-or-sombre); background: #160f22; }
+.progress i { background: linear-gradient(#ffe2a1, #b8813e); }
+
+/* Fenêtres : cadre HD extensible, contenu au premier plan, bouton de fermeture indépendant. */
+#modal-content:before, #modal-content:after { background-image: none; }
+dialog {
+  width: min(calc(100% - 24px), 420px); max-height: calc(100% - 28px);
+  border: 12px solid transparent;
+  border-image: url('../assets/ui-v2/hd/ui/modale.png') 22% 23% fill stretch;
+  border-image-width: 32px 32px;
+  background: linear-gradient(#33223f, #24182f); background-clip: padding-box;
+  box-shadow: 0 12px 45px #000b; padding: 20px 12px 12px;
+}
+dialog::backdrop { background: #090610d1; }
+#modal-content { position: relative; min-width: 0; }
+dialog h2 { font-size: 21px; color: var(--ui-or-clair); padding-inline: 25px; overflow-wrap: anywhere; }
+.close {
+  z-index: 1; width: 34px; height: 34px; top: 0; right: 0;
+  border: 1px solid var(--ui-or-sombre); border-radius: 5px;
+  background: #281b36; color: var(--ui-or-clair); font-size: 22px;
+}
+dialog .btn, dialog .secondary { width: 100%; }
+.rewards { gap: 6px; }
+.rewards .card { min-height: 0; }
+.inspect { max-height: min(35dvh, 300px); object-fit: contain; }
+
+@media (min-width: 700px) {
+  .shell { width: min(540px, calc(100dvh * .65)); height: calc(100dvh - 24px); max-height: 960px; }
+}
+@media (max-height: 680px) {
+  :root { --ui-gap: 5px; --ui-action: 36px; --ui-nav-icon: 30px; --ui-nav-height: 53px; --ui-embleme: 30px; --ui-cadre: 8px; }
+  .hud { padding: 4px 8px; gap: 5px; }
+  .profile { width: 34px; height: 34px; }
+  .heading { padding-bottom: 4px; min-height: 36px; }
+  .heading h1 { font-size: 18px; }
+  .wallet span { min-height: 26px; }
+  .panel { padding: 7px; }
+  .tile-copy strong { font-size: 14px; }
+  .tabs button { font-size: 11px; }
+}
+@media (max-width: 350px) {
+  .brand { font-size: 10px; letter-spacing: .3px; }
+  .brand small { display: none; }
+  .wallet { gap: 2px; }
+  .wallet span { padding-inline: 2px; }
+  .wallet .hud-icon { width: 18px; height: 18px; }
+  .wallet b { font-size: 10px; }
+}
+@media (max-height: 520px) {
+  :root { --ui-gap: 4px; --ui-action: 32px; --ui-nav-icon: 24px; --ui-nav-height: 44px; --ui-embleme: 24px; }
+  .heading { min-height: 32px; }
+  .heading h1 { font-size: 16px; }
+  .profile { width: 28px; height: 28px; }
+  #nav button { font-size: 10px; }
+  .stage > .tiles { min-height: 150px; }
+  .stage > .cards { min-height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile, .btn, .card, #nav button { transition: none; }
+}
