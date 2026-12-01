@@ -916,7 +916,7 @@ if(a==='collectionApply'){collectionQuery=$('#collection-query').value;collectio
 if(a==='collectionReset'){resetCollectionFilters();if(dialog.open)dialog.close();render();return}
 if(a==='fullArt'){const c=CARD_BY_ID.get(Number(v));if(c&&state.owned.has(c.id))modal(c.name,'<img class="inspect" src="'+CARD_ART[c.id].full+'" alt="'+safe(c.name)+'">'+button('Fermer','close','secondary'));return}
 if(a==='inspectFinish'){if(inspectedCard!==null&&FINISHES[v]&&finishQuantity(sessionInventory.finishCounts,v,inspectedCard)>0){inspectionFinish=v;render()}return}
-if(a==='installGame'){const native=Array.from(document.querySelectorAll('body > button[style*="z-index:99999"][style*="position:fixed"]')).find(el=>el.textContent==='Installer le jeu');native?.click();return}
+if(a==='installGame'){nativeInstallButton()?.click();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
 if(a==='titleNews'){const t=document.querySelector('.title-screen');if(t)t.innerHTML='<div class="title-news-panel"><h2>Nouveautés des Arcanes</h2><p>26 novembre · Nouvelle identité : écran titre, icône et recto harmonisé.</p><p>23 novembre · Interface des boosters et des Épreuves améliorée.</p><p>19 novembre · Finitions Calligraphique, Chromatique et Holographique.</p>'+button('Retour','titleMenu','secondary')+'</div>';return}
 if(a==='titleMenu'){const t=document.querySelector('.title-screen');if(t)t.innerHTML=titleMenuMarkup();return}
@@ -988,6 +988,21 @@ if(a==='inspect'){inspect(+v);return}
 if(a==='forgeCards'||a==='forgeFinishes'){state.tab='collection';state.section='forge';forgeMode=a==='forgeCards'?'discovery':'normal';forgePage=0;render();return}
 });
 // Le kit PWA conserve le prompt natif ; seules ses commandes visibles sont intégrées à l'interface.
+function nativeInstallButton(){
+ return [...document.body.children].find(el=>el.tagName==='BUTTON'&&el.textContent.trim()==='Installer le jeu'&&el.style.position==='fixed');
+}
+function secureInstallButton(){
+ const native=nativeInstallButton();
+ if(native){
+  native.classList.add('pwa-native-install');
+  native.hidden=true;
+  native.style.setProperty('display','none','important');
+ }
+ document.body.classList.toggle('pwa-install-available',!!native);
+}
 function installAction(){return '<button class="secondary install-action" data-go="installGame">Installer le jeu</button>';}
 function titleMenuMarkup(){return '<p>Chroniques des Arcanes</p>'+button('Jouer','enter')+button('Nouveautés','titleNews','secondary')+installAction();}
 render();const title=document.createElement('div');title.className='title-screen';title.innerHTML=titleMenuMarkup();$('#app').append(title);
+// Le kit peut créer son bouton après le chargement ou après une navigation.
+new MutationObserver(secureInstallButton).observe(document.body,{childList:true});
+secureInstallButton();

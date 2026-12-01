@@ -40,12 +40,15 @@ try{
   await cmd('Page.navigate',{url:'http://127.0.0.1:8765/?recette='+w});await waitReady();
   // Déclencher le vrai gestionnaire du kit PWA avec un prompt simulé.
   await evalPage("(()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.__installCalls=(window.__installCalls||0)+1};e.userChoice=new Promise(resolve=>{window.__resolveInstall=resolve});window.dispatchEvent(e);return true})()");
+  await pause(100);
   assert.ok(await evalPage("!!document.querySelector('.title-screen .install-action').getClientRects().length"));
+  assert.ok(await evalPage("(()=>{const b=document.querySelector('body > .pwa-native-install');return b&&b.hidden&&b.style.getPropertyPriority('display')==='important'&&getComputedStyle(b).display==='none'})()"),'Le bouton natif est masqué indépendamment de la feuille CSS');
   await snapshot('titre-installation',w,h);await click('titleNews');await snapshot('nouveautes',w,h);await click('titleMenu');await click('enter');await snapshot('hub',w,h);
   assert.ok(await evalPage("(()=>{const b=document.querySelector('#nav [data-go=\"tab:ach\"]'),r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()"),'Succès accessible sans recouvrement par le bouton Installer');
   await click('tab:ach');await click('profile');await snapshot('profil-installation',w,h);
   await click('installGame');assert.equal(await evalPage("window.__installCalls"),1);
   await evalPage("window.__resolveInstall({outcome:'dismissed'});true");await pause(100);
+  assert.ok(await evalPage("!document.body.classList.contains('pwa-install-available')&&!document.querySelector('.install-action').getClientRects().length"),'Les commandes intégrées disparaissent après fermeture du prompt');
   await click('profileBack');await click('tab:play');
   await click('trials');await snapshot('epreuves',w,h);await click('trial:0');await snapshot('difficultes',w,h);
   assert.equal(await evalPage("document.querySelector('[data-go=\"difficulty:ascension\"]').disabled"),true);
