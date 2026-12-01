@@ -7,7 +7,7 @@ Audit réalisé sur la branche `nettoyage-v2`, issue de `main` (`424a3d6`). Les 
 | # | Constat | Gravité | État |
 | --- | --- | --- | --- |
 | 1 | **Double écran-titre en production.** Le rétablissement de l'« écran de lancement » de l'ancienne version (`bb5648e`) s'ajoutait à l'écran-titre propre de la 2.0 (`.title-screen`, « Jouer » / « Nouveautés »). Le joueur devait cliquer deux fois sur « Jouer ». | Haute (visible de tous) | Corrigé dans cette branche : bloc retiré de `index.html`, test `pwa-launch` supprimé, parcours Chromium vérifiant qu'il n'y a qu'un écran-titre. **À publier.** |
-| 2 | La recette Chromium existante (`tests/revamp-visual-browser.mjs`) échoue localement à l'étape d'installation PWA (`window.__installCalls` indéfini), à l'identique sur `origin/dev` : défaut préexistant du test ou de l'environnement. | Moyenne | Non corrigé, hors des portes de publication. |
+| 2 | La recette Chromium visuelle (`tests/revamp-visual-browser.mjs`) échoue en local à l'étape d'installation PWA (`window.__installCalls` indéfini) avec Chrome 158 en mode sans fenêtre, mais **réussit sur GitHub** (workflow « Recette graphique du prototype dev », commit `c72c70c`). Défaut de l'environnement local, pas du jeu. | Faible | Corrigé : la recette est ajoutée à `verify.yml` (captures archivées). |
 | 3 | Quatre tests navigateur de l'ancienne version ne prouvaient rien (ils sautaient sans Chromium) et visaient d'anciens identifiants. | Moyenne | Supprimés ; remplacés par `v2-parcours-navigateur.mjs`. |
 | 4 | Les audits économiques lisaient `src/main.js`. | Moyenne | Portés sur la 2.0, mêmes seuils, valeurs de base des épreuves inchangées (35, 45, 50, 65, 60). |
 | 5 | Premier lancement du parcours Chromium : une exception `NotAllowedError` du kit PWA (`prompt()` sans geste utilisateur) apparue une seule fois sur cinq exécutions, dans un Chrome déjà utilisé par une autre recette. Cause probable : état résiduel du navigateur ; non démontrée. | Faible | À surveiller si le test devient instable sur GitHub. |
@@ -21,6 +21,7 @@ Audit réalisé sur la branche `nettoyage-v2`, issue de `main` (`424a3d6`). Les 
 | Forge, Éclats, doublons, récompenses des épreuves | `v2-forge-economie`, `revamp-forge`, `duplicate-rewards.test`, audits économiques | Moteur |
 | Sauvegarde (clés de production, export/import, récupération, carte de la saison II refusée) | `v2-sauvegarde`, `save-backup.test`, `revamp-save` | Moteur |
 | Actions de l'interface, navigation, fichiers et visuels référencés, silence | `v2-actions-assets` | Source |
+| Rendu aux résolutions 360, 390, 768 et 1440 px, scénarios des cinq épreuves, Expéditions, Circuits, Confrontations, Forge, Codex, Succès (jouées dans Chromium) | `revamp-visual-browser` (dans `verify.yml`, captures archivées) | Navigateur (Chromium) |
 | Écran-titre, navigation 4 destinations, hub, achat de booster, persistance, profil (Ko-fi, aide d'installation, sauvegardes), plein écran mobile, absence de débordement à 360/768/1440 px, aucune exception | `v2-parcours-navigateur` | Navigateur (Chromium) |
 | Succès, Confrontations, Expéditions, Circuits, Codex, panoramas du hub, PWA | `revamp-achievements`, `revamp-confrontations`, `revamp-adventures`, `revamp-codex`, `revamp-hub-artworks`, `revamp-pwa` | Source (non jouées) |
 | Plein écran immersif | `immersive-smoke`, `v2-parcours-navigateur` | Source + navigateur |
@@ -31,7 +32,7 @@ Les nouveaux tests ont été éprouvés par mutation : modifier le prix du boost
 - Le déroulé réel des cinq épreuves (Chemin runique, Mémoire ancienne, Serrure d'Éther, Fouilles interdites, Laboratoire arcanique) et des trois difficultés dans le navigateur.
 - Expéditions, Circuits, Confrontations et finale : tests de structure uniquement.
 - Forge, Codex, Succès, titres honorifiques et export/import par l'interface (seul le moteur est testé).
-- Rendu visuel comparé (captures) : la recette existante est en échec à l'étape PWA.
+- Rendu visuel : la recette `revamp-visual-browser` produit des captures aux quatre résolutions et vérifie l'absence de débordement, mais ne compare pas les images à une référence.
 - Accessibilité (focus, lecteurs d'écran) et hors-ligne du service worker.
 - Exécution sous Node 22 et Chrome de GitHub.
 
