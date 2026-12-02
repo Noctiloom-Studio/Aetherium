@@ -241,7 +241,7 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
    masque également nos commandes. Aucun contrôle ne recouvre la navigation. */
 body > button.pwa-native-install,body > button[style*="99999"] { display:none !important; }
 .install-action { display:none; }
-body.pwa-install-available .install-action { display:block; }
+body.pwa-install-available .install-action,body.pwa-install-requested .install-action { display:block; }
 .title-screen .install-action { width:100%; max-width:280px; min-height:var(--ui-action); }
 .profile-utility-actions { display:flex; flex:none; gap:5px; }
 .profile-utility-actions > button { flex:1 1 0; min-width:0; min-height:var(--ui-action); font-size:12px; }

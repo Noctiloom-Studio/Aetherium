@@ -37,6 +37,11 @@ async function snapshot(name,width,height){
  if(metrics.global||!metrics.navFits||metrics.navCount!==4||!metrics.portrait||metrics.broken.length||!metrics.dialogFits||metrics.stageOverflow>2)failures.push({label,metrics});
 }
 try{
+ // Sans invite native, le lien de la bibliothèque affiche une aide explicite.
+ await cmd('Page.navigate',{url:'http://127.0.0.1:8765/?install=1'});await waitReady();
+ assert.ok(await evalPage("document.body.classList.contains('pwa-install-requested')&&!document.body.classList.contains('pwa-install-available')"));
+ await click('installGame');assert.ok(await evalPage("document.querySelector('dialog').open&&document.querySelector('#modal-content').textContent.includes('Sur l’écran d’accueil')"));
+ await click('close');
  for(const [w,h] of [[360,740],[390,844],[768,1024],[1440,900]]){
   await cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
   // Chaque résolution conserve le même scénario de départ, dans un stockage de test neuf.

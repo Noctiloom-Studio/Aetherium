@@ -1007,7 +1007,7 @@ if(a==='collectionApply'){collectionQuery=$('#collection-query').value;collectio
 if(a==='collectionReset'){resetCollectionFilters();if(dialog.open)dialog.close();render();return}
 if(a==='fullArt'){const c=CARD_BY_ID.get(Number(v));if(c&&state.owned.has(c.id)){modal(c.name,'<img class="inspect" src="'+CARD_ART[c.id].full+'" alt="'+safe(c.name)+'">'+button('Fermer','close','secondary'));dialog.classList.add('reveal-dialog','art-dialog');fitRevealDialog()}return}
 if(a==='inspectFinish'){if(inspectedCard!==null&&FINISHES[v]&&finishQuantity(sessionInventory.finishCounts,v,inspectedCard)>0){inspectionFinish=v;render()}return}
-if(a==='installGame'){nativeInstallButton()?.click();return}
+if(a==='installGame'){const native=nativeInstallButton();if(native)native.click();else showInstallHelp();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
 if(a==='titleNews'){const t=document.querySelector('.title-screen');if(t)t.innerHTML='<div class="title-news-panel"><h2>Nouveautés des Arcanes</h2><p>1er décembre · Compte Noctiloom : retrouve ta partie sur un autre appareil depuis Profil, Sauvegardes (facultatif, rien n’est remplacé sans ton accord).</p><p>1er décembre · Nouveaux décors panoramiques pour les Épreuves, Expéditions, Circuits et Confrontations.</p><p>26 novembre · Nouvelle identité : écran titre, icône et recto harmonisé.</p><p>23 novembre · Interface des boosters et des Épreuves améliorée.</p><p>19 novembre · Finitions Calligraphique, Chromatique et Holographique.</p>'+button('Retour','titleMenu','secondary')+'</div>';return}
 if(a==='titleMenu'){const t=document.querySelector('.title-screen');if(t)t.innerHTML=titleMenuMarkup();return}
@@ -1103,6 +1103,13 @@ function secureInstallButton(){
  document.body.classList.toggle('pwa-install-available',!!native);
 }
 function installAction(){return '<button class="secondary install-action" data-go="installGame">Installer le jeu</button>';}
+// Le lien Installer de la bibliothèque doit rester utile même sans invite native.
+const installationDemandee=new URLSearchParams(location.search).get('install')==='1';
+function applicationInstallee(){return navigator.standalone===true||['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(mode=>matchMedia('(display-mode: '+mode+')').matches);}
+function showInstallHelp(){modal('Installer Aetherium','<div class="app-mode-help"><p>Android : dans Chrome, ouvre le menu ⋮ puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p><p>iPhone / iPad : dans Safari, touche Partager puis « Sur l’écran d’accueil ».</p><p>Ordinateur : dans Chrome ou Edge, utilise le menu d’installation du navigateur.</p><p>Si tu es dans la bibliothèque installée, ouvre Aetherium dans un navigateur. Lance ensuite le jeu depuis son icône.</p></div>'+button('Fermer','close','secondary'));}
+function syncInstallIntent(){document.body.classList.toggle('pwa-install-requested',installationDemandee&&!applicationInstallee());}
+window.addEventListener('appinstalled',()=>document.body.classList.remove('pwa-install-requested'));
+syncInstallIntent();
 function titleMenuMarkup(){return button('Jouer','enter')+button('Nouveautés','titleNews','secondary')+installAction();}
 render();const title=document.createElement('div');title.className='title-screen';title.innerHTML=titleMenuMarkup();$('#app').append(title);
 // Le kit peut créer son bouton après le chargement ou après une navigation.
