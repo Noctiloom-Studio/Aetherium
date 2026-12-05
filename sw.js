@@ -3,7 +3,7 @@
    Les jeux partagent le même domaine : chaque jeu a donc son propre nom de cache.
    À adapter par jeu : JEU (nom du dépôt). Changer VERSION force le nettoyage de l'ancien cache. */
 const JEU = 'aetherium';
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PREFIXE = 'noctiloom-' + JEU + '-';
 const CACHE = PREFIXE + VERSION;
 
