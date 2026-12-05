@@ -246,8 +246,12 @@ try{
   assert.equal(await evalPage("document.querySelector('[data-go=\"inspectFinish:normal\"]').disabled"),true);
   await snapshot('recto-officiel-chromatique',w,h);
   await click('fullArt:1');
-  assert.ok(await evalPage("(()=>{const d=document.querySelector('#dialog.art-dialog'),a=document.querySelector('#app').getBoundingClientRect();if(!d)return false;const r=d.getBoundingClientRect();return Math.abs(r.width-a.width)<3&&Math.abs(r.height-a.height)<3})()"),'L’illustration entière s’ouvre à la taille de l’écran');
-  await new Promise(r=>setTimeout(r,600));await snapshot('illustration-entiere',w,h);await click('close');
+  assert.ok(await evalPage("(()=>{const d=document.querySelector('#dialog.art-dialog'),a=document.querySelector('#app').getBoundingClientRect();if(!d)return false;const r=d.getBoundingClientRect();return Math.abs(r.width-a.width)<3&&Math.abs(r.height-a.height)<3})()"),'La carte entière s’ouvre à la taille de l’écran');
+  assert.ok(await evalPage("(()=>{const c=document.querySelector('#dialog .full-card-host .recto-lab-card'),p=document.querySelector('#stage .finish-inspection .recto-lab-card');if(!c||!p)return false;const r=c.getBoundingClientRect(),h=c.parentElement.getBoundingClientRect();return c.dataset.cardId===p.dataset.cardId&&c.classList.contains('recto-lab-chromatic')&&c.querySelectorAll('.recto-lab-stat').length===3&&!!c.querySelector('.recto-lab-name')&&!!c.querySelector('.recto-lab-original-back')&&Math.abs(r.width/r.height-2/3)<.03&&r.width>p.getBoundingClientRect().width&&r.top>=h.top-1&&r.bottom<=h.bottom+1&&r.left>=h.left-1&&r.right<=h.right+1})()"),'Recto complet, finition conservée, agrandi sans déformation ni débordement');
+  await new Promise(r=>setTimeout(r,600));await snapshot('carte-entiere',w,h);await click('close');
+  await evalPage("document.querySelector('#stage .finish-inspection .recto-lab-illustration').click()");
+  assert.ok(await evalPage("!!document.querySelector('#dialog[open] .full-card-host .recto-lab-card')"),'Un toucher direct sur la carte ouvre le recto complet');
+  await click('close');
   await click('inspectionBack');
   await click('collectionFilters');await snapshot('filtres-codex',w,h);await click('collectionReset');
   await click('filter:missing');

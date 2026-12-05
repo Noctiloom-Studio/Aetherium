@@ -325,7 +325,7 @@ function renderCardDetail(c){
  if(!owned)return heading('Archive scellée',true)+'<div class="collection-inspection"><img class="inspection-art" src="'+root+'cards/aetherium-back-original-v3.webp" alt="Archive scellée"><div class="inspection-info panel"><p>Archive '+String(c.id).padStart(3,'0')+'</p><p>'+safe(c.signature?'Signature obtenue en terminant la finale.':'Carte non découverte dans cette session.')+'</p></div></div>'+back;
  const finish=finishQuantity(sessionInventory.finishCounts,inspectionFinish,c.id)>0?inspectionFinish:preferredFinish(sessionInventory.finishCounts,c.id);
  const options=FINISH_KEYS.map(f=>{const q=finishQuantity(sessionInventory.finishCounts,f,c.id);return '<button class="secondary finish-select" data-go="inspectFinish:'+f+'" aria-pressed="'+(f===finish)+'" '+(!q?'disabled':'')+'>'+safe(FINISHES[f].label)+' · ×'+q+'</button>';}).join('');
- return heading(c.name,true)+'<div class="collection-inspection finish-inspection"><div class="recto-host" data-recto-id="'+c.id+'" data-recto-finish="'+finish+'"></div><div class="inspection-info panel"><p class="inspection-rarity">'+safe(c.type)+' · '+safe(c.signature?'Signature':RARITIES[c.rarity]?.label||c.rarity)+' · '+safe(FINISHES[finish].label)+' · ×'+sessionInventory.owned[c.id]+'</p><p>'+safe(c.lore)+'</p><button class="recto-original-link" data-go="fullArt:'+c.id+'">Voir l’illustration entière</button></div></div><div class="finish-picker-session">'+options+'</div>'+back;
+ return heading(c.name,true)+'<div class="collection-inspection finish-inspection"><div class="recto-host" data-recto-id="'+c.id+'" data-recto-finish="'+finish+'"></div><div class="inspection-info panel"><p class="inspection-rarity">'+safe(c.type)+' · '+safe(c.signature?'Signature':RARITIES[c.rarity]?.label||c.rarity)+' · '+safe(FINISHES[finish].label)+' · ×'+sessionInventory.owned[c.id]+'</p><p>'+safe(c.lore)+'</p><button class="recto-original-link" data-go="fullArt:'+c.id+'">Voir la carte en plein écran</button></div></div><div class="finish-picker-session">'+options+'</div>'+back;
 }
 function mountOfficialRecto(host){
  if(!host)return null;
@@ -977,6 +977,26 @@ function inspect(id){
  if(state.tab==='collection'&&state.section==='cards'){inspectedCard=id;inspectionFinish=collectionFinish==='all'?preferredFinish(sessionInventory.finishCounts,id):collectionFinish;render();return;}
  modal(c.name,'<img class="inspect" src="'+(CARD_ART[c.id]?.full||root+'cards/aetherium-back-original-v3.webp')+'" alt=""><p>'+safe(c.type)+' · '+safe(RARITIES[c.rarity]?.label||c.rarity)+'</p><p>'+safe(state.owned.has(id)?c.lore:'Carte non découverte dans cette session.')+'</p>'+button('Fermer','close','secondary'));
 }
+function openFullCard(id){
+ const c=CARD_BY_ID.get(id);
+ if(!c||!state.owned.has(id)||inspectedCard!==id)return;
+ const finish=finishQuantity(sessionInventory.finishCounts,inspectionFinish,id)>0?inspectionFinish:preferredFinish(sessionInventory.finishCounts,id);
+ if(!finishQuantity(sessionInventory.finishCounts,finish,id))return;
+ modal(c.name,'<div class="recto-host full-card-host" data-recto-id="'+id+'" data-recto-finish="'+finish+'"></div>'+button('Fermer','close','secondary'));
+ dialog.classList.add('reveal-dialog','art-dialog');fitRevealDialog();
+ const front=mountOfficialRecto(dialog.querySelector('.full-card-host'));
+ enableHolographicInspection(front?.classList.contains('recto-lab-holographic')?front:null);
+}
+dialog.addEventListener('close',()=>{
+ if(dialog.open||!dialog.classList.contains('art-dialog'))return;
+ dialog.classList.remove('reveal-dialog','art-dialog');
+ const front=stage.querySelector('.finish-inspection .recto-lab-holographic');
+ enableHolographicInspection(front||null);
+});
+stage.addEventListener('click',e=>{
+ const card=e.target.closest('.finish-inspection .recto-lab-card');
+ if(card&&!e.target.closest('button'))openFullCard(Number(card.dataset.cardId));
+});
 function inspectReveal(index){
  const d=lastReveal?.[index],c=d&&CARD_BY_ID.get(d.id);if(!c)return;
  modal(c.name,'<div class="recto-host recto-host-modal" data-recto-id="'+c.id+'" data-recto-finish="'+d.finish+'"></div><p>'+safe(c.type)+' · '+safe(RARITIES[c.rarity]?.label||c.rarity)+'</p><p>Finition : '+safe(finishNames[d.finish])+' · ×'+finishQuantity(sessionInventory.finishCounts,d.finish,c.id)+'</p><p>'+safe(c.lore)+'</p>'+button('Retour aux cartes révélées','revealBack','secondary'));
@@ -1004,7 +1024,7 @@ if(a==='collectionBrowse'){browseCollection(Number(v));return}
 if(a==='collectionFilters'){showCollectionFilters();return}
 if(a==='collectionApply'){collectionQuery=$('#collection-query').value;collectionType=$('#collection-type').value;collectionRarity=$('#collection-rarity').value;state.page=0;dialog.close();render();return}
 if(a==='collectionReset'){resetCollectionFilters();if(dialog.open)dialog.close();render();return}
-if(a==='fullArt'){const c=CARD_BY_ID.get(Number(v));if(c&&state.owned.has(c.id)){modal(c.name,'<img class="inspect" src="'+CARD_ART[c.id].full+'" alt="'+safe(c.name)+'">'+button('Fermer','close','secondary'));dialog.classList.add('reveal-dialog','art-dialog');fitRevealDialog()}return}
+if(a==='fullArt'){openFullCard(Number(v));return}
 if(a==='inspectFinish'){if(inspectedCard!==null&&FINISHES[v]&&finishQuantity(sessionInventory.finishCounts,v,inspectedCard)>0){inspectionFinish=v;render()}return}
 if(a==='installGame'){const native=nativeInstallButton();if(native)native.click();else showInstallHelp();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
