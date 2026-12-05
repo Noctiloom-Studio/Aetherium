@@ -288,7 +288,6 @@ function renderPacks(){
  '<div class="pack-choices" role="group" aria-label="Choisir un booster">'+available.map(i=>'<button data-go="packSelect:'+i+'" aria-pressed="'+(i===state.pack)+'">'+safe(packs[i][1])+'</button>').join('')+'</div>'+
  '<div class="carousel pack-gallery"><button class="arrow" data-go="pack:-1" aria-label="Booster précédent">‹</button><img class="pack-art" src="'+root+'boosters/'+p[2]+'" alt="Booster '+safe(p[1])+'"><button class="arrow" data-go="pack:1" aria-label="Booster suivant">›</button></div>'+
  '<div class="pack-caption"><h2>'+safe(p[1])+'</h2><p>5 cartes par booster · '+discovered+' / '+pool.length+' cartes du paquet découvertes</p></div>'+
- (p[0]==='au-dela-du-verre'?'<p class="pack-signature">La Signature se gagne en expédition, pas en booster.</p>':'')+
  '<button class="btn pack-open" data-go="open" '+(state.coins<PACK_PRICE?'disabled':'')+'>Ouvrir '+uiIcon('couronne')+' '+PACK_PRICE+'</button>'+
  button('Consulter la collection','packContents','secondary')+'<p class="preview-note">Tirage enregistré localement</p>';
 }
