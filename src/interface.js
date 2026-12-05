@@ -989,8 +989,11 @@ function openFullCard(id){
  enableHolographicInspection(front?.classList.contains('recto-lab-holographic')?front:null);
 }
 dialog.addEventListener('close',()=>{
- if(dialog.open||!dialog.classList.contains('art-dialog'))return;
- dialog.classList.remove('reveal-dialog','art-dialog');
+ if(dialog.open||!dialog.classList.contains('reveal-dialog'))return;
+ // A closed full-screen viewer must not retain mounted card fronts.
+ $('#modal-content').replaceChildren();
+ dialog.classList.remove('reveal-dialog','art-dialog','reveal-detail-dialog');
+ lastReveal=null;lastDrawSummary=null;revealStep=0;revealFace=false;
  const front=stage.querySelector('.finish-inspection .recto-lab-holographic');
  enableHolographicInspection(front||null);
 });

@@ -225,6 +225,7 @@ try{
   await click('revealInspect:0');await click('close');
   assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .recto-lab-card').length"),5,'La croix revient au bilan sans perdre les cartes');
   await click('close');
+  assert.equal(await evalPage("document.querySelectorAll('#dialog .recto-lab-card').length"),0,'Les rectos sont démontés à la fermeture du bilan');
   await click('tab:play');await click('confrontations');await snapshot('confrontations-alliance',w,h);
   assert.equal(await evalPage("document.querySelector('[data-go=arenaStart]').disabled"),true);
   const pickRole=async role=>evalPage("(()=>{const s=document.querySelector('[data-arena-role=\""+role+"\"]');if(s.options.length>1){s.value=s.options[1].value;s.dispatchEvent(new Event('change',{bubbles:true}));}return true})()");
