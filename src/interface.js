@@ -294,6 +294,10 @@ function renderPacks(){
 function renderCollectionCards(){
  const group=CARDS.filter(c=>state.group==='all'||c.series===state.group),p=codexProgress(group,sessionInventory.owned,sessionInventory.shiny),filtered=visibleCollection();
  const max=Math.max(1,Math.ceil(filtered.length/6));state.page=Math.max(0,Math.min(state.page,max-1));
+ // Précharge : vignettes de la page courante et des voisines, grandes images des cartes visibles (ouverture instantanée).
+ {const owned=c=>state.owned.has(c.id),at=(from)=>filtered.slice(from*6,from*6+6),page=at(state.page);
+ preloadCardIllustrations(page.filter(owned),'thumbnail');preloadCardIllustrations(page.filter(owned));
+ preloadCardIllustrations([...at(state.page+1),...at(state.page-1)].filter(owned),'thumbnail');}
  const select=(id,label,options,value)=>'<select class="select" id="'+id+'" aria-label="'+label+'">'+options.map(([k,t])=>'<option value="'+safe(k)+'" '+(k===value?'selected':'')+'>'+safe(t)+'</option>').join('')+'</select>';
  return '<div class="collection-summary"><span>Cartes découvertes</span><strong>'+p.discovered+' / '+p.total+'</strong><div class="progress" role="progressbar" aria-label="Cartes découvertes" aria-valuemin="0" aria-valuemax="'+p.total+'" aria-valuenow="'+p.discovered+'"><i style="width:'+p.percent+'%"></i></div></div>'+
  '<div class="collection-controls">'+uiIcon('filtre')+select('group','Collection',[['all','Toutes les collections'],...packs.map(p=>[p[1],p[1]])],state.group)+'</div>'+
@@ -321,6 +325,7 @@ function collectionBrowseBar(){
 let inspectedCard=null,lastReveal=null,lastDrawSummary=null,inspectionFinish='normal',revealStep=0,revealFace=false;
 const finishNames={normal:'Normale',chromatic:'Chromatique',holographic:'Holographique',calligraphic:'Calligraphique'};
 function renderCardDetail(c){
+ {const list=visibleCollection(),i=list.findIndex(x=>x.id===c.id);preloadCardIllustrations([list[i],list[i+1],list[i-1]].filter(x=>x&&state.owned.has(x.id)));}
  const owned=state.owned.has(c.id),back=collectionBrowseBar()+button('Retour à la collection','inspectionBack','secondary');
  if(!owned)return heading('Archive scellée',true)+'<div class="collection-inspection"><img class="inspection-art" src="'+root+'cards/aetherium-back-original-v3.webp" alt="Archive scellée"><div class="inspection-info panel"><p>Archive '+String(c.id).padStart(3,'0')+'</p><p>'+safe(c.signature?'Signature obtenue en terminant la finale.':'Carte non découverte dans cette session.')+'</p></div></div>'+back;
  const finish=finishQuantity(sessionInventory.finishCounts,inspectionFinish,c.id)>0?inspectionFinish:preferredFinish(sessionInventory.finishCounts,c.id);

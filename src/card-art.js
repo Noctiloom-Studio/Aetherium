@@ -46,14 +46,16 @@ const BLANK_PIXEL='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
 
 export function hasApprovedArt(id){return Object.hasOwn(CARD_ART,id)}
 
-/** Précharge et décode les grandes illustrations (booster) avant leur retournement.
+/** Précharge et décode les illustrations avant leur affichage (booster, Codex).
+ *  size 'full' : même URL que applyCardIllustration (avec version) ;
+ *  size 'thumbnail' : même URL que la grille du Codex (finishArt, sans version).
  *  Les objets Image sont gardés en référence pour que le décodage reste en cache. */
 const preloaded=new Map();
-export function preloadCardIllustrations(cards){
+export function preloadCardIllustrations(cards,size='full'){
   for(const card of cards){
     const approved=CARD_ART[card.id];
     if(!approved)continue;
-    const src=approved.full+'?v='+approved.version;
+    const src=size==='full'?approved.full+'?v='+approved.version:approved.thumbnail;
     if(preloaded.has(src))continue;
     const img=new Image();
     img.decoding='async';
@@ -61,8 +63,8 @@ export function preloadCardIllustrations(cards){
     preloaded.set(src,img);
     if(typeof img.decode==='function')img.decode().catch(()=>{});
   }
-  // Borne la mémoire : on ne garde que les 30 dernières illustrations.
-  while(preloaded.size>30)preloaded.delete(preloaded.keys().next().value);
+  // Borne la mémoire : on ne garde que les 60 dernières illustrations.
+  while(preloaded.size>60)preloaded.delete(preloaded.keys().next().value);
 }
 
 /** Apply the same art consistently in the collection, inspector and booster. */
