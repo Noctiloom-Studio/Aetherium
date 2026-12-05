@@ -2,7 +2,7 @@
  * Only real saved progress is used; aggregate legacy wins do not invent
  * difficulty-specific records. Fully released seasons have stable objectives.
  */
-import {SEASONS,cardsForCollection} from './seasons.js?v=au-dela-booster-1';
+import {SEASONS,cardsForCollection} from './seasons.js?v=seasons-09';
 import {FINISH_KEYS} from './finishes.js?v=finish-order-2';
 import {finishObjective} from './finish-objectives.js?v=signature-targets-1';
 import {sanitizedTrialStats} from './trial-progress.js?v=mastery-balance-2';

@@ -2,7 +2,7 @@
  * Locked entries deliberately return no title, text, card IDs or source names.
  * No new claims, inventory, currencies, unlock persistence or spoiler previews.
  */
-import {SEASONS,cardsForCollection} from './seasons.js?v=au-dela-booster-1';
+import {SEASONS,cardsForCollection} from './seasons.js?v=seasons-09';
 import {collectionMilestoneStatus} from './collection-milestones.js?v=au-dela-journal-1';
 import {sanitizeExpedition,EXPEDITION_ROUTES,FINALE_ID,canStartFinale} from './expeditions.js?v=dernier-accord-1';
 const echo=(id,chapter,cards,title,body,finale=false)=>Object.freeze({id,chapter,cards:Object.freeze(cards),title,body,finale});

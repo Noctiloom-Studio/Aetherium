@@ -1,7 +1,7 @@
 /* AETHERIUM 1.8.4 — Archives Vivantes.
    The showcase reads existing possessions without changing card odds, costs or
    unlock rules. Only future first discoveries are added to the local journal. */
-import {RARITIES} from './data.js';
+import {RARITIES} from './data.js?v=booster-variety-1';
 import {CARDS} from './collection-data.js?v=seasons-09';
 import {SEASONS,cardsForCollection} from './seasons.js?v=seasons-09';
 

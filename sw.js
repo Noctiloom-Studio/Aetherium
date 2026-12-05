@@ -3,7 +3,7 @@
    Les jeux partagent le même domaine : chaque jeu a donc son propre nom de cache.
    À adapter par jeu : JEU (nom du dépôt). Changer VERSION force le nettoyage de l'ancien cache. */
 const JEU = 'aetherium';
-const VERSION = 'v2';
+const VERSION = 'v3';
 const PREFIXE = 'noctiloom-' + JEU + '-';
 const CACHE = PREFIXE + VERSION;
 
@@ -21,9 +21,30 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Requêtes : réseau d'abord, copie en cache, et cache en secours si hors-ligne.
+// Requêtes :
+// - illustrations et images (dossier assets/) : cache d'abord, rafraîchi en arrière-plan. L'image s'affiche
+//   instantanément et la copie est renouvelée pour la visite suivante ;
+// - le reste (page, scripts, styles) : réseau d'abord, copie en cache, cache en secours hors-ligne.
+const estImage = (url) => /\/assets\//.test(url.pathname) && /\.(webp|png|jpe?g|gif|svg|avif)$/i.test(url.pathname);
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  const url = new URL(e.request.url);
+  if (estImage(url)) {
+    e.respondWith(
+      caches.open(CACHE).then((c) =>
+        c.match(e.request).then((cachee) => {
+          const reseau = fetch(e.request).then((r) => {
+            if (r.ok && r.status === 200) c.put(e.request, r.clone());
+            return r;
+          });
+          if (cachee) { e.waitUntil(reseau.catch(() => {})); return cachee; }
+          return reseau;
+        })
+      )
+    );
+    return;
+  }
   e.respondWith(
     fetch(e.request)
       .then((r) => {

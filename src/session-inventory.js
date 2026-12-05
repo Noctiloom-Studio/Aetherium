@@ -1,10 +1,10 @@
 import {craftCard} from './crafting.js';
 import {craftFinish} from './finish-crafting.js';
 // Inventaire temporaire : aucune lecture ni écriture de sauvegarde.
-import {FINISHES,FINISH_KEYS,newFinishCounts,synchronizeFinishCounts} from './finishes.js';
+import {FINISHES,FINISH_KEYS,newFinishCounts,synchronizeFinishCounts} from './finishes.js?v=finish-order-2';
 import {duplicateDustReward} from './duplicate-rewards.js';
-import {CARD_BY_ID,drawCollectionPack} from './collection-data.js';
-import {PACK_PRICE} from './data.js';
+import {CARD_BY_ID,drawCollectionPack} from './collection-data.js?v=seasons-09';
+import {PACK_PRICE} from './data.js?v=booster-variety-1';
 export function createSessionInventory(){return {owned:{},shiny:{},finishCounts:newFinishCounts()};}
 export function collectSessionPack(wallet,inventory,edition,rng=Math.random){
  if(wallet.coins<PACK_PRICE)return null;

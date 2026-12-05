@@ -1,6 +1,6 @@
 // Reprise du chargeur historique de main 6efc1e953e750e2e3ccd024566ea9f0f72da6eca. Les champs UI ne sont jamais exportés.
-import {CARDS} from './collection-data.js';
-import {restoreFinishCounts,synchronizeFinishCounts} from './finishes.js';
+import {CARDS} from './collection-data.js?v=seasons-09';
+import {restoreFinishCounts,synchronizeFinishCounts} from './finishes.js?v=finish-order-2';
 import {sanitizedTrialStats} from './trial-progress.js';
 import {sanitizedTrialRecords} from './trial-records.js';
 import {validEquippedTitle} from './trial-titles.js';

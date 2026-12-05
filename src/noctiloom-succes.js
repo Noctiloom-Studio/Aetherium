@@ -1,10 +1,10 @@
 /* Noctiloom Studio — succès de plateforme, sans état supplémentaire.
    Les identifiants sont immuables : voir docs/SUCCES.md. */
-import {FINISH_KEYS,finishQuantity,restoreFinishCounts} from './finishes.js';
+import {FINISH_KEYS,finishQuantity,restoreFinishCounts} from './finishes.js?v=finish-order-2';
 import {sanitizedTrialStats} from './trial-progress.js';
 import {sanitizedTrialRecords} from './trial-records.js';
 import {trialChallengesFor} from './trial-challenges.js';
-import {cardsForCollection} from './seasons.js';
+import {cardsForCollection} from './seasons.js?v=seasons-09';
 import {collectionMilestoneStatus} from './collection-milestones.js';
 import {sanitizeExpedition,FINALE_ID,FINALE_PREREQUISITES,canStartFinale} from './expeditions.js';
 import {sanitizeAlchemyKnown} from './alchemy-rituals.js';
