@@ -29,7 +29,7 @@ import {getFinishCraftCost,canCraftFinish} from './finish-crafting.js';
 import {EXPEDITION_ROUTES,FINALE_ID,FINALE_VOWS,canStartFinale,emptyExpedition,startExpedition,abandonExpedition,expeditionSummary,armExpedition,expeditionVictory,chooseFinaleVow,awardFinaleCard} from './expeditions.js';
 import {ARCANE_CIRCUITS,createCircuitSession} from './arcane-circuits.js';
 import {CARDS,CARD_BY_ID,drawCollectionPack,boosterById} from './collection-data.js';
-import {CARD_ART,applyCardIllustration} from './card-art.js';
+import {CARD_ART,applyCardIllustration,preloadCardIllustrations} from './card-art.js';
 import {RARITIES,PACK_PRICE} from './data.js';
 const $=s=>document.querySelector(s),stage=$('#stage'),nav=$('#nav'),dialog=$('#dialog');
 const root='./assets/',mini=root+'minigames/',scenery=root+'scenery/';
@@ -1097,7 +1097,7 @@ if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='packSeason'){changePackSeason(Number(v));return}
 if(a==='pack'){const available=availablePackIndexes(),i=available.indexOf(state.pack),delta=Number(v);if(i>=0&&(delta===-1||delta===1)){state.pack=available[(i+delta+available.length)%available.length];render()}return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&availablePackIndexes().includes(i)){state.pack=i;render()}return}
-if(a==='open'){if(dialog.open||state.tab!=='packs'||!availablePackIndexes().includes(state.pack))return;const priorShiny={...sessionInventory.shiny};const draw=collectSessionPack(state,sessionInventory,packs[state.pack][0]);if(!draw)return;for(const d of draw.results){const firstChromatic=d.finish==='chromatic'&&!priorShiny[d.id];if(firstChromatic||d.isNew)recentFinds=recordRecentFind(recentFinds,d.id,firstChromatic?'chromatic':'new');if(firstChromatic)priorShiny[d.id]=true;}lastDrawSummary=draw;lastReveal=draw.results;revealStep=0;revealFace=false;render();renderReveal();return}
+if(a==='open'){if(dialog.open||state.tab!=='packs'||!availablePackIndexes().includes(state.pack))return;const priorShiny={...sessionInventory.shiny};const draw=collectSessionPack(state,sessionInventory,packs[state.pack][0]);if(!draw)return;for(const d of draw.results){const firstChromatic=d.finish==='chromatic'&&!priorShiny[d.id];if(firstChromatic||d.isNew)recentFinds=recordRecentFind(recentFinds,d.id,firstChromatic?'chromatic':'new');if(firstChromatic)priorShiny[d.id]=true;}lastDrawSummary=draw;lastReveal=draw.results;revealStep=0;revealFace=false;preloadCardIllustrations(draw.results.map(d=>CARD_BY_ID.get(d.id)).filter(Boolean));render();renderReveal();return}
 if(a==='packContents'){if(!availablePackIndexes().includes(state.pack))return;inspectedCard=null;state.tab='collection';state.section='cards';state.group=packs[state.pack][1];resetCollectionFilters();render();return}
 if(a==='section'){inspectedCard=null;state.section=v;render();return}
 if(a==='codexSeason'){if(SEASONS.some(s=>s.id===v)){codexSeason=v;render()}return}

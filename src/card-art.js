@@ -46,6 +46,25 @@ const BLANK_PIXEL='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
 
 export function hasApprovedArt(id){return Object.hasOwn(CARD_ART,id)}
 
+/** Précharge et décode les grandes illustrations (booster) avant leur retournement.
+ *  Les objets Image sont gardés en référence pour que le décodage reste en cache. */
+const preloaded=new Map();
+export function preloadCardIllustrations(cards){
+  for(const card of cards){
+    const approved=CARD_ART[card.id];
+    if(!approved)continue;
+    const src=approved.full+'?v='+approved.version;
+    if(preloaded.has(src))continue;
+    const img=new Image();
+    img.decoding='async';
+    img.src=src;
+    preloaded.set(src,img);
+    if(typeof img.decode==='function')img.decode().catch(()=>{});
+  }
+  // Borne la mémoire : on ne garde que les 30 dernières illustrations.
+  while(preloaded.size>30)preloaded.delete(preloaded.keys().next().value);
+}
+
 /** Apply the same art consistently in the collection, inspector and booster. */
 const codexCandidates=new WeakMap();
 const codexWaiting=new WeakSet();
