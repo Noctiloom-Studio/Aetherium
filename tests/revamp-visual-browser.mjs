@@ -215,9 +215,16 @@ try{
   await click('revealNext');
   assert.ok(await evalPage("document.querySelector('.reveal-counter').textContent.includes('Carte 2 sur 5')"),'La carte suivante arrive');
   await click('revealAll');
-  assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .finish-chromatic').length"),5);
+  assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .recto-lab-chromatic').length"),5);
+  assert.ok(await evalPage("(()=>{const grid=document.querySelector('.reveal-grid'),g=grid.getBoundingClientRect(),cards=[...grid.querySelectorAll('.recto-lab-card')];return cards.length===5&&cards.every(c=>{const r=c.getBoundingClientRect();return !!c.querySelector('.recto-lab-original-back')&&!!c.querySelector('.recto-lab-illustration')&&!!c.querySelector('.recto-lab-name')&&c.querySelectorAll('.recto-lab-stat').length===3&&Math.abs(r.width/r.height-2/3)<.03&&r.width>0&&r.top>=g.top-1&&r.bottom<=g.bottom+1&&r.left>=g.left-1&&r.right<=g.right+1})&&grid.scrollHeight<=grid.clientHeight+2&&document.querySelector('#dialog').scrollHeight<=document.querySelector('#dialog').clientHeight+2})()"),'Les cinq rectos complets et leurs finitions tiennent sans déformation ni défilement');
   assert.ok(await evalPage("document.querySelector('.draw-summary').textContent.includes('5 doublon(s)')"));
-  await click('revealInspect:0');await snapshot('chromatique-inspection',w,h);await click('revealBack');await click('close');
+  await click('revealInspect:0');
+  assert.ok(await evalPage("(()=>{const d=document.querySelector('#dialog.reveal-detail-dialog'),c=d?.querySelector('.full-card-host .recto-lab-chromatic'),a=document.querySelector('#app').getBoundingClientRect();if(!c)return false;const r=d.getBoundingClientRect();return Math.abs(r.width-a.width)<3&&Math.abs(r.height-a.height)<3&&c.querySelectorAll('.recto-lab-stat').length===3})()"),'Chaque carte du bilan peut être inspectée en plein écran');
+  await snapshot('chromatique-inspection',w,h);await click('revealBack');
+  assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .recto-lab-card').length"),5);
+  await click('revealInspect:0');await click('close');
+  assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .recto-lab-card').length"),5,'La croix revient au bilan sans perdre les cartes');
+  await click('close');
   await click('tab:play');await click('confrontations');await snapshot('confrontations-alliance',w,h);
   assert.equal(await evalPage("document.querySelector('[data-go=arenaStart]').disabled"),true);
   const pickRole=async role=>evalPage("(()=>{const s=document.querySelector('[data-arena-role=\""+role+"\"]');if(s.options.length>1){s.value=s.options[1].value;s.dispatchEvent(new Event('change',{bubbles:true}));}return true})()");

@@ -14,11 +14,12 @@ function fitTitle(title){
   const zone=title.parentElement;
   if(!zone?.isConnected||!zone.clientWidth)return;
   const width=zone.closest('.recto-lab-card')?.clientWidth||320;
-  const max=width>365?25:width>300?21:Math.max(11,Math.floor(width*.06));
-  const min=7;
+  const compact=width<160;
+  const max=width>365?25:width>300?21:Math.max(compact?6:11,Math.floor(width*.06));
+  const min=compact?4.5:7;
   title.style.fontSize=max+'px';
   while(parseFloat(title.style.fontSize)>min &&
-    (title.scrollWidth>zone.clientWidth-12||title.scrollHeight>zone.clientHeight-4)){
+    (title.scrollWidth>zone.clientWidth-(compact?4:12)||title.scrollHeight>zone.clientHeight-(compact?1:4))){
     title.style.fontSize=(parseFloat(title.style.fontSize)-.5)+'px';
   }
 }

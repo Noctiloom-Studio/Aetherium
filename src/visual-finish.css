@@ -192,7 +192,7 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
 /* Finitions du prototype : couches distinctes, illustrations non déformées. */
 .finish-art { position:relative; isolation:isolate; display:block; min-width:0; min-height:0; overflow:hidden; background:#191223; }
 .finish-art img { display:block; width:100%; height:100%; object-fit:contain; position:relative; z-index:1; }
-.reveal-finished-card .finish-art { flex:1 1 0; width:100%; }
+
 .finish-art-full { flex:1 1 0; min-height:95px; width:100%; }
 #modal-content .finish-art-full { width:min(100%,210px); height:clamp(125px,35dvh,265px); margin:0 auto; }
 .finish-chromatic,.finish-holographic { border:3px solid transparent; background:linear-gradient(#1b1c33,#1b1c33) padding-box,conic-gradient(from var(--holo-angle,40deg),#f2d7a0,#78e3ec,#aa98f1,#e8a8cf,#7fb6ce,#f2d7a0) border-box; }
@@ -318,3 +318,41 @@ dialog.reveal-dialog[open] { display:flex; flex-direction:column; }
 #dialog.art-dialog .full-card-host { flex:1 1 0; min-height:0; padding:4px; box-sizing:border-box; }
 #dialog.art-dialog .full-card-host .recto-lab-card { width:min(100%,66.6667cqh); max-width:none; max-height:100%; flex:none; }
 #dialog.art-dialog #modal-content > button { flex:none; }
+
+/* Bilan des boosters : cinq vrais rectos, grille 3 + 2, aucune miniature simplifiée. */
+#dialog #reveal-body > .reveal-grid {
+  flex:1 1 0; min-height:0; width:100%; padding:3px;
+  grid-template-rows:repeat(2,minmax(0,1fr)); gap:6px; align-content:stretch;
+  container-type:size;
+}
+#dialog .reveal-grid .reveal-slot { display:flex; justify-content:center; align-items:center; min-height:0; }
+#dialog .reveal-grid .reveal-finished-card {
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  width:min(100%,max(0px,calc((100cqh - 58px)/3)));
+  min-width:0; min-height:0; border:0; padding:0; margin:0;
+  background:none; box-shadow:none; cursor:zoom-in; text-align:center;
+}
+#dialog .reveal-grid .recto-host {
+  flex:none; width:100%; height:auto; aspect-ratio:2/3; min-height:0;
+}
+#dialog .reveal-grid .recto-host .recto-lab-card {
+  width:100%; max-width:none; max-height:100%; border-radius:4cqw;
+}
+#dialog .reveal-grid .recto-lab-card .recto-lab-title-plaque,
+#dialog .reveal-grid .recto-lab-card .recto-lab-art,
+#dialog .reveal-grid .recto-lab-card .recto-lab-footer { border-width:1px; border-radius:3cqw; }
+#dialog .reveal-grid .recto-lab-card .recto-lab-footer { padding:1cqw; gap:.6cqw; }
+#dialog .reveal-grid .recto-lab-card .recto-lab-rarity { gap:.8cqw; font-size:clamp(3px,3cqw,7px); letter-spacing:0; }
+#dialog .reveal-grid .recto-lab-card .recto-lab-stats { gap:.5cqw; padding-top:.7cqw; }
+#dialog .reveal-grid .recto-lab-card .recto-lab-stat { gap:.6cqw; }
+#dialog .reveal-grid .recto-lab-card .recto-lab-stat-icon { width:5.5cqw!important; height:5.5cqw!important; }
+#dialog .reveal-grid .recto-lab-card .recto-lab-stat-copy { gap:0; }
+#dialog .reveal-grid .recto-lab-card .recto-lab-stat-copy small { font-size:clamp(2.5px,2.7cqw,6px); }
+#dialog .reveal-grid .recto-lab-card .recto-lab-stat-copy strong { font-size:clamp(5px,5.3cqw,12px); }
+#dialog .reveal-grid .recto-lab-card.recto-lab-chromatic .recto-lab-art { padding:1cqw; }
+#dialog .reveal-grid .recto-lab-card.recto-lab-chromatic .recto-lab-art::after { inset:1cqw; }
+#dialog .reveal-card-caption { display:flex; flex-direction:column; gap:1px; font:clamp(6px,2.8cqw,11px)/1.1 system-ui; color:var(--ui-secondaire); white-space:nowrap; }
+#dialog #reveal-body > .reveal-emblem { flex:none; }
+#dialog #reveal-body > .reveal-emblem img { width:30px; height:30px; }
+#dialog #reveal-body > .draw-summary,#dialog #reveal-body > .reveal-save-note { flex:none; margin:0; }
+#dialog #reveal-body > .reveal-save-note { font-size:11px; color:var(--ui-secondaire); }

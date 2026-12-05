@@ -350,8 +350,8 @@ function fitRevealDialog(){
 window.addEventListener('resize',fitRevealDialog);
 function revealRecapMarkup(){
  const summary=lastDrawSummary;
- const cards=lastReveal.map((d,i)=>{const c=CARD_BY_ID.get(d.id);return '<div class="reveal-slot"><button class="card reveal-finished-card" data-rarity="'+safe(c.rarity)+'" data-go="revealInspect:'+i+'"><span class="card-name">'+safe(c.name)+'</span>'+finishArt(c,d.finish)+'<small>'+safe(finishNames[d.finish])+' · '+(d.isNew?'Nouvelle':'+'+d.dustGain+' Éclats')+'</small></button></div>';}).join('');
- return '<div class="reveal-emblem">'+uiIcon('coffre')+'</div><div class="rewards reveal-grid">'+cards+'</div><p class="draw-summary">'+summary.newCount+' nouvelle(s) · '+summary.duplicates+' doublon(s) · +'+summary.dustEarned+' Éclats</p><p>Tirage enregistré localement.</p>'+button('Récupérer','close');
+ const cards=lastReveal.map((d,i)=>{const c=CARD_BY_ID.get(d.id);return '<div class="reveal-slot"><button class="reveal-finished-card" data-rarity="'+safe(c.rarity)+'" data-go="revealInspect:'+i+'" aria-label="'+safe(c.name+' · '+finishNames[d.finish]+' · Voir la carte en plein écran')+'"><span class="recto-host" data-recto-id="'+c.id+'" data-recto-finish="'+d.finish+'"></span><small class="reveal-card-caption"><span>'+safe(finishNames[d.finish])+'</span><span>'+(d.isNew?'Nouvelle':'+'+d.dustGain+' Éclats')+'</span></small></button></div>';}).join('');
+ return '<div class="reveal-emblem">'+uiIcon('coffre')+'</div><div class="rewards reveal-grid">'+cards+'</div><p class="draw-summary">'+summary.newCount+' nouvelle(s) · '+summary.duplicates+' doublon(s) · +'+summary.dustEarned+' Éclats</p><p class="reveal-save-note">Tirage enregistré localement.</p>'+button('Récupérer','close');
 }
 function revealStageMarkup(){
  const total=lastReveal.length,d=lastReveal[revealStep],c=CARD_BY_ID.get(d.id),left=total-revealStep-1;
@@ -368,7 +368,8 @@ function paintReveal(){
  enableHolographicInspection(null);
  body.innerHTML=revealDone()?revealRecapMarkup():revealStageMarkup();
  dialog.querySelector('#modal-title').textContent=revealDone()?'Cartes révélées':'Ouverture du booster';
- if(!revealDone()&&revealFace){const front=mountOfficialRecto(body.querySelector('.recto-host'));enableHolographicInspection(front?.classList.contains('recto-lab-holographic')?front:null)}
+ if(revealDone()){body.querySelectorAll('.reveal-grid .recto-host').forEach(mountOfficialRecto);}
+ else if(revealFace){const front=mountOfficialRecto(body.querySelector('.recto-host'));enableHolographicInspection(front?.classList.contains('recto-lab-holographic')?front:null)}
  if(!revealDone())body.querySelector('.reveal-pile')?.focus({preventScroll:true});
 }
 function renderReveal(){
@@ -855,7 +856,7 @@ function renderArenaBattle(){
  (active?'<div class="arena-actions">'+actions.map(([id,label,detail])=>'<button class="secondary" data-go="arenaTurn:'+id+'" '+(id==='spell'&&b.energy<2?'disabled':'')+'><strong>'+label+'</strong><small>'+detail+'</small></button>').join('')+'</div>'+button('Abandonner la confrontation','arenaBack','secondary'):button('Recomposer mon alliance','arenaBack'))+
  '<p class="preview-note">Aucune récompense · aucune perte de carte.</p>';
 }
-function modal(title,body){dialog.classList.remove('reveal-dialog','art-dialog');if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
+function modal(title,body){dialog.classList.remove('reveal-dialog','art-dialog','reveal-detail-dialog');if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
 // L'état persistant conserve exactement les champs historiques ; les circuits et l'UI restent temporaires.
 function persistentState(){
@@ -997,10 +998,14 @@ stage.addEventListener('click',e=>{
  const card=e.target.closest('.finish-inspection .recto-lab-card');
  if(card&&!e.target.closest('button'))openFullCard(Number(card.dataset.cardId));
 });
+dialog.addEventListener('cancel',e=>{
+ if(dialog.classList.contains('reveal-detail-dialog')&&lastReveal){e.preventDefault();renderReveal();}
+});
 function inspectReveal(index){
  const d=lastReveal?.[index],c=d&&CARD_BY_ID.get(d.id);if(!c)return;
- modal(c.name,'<div class="recto-host recto-host-modal" data-recto-id="'+c.id+'" data-recto-finish="'+d.finish+'"></div><p>'+safe(c.type)+' · '+safe(RARITIES[c.rarity]?.label||c.rarity)+'</p><p>Finition : '+safe(finishNames[d.finish])+' · ×'+finishQuantity(sessionInventory.finishCounts,d.finish,c.id)+'</p><p>'+safe(c.lore)+'</p>'+button('Retour aux cartes révélées','revealBack','secondary'));
- const front=mountOfficialRecto(dialog.querySelector('.recto-host'));
+ modal(c.name,'<div class="recto-host full-card-host" data-recto-id="'+c.id+'" data-recto-finish="'+d.finish+'"></div>'+button('Retour aux cartes révélées','revealBack','secondary'));
+ dialog.classList.add('reveal-dialog','art-dialog','reveal-detail-dialog');fitRevealDialog();
+ const front=mountOfficialRecto(dialog.querySelector('.full-card-host'));
  enableHolographicInspection(front?.classList.contains('recto-lab-holographic')?front:null);
 }
 document.addEventListener('change',e=>{
@@ -1014,7 +1019,8 @@ document.addEventListener('change',e=>{
  if(e.target.id==='forge-rarity'&&(e.target.value==='all'||Object.hasOwn(RARITIES,e.target.value))){forgeRarity=e.target.value;forgePage=0;render()}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b||b.disabled)return;const [a,v]=b.dataset.go.split(':');
-if(a==='close'){backupPending=null;pendingForge=null;lastReveal=null;lastDrawSummary=null;revealStep=0;revealFace=false;enableHolographicInspection(null);dialog.close();return}
+if(a==='close'&&dialog.classList.contains('reveal-detail-dialog')&&lastReveal){renderReveal();return}
+ if(a==='close'){backupPending=null;pendingForge=null;lastReveal=null;lastDrawSummary=null;revealStep=0;revealFace=false;enableHolographicInspection(null);dialog.close();return}
 if(a==='revealBack'){renderReveal();return}
 if(a==='revealNext'){revealNext();return}
 if(a==='revealAll'){revealAllCards();return}
