@@ -377,3 +377,18 @@ dialog.reveal-dialog[open] { display:flex; flex-direction:column; }
 #dialog #reveal-body > .reveal-emblem img { width:30px; height:30px; }
 #dialog #reveal-body > .draw-summary,#dialog #reveal-body > .reveal-save-note { flex:none; margin:0; }
 #dialog #reveal-body > .reveal-save-note { font-size:11px; color:var(--ui-secondaire); }
+
+/* v1.02 — Vestiges : même échelle que les deux monnaies existantes. */
+.hud .wallet { min-width:0; flex:0 1 auto; gap:3px; }
+.hud .wallet span { flex:0 1 auto; min-width:0; gap:3px; padding-inline:3px; }
+.hud .wallet b { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.hud .wallet-vestiges { color:#edc8ff; }
+.hud .hud-vestiges { display:block; object-fit:contain; background:none; }
+.hud .brand { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.arena-reward { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:3px 6px; flex:none; margin:0; color:#e4c5f8; line-height:1.15; }
+.arena-reward strong { color:#edc8ff; }
+.arena-reward span { color:var(--ui-secondaire); font-size:10px; }
+.vestige-small { width:20px; height:20px; object-fit:contain; flex:none; }
+.arena-reward-win .vestige-small { width:24px; height:24px; }
+@media(max-width:390px){.hud { gap:4px; }.hud .wallet { gap:2px; }.hud .wallet span { gap:2px; padding-inline:2px; }.hud .wallet .hud-icon { width:18px; height:18px; }.hud .wallet b { font-size:10px; }.hud .brand small { display:none; }}
+@media(max-height:600px){.vestige-small,.arena-reward-win .vestige-small { width:16px; height:16px; }.arena-reward { gap:2px 4px; font-size:10px; }}

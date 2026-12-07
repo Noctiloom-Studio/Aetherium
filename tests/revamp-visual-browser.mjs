@@ -29,12 +29,12 @@ await cmd('Runtime.enable');await cmd('Page.enable');
 await cmd('Page.addScriptToEvaluateOnNewDocument',{source:"window.addEventListener('beforeinstallprompt',e=>{if(e.isTrusted)e.stopImmediatePropagation()},true)"});
 async function snapshot(name,width,height){
  await evalPage("Promise.race([Promise.all([...document.images].filter(i=>i.getClientRects().length).map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])");
- const metrics=await evalPage("(()=>{const stage=document.querySelector('#stage'),nav=document.querySelector('#nav'),shell=document.querySelector('#app'),dialog=document.querySelector('dialog[open]'),r=shell.getBoundingClientRect(),nr=nav.getBoundingClientRect();return {width:innerWidth,height:innerHeight,global:document.documentElement.scrollWidth>innerWidth+2||document.documentElement.scrollHeight>innerHeight+2,stageOverflow:stage.scrollHeight-stage.clientHeight,navCount:nav.querySelectorAll('button').length,navFits:nr.bottom<=innerHeight+2&&nr.right<=innerWidth+2,portrait:r.height>=r.width,broken:[...document.images].filter(i=>i.getClientRects().length&&(!i.complete||!i.naturalWidth)).map(i=>i.getAttribute('src')),dialogFits:!dialog||dialog.getBoundingClientRect().bottom<=innerHeight+2}})()");
+ const metrics=await evalPage("(()=>{const stage=document.querySelector('#stage'),nav=document.querySelector('#nav'),shell=document.querySelector('#app'),dialog=document.querySelector('dialog[open]'),r=shell.getBoundingClientRect(),nr=nav.getBoundingClientRect();return {width:innerWidth,height:innerHeight,global:document.documentElement.scrollWidth>innerWidth+2||document.documentElement.scrollHeight>innerHeight+2,stageOverflow:stage.scrollHeight-stage.clientHeight,walletFits:(()=>{const wallet=document.querySelector('.wallet'),hud=document.querySelector('.hud');if(!hud.getClientRects().length)return true;const wr=wallet.getBoundingClientRect(),hr=hud.getBoundingClientRect();return wr.left>=hr.left-1&&wr.right<=hr.right+1&&wallet.querySelectorAll('span').length===3&&[...wallet.children].every(c=>{const cr=c.getBoundingClientRect();return cr.left>=hr.left-1&&cr.right<=hr.right+1})})(),navCount:nav.querySelectorAll('button').length,navFits:nr.bottom<=innerHeight+2&&nr.right<=innerWidth+2,portrait:r.height>=r.width,broken:[...document.images].filter(i=>i.getClientRects().length&&(!i.complete||!i.naturalWidth)).map(i=>i.getAttribute('src')),dialogFits:!dialog||dialog.getBoundingClientRect().bottom<=innerHeight+2}})()");
  const label=width+'x'+height+'-'+name;
  const {data}=await cmd('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
  await writeFile('captures-revamp/'+label+'.png',Buffer.from(data,'base64'));
  console.log(label,JSON.stringify(metrics));
- if(metrics.global||!metrics.navFits||metrics.navCount!==4||!metrics.portrait||metrics.broken.length||!metrics.dialogFits||metrics.stageOverflow>2)failures.push({label,metrics});
+ if(metrics.global||!metrics.walletFits||!metrics.navFits||metrics.navCount!==4||!metrics.portrait||metrics.broken.length||!metrics.dialogFits||metrics.stageOverflow>2)failures.push({label,metrics});
 }
 try{
  // Sans invite native, le lien de la bibliothèque affiche une aide explicite.
@@ -232,6 +232,10 @@ try{
   for(let role=0;role<4;role++)await pickRole(role);
   assert.equal(await evalPage("document.querySelector('[data-go=arenaStart]').disabled"),false);
   const arenaCoins=await evalPage("document.querySelector('#coins').textContent"),arenaDust=await evalPage("document.querySelector('#dust').textContent");
+  const arenaVestiges=await evalPage("Number(document.querySelector('#vestiges').textContent)");
+  assert.ok(await evalPage("(()=>{const i=document.querySelector('.hud-vestiges');return i.complete&&i.naturalWidth===239&&i.naturalHeight===276})()"),'Icône officielle Vestiges');
+  assert.equal(await evalPage("document.querySelector('.arena-reward').dataset.first"),'true');
+  assert.equal(await evalPage("document.querySelector('.arena-reward').dataset.reward"),'3');
   await click('arenaStart');await snapshot('confrontation-combat',w,h);
   await click('arenaTurn:guard');
   assert.ok(await evalPage("document.querySelector('.arena-turn').textContent.includes('Tour 2')"));
@@ -243,7 +247,12 @@ try{
   assert.notEqual(await evalPage("document.querySelector('.arena-field').dataset.status"),'active');
   assert.equal(await evalPage("document.querySelector('#coins').textContent"),arenaCoins);
   assert.equal(await evalPage("document.querySelector('#dust').textContent"),arenaDust);
+  const arenaWon=await evalPage("document.querySelector('.arena-field').dataset.status==='win'");
+  assert.equal(await evalPage("Number(document.querySelector('#vestiges').textContent)"),arenaVestiges+(arenaWon?3:0));
+  if(arenaWon)assert.equal(await evalPage("document.querySelector('.arena-reward-win').dataset.reward"),'3');
   await snapshot('confrontation-resultat',w,h);await click('arenaBack');
+  assert.equal(await evalPage("document.querySelector('.arena-reward').dataset.first"),arenaWon?'false':'true');
+  assert.equal(await evalPage("document.querySelector('.arena-reward').dataset.reward"),arenaWon?'1':'3');
   await click('tab:collection');await snapshot('collection',w,h);
   assert.ok(await evalPage("!document.querySelector('#stage .heading')&&[...document.querySelectorAll('#stage > .tabs button')].every(b=>{const s=getComputedStyle(b);return s.display==='flex'&&s.alignItems==='center'&&parseFloat(s.paddingTop)>parseFloat(s.paddingBottom)})"),'Collection sans titre et onglets centrés sous leurs ornements');await click('inspect:1');await snapshot('inspection',w,h);await click('inspectionBack');
   await evalPage("(()=>{const s=document.querySelector('#collection-finish');s.value='chromatic';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");

@@ -53,6 +53,10 @@ Première victoire x3 : 630 Vestiges pour les 30 premières victoires ; 210 pour
 
 30 000 combats simulés (1 000 alliances mixtes distinctes, sans la carte Signature, 30 adversaires ; décision tactique heuristique, maximum 40 tours). Rendement de répétition hors menus, en Vestiges par 100 tours, défaites incluses : Initiation X 322, Aventure X 293,9, Maîtrise VII 150,2, Maîtrise X 67,8. Ce ne sont pas des gains horaires réels. La grille est activée à titre provisoire sur dev uniquement. Le rendement des rangs faciles est trop favorable aux collections avancées : correction et tests de temps réel au chantier 09 avant release, sans modifier les gains des autres modes. Les victoires déjà enregistrées sur dev avant activation ne sont pas créditées rétroactivement ; première victoire signifie premier succès enregistré.
 
+### Intégration graphique du chantier 03
+
+Icône Vestiges validée par le concepteur le 7 décembre 2026. PNG transparent 239 × 276 px (même format que l'Éclat), version optimisée pour l'échelle HUD. Trois ressources dans le HUD existant, aucun nouvel onglet global. Récompense réelle et première victoire visibles dans le sélecteur et sur le résultat ; les adversaires non jouables restent verrouillés. Les montants ne sont pas modifiés.
+
 ## Écrans
 
 HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; catalogue ; sélection des dos ; consécration Astrale ; titres ; archives ; confirmation d'acquisition. Préserver les illustrations et le layout existants.
@@ -60,8 +64,8 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 ## Suivi
 
 - [x] 01 Fondations et sauvegardes (recette GitHub Actions réussie, run 47891976357)
-- [ ] 02 Économie (implémentée, recette en attente)
-- [ ] 03 Interface Vestiges
+- [x] 02 Économie (recette GitHub Actions réussie, run 47893787403)
+- [ ] 03 Interface Vestiges (implémentée, recette en attente)
 - [ ] 04 Sanctuaire
 - [ ] 05 Dos
 - [ ] 06 Astrale

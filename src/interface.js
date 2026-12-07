@@ -1,6 +1,6 @@
 import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
 import {createSaveSession,parseStoredSave} from './save-session.js';
-import {confrontationId,recordConfrontationResult} from './confrontation-progress.js';
+import {confrontationId,recordConfrontationResult,confrontationReward} from './confrontation-progress.js';
 import {createCloudSave} from './cloud-save.js';
 import {loadHistoricalState} from './historical-state.js';
 import {recordRecentFind} from './living-archives.js';
@@ -834,15 +834,16 @@ function renderConfrontations(){
   const st=selected?stats(selected):null;
   return '<label class="arena-slot"><span><strong>'+safe(role)+'</strong><small>'+(st?'Éclat '+st.attack+' · Garde '+st.health+' · Flux '+st.flux:'Emplacement libre')+'</small></span><select class="select" data-arena-role="'+i+'" aria-label="'+safe(role)+'"><option value="">Aucun</option>'+choices.map(c=>'<option value="'+c.id+'" '+(selected?.id===c.id?'selected':'')+'>'+safe(c.name)+'</option>').join('')+'</select></label>';
  }).join('');
+ const reward=confrontationReward(confrontationProgress,confrontationId(battleRank));
  const rankOptions=[...new Set(enemies.map(enemy=>enemy.difficulty))].map(difficulty=>{
   const options=enemies.flatMap((enemy,index)=>enemy.difficulty!==difficulty?[]:[
-   '<option value="'+index+'" '+(index===battleRank?'selected ':'')+(enemy.playable?'':'disabled')+'>'+enemy.power+' · '+safe(enemy.playable?enemy.name:'Verrouillé')+'</option>'
+   '<option value="'+index+'" '+(index===battleRank?'selected ':'')+(enemy.playable?'':'disabled')+'>'+enemy.power+' · '+safe(enemy.playable?enemy.name:'Verrouillé')+(enemy.playable?(' · +'+confrontationReward(confrontationProgress,confrontationId(index)).total+' V'+(confrontationProgress.opponents[confrontationId(index)]?.wins?' ✓':' *')):'')+'</option>'
   ]).join('');
   return '<optgroup label="'+safe(difficulty)+'">'+options+'</optgroup>';
  }).join('');
  return title+'<div class="arena-team">'+slots+'</div><label class="arena-rank"><span>Adversaire</span><select id="arena-rank" class="select">'+rankOptions+'</select></label>'+
  '<p class="hint arena-summary">'+(valid?team.length+' / 4 cartes · Garde '+team.reduce((s,c)=>s+c.health,0)+' · Adversaire '+enemies[battleRank].hp:'Une carte par catégorie · Héros ou Créature obligatoire')+'</p>'+
- '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note">Vestiges à chaque victoire · aucun coût de participation.</p>';
+ '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note arena-reward" data-first="'+reward.firstVictory+'" data-reward="'+reward.total+'"><img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png" alt=""><strong>+'+reward.total+' Vestiges</strong><span>'+(reward.firstVictory?'1re victoire ×3':'Déjà vaincu')+'</span></p>';
 }
 function startArena(){
  if(state.tab!=='play'||state.screen!=='confrontations')return;
@@ -853,9 +854,11 @@ function arenaTurn(action){
  if(state.screen!=='arenaBattle'||!arenaBattle)return;
  const before=arenaBattle.status,previousVestiges=confrontationProgress.vestiges;
  const next=playTurn(arenaBattle,action);
- const progress=recordConfrontationResult(confrontationProgress,confrontationId(battleRank),before,next.status);
+ const id=confrontationId(battleRank);
+ const reward=before==='active'&&next.status==='win'?confrontationReward(confrontationProgress,id):null;
+ const progress=recordConfrontationResult(confrontationProgress,id,before,next.status);
  confrontationProgress=progress;
- arenaBattle=before==='active'&&next.status==='win'?{...next,vestigesReward:progress.vestiges-previousVestiges}:next;
+ arenaBattle=reward?{...next,vestigesReward:progress.vestiges-previousVestiges,vestigesBonus:Math.min(reward.bonus,progress.vestiges-previousVestiges),firstVictory:reward.firstVictory}:next;
  render();
 }
 function arenaSymbol(kind){
@@ -892,7 +895,7 @@ function renderArenaBattle(){
  arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp,phaseTicks)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<div class="arena-intent" data-intent="'+move+'"><span>'+arenaSymbol(move)+'<strong>'+safe(moveNames[move])+'</strong> · '+safe(moveHint)+'</span>'+(forecast?'<small>'+safe(forecast)+'</small>':'')+'</div>'+(statuses?'<div class="arena-statuses">'+statuses+'</div>':''):'')+'</div>'+
  '<p class="rune-play-status arena-log" role="status">'+safe(b.log)+'</p>'+
  (active?'<div class="arena-actions">'+actions.map(([id,label,detail,notice])=>'<button class="secondary" data-go="arenaTurn:'+id+'" '+(id==='spell'&&b.energy<2?'disabled':'')+'><strong>'+label+'</strong><small>'+safe(detail)+'</small>'+(notice?'<small class="arena-action-notice">'+safe(notice)+'</small>':'')+'</button>').join('')+'</div>'+button('Abandonner la confrontation','arenaBack','secondary'):button('Recomposer mon alliance','arenaBack'))+
- '<p class="preview-note">'+(b.status==='win'?'+'+(b.vestigesReward??0)+' Vestiges · aucune perte de carte.':b.status==='loss'?'Aucun Vestige · aucune perte de carte.':'Vestiges en cas de victoire · aucune perte de carte.')+'</p>';
+ (b.status==='win'?'<p class="preview-note arena-reward arena-reward-win" data-reward="'+(b.vestigesReward??0)+'"><img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png" alt=""><strong>+'+(b.vestigesReward??0)+' Vestiges</strong><span>'+(b.firstVictory?'1re victoire · bonus +'+(b.vestigesBonus??0):'Solde : '+confrontationProgress.vestiges)+'</span></p>':'<p class="preview-note">'+(b.status==='loss'?'Aucun Vestige · aucune perte de carte.':'Vestiges en cas de victoire · aucune perte de carte.')+'</p>');
 }
 function modal(title,body){dialog.classList.remove('reveal-dialog','art-dialog','reveal-detail-dialog');if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
@@ -980,6 +983,12 @@ function confirmRestore(){
 function render(){
 persistProgress();
 $('#coins').textContent=state.coins;$('#dust').textContent=state.dust;
+$('#vestiges').textContent=confrontationProgress.vestiges;
+for(const [id,label,amount] of [['coins','Couronnes',state.coins],['dust','Éclats',state.dust],['vestiges','Vestiges',confrontationProgress.vestiges]]){
+ const holder=$('#'+id).parentElement;
+ holder.title=label+' : '+amount;
+ holder.setAttribute('aria-label',holder.title);
+}
 nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?'aria-current="page"':'')+'><img class="navIcon" src="./assets/ui-v2/hd/icons/'+['jouer','boosters','collection','succes'][i]+'.png" alt="">'+t+'</button>').join('');
 if(state.screen==='profile'){stage.innerHTML=renderProfile();stage.scrollTop=0;return}
 let s='';
