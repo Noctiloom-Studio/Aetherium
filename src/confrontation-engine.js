@@ -72,7 +72,25 @@ const seasonOnePatterns = [
   ],
 ];
 
-const sovereignFinal = ['riposte', 'charge', 'siphon'];
+// Seuils de PV restants, protections et cycles locaux à chaque phase.
+const phaseProfiles = {
+  9: [{at:100}, {at:50, name:'Assaut', pattern:['charge','siphon','attaque']}],
+  12: [{at:100, shield:'attack'}],
+  13: [{at:100, shields:['attack','spell']}],
+  14: [{at:100}, {at:50, name:'Frénésie', pattern:['charge','attaque','charge','siphon']}],
+  19: [{at:100}, {at:50, name:'Vitrail brisé', pattern:['charge','siphon','attaque']}],
+  20: [{at:100, shield:'attack'}],
+  21: [{at:100}, {at:50, name:'Frénésie', pattern:['charge','attaque','charge','attaque','siphon']}],
+  25: [{at:100, shield:'spell'}],
+  26: [{at:100, shield:'attack'}, {at:50, name:'Assaut', shield:null, pattern:['charge','attaque','charge','siphon']}],
+  27: [{at:100, shields:['attack','spell']}],
+  28: [{at:100, shields:['attack',null,'spell',null]}],
+  29: [
+    {at:100, name:'Bastion', shield:'attack'},
+    {at:70, name:'Réfraction', shield:'spell', pattern:['riposte','charge','siphon']},
+    {at:30, name:'Fracture', pattern:['charge','attaque','siphon'], attackFactor:1.15},
+  ],
+};
 
 // Ascension : comportement historique conservé, difficulté indisponible.
 const ascensionPatterns = [
@@ -90,15 +108,16 @@ const ascensionPatterns = [
 
 export const enemies = tiers.flatMap(({ label, playable, names }, tier) =>
   names.map((name, rank) => {
-    const changingShield = tier === 2 && rank === powerRanks.length - 1;
+    const phases = phaseProfiles[tier * 10 + rank] ?? [{at:100}];
+    const changingShield = phases.some(phase=>phase.shield || phase.shields);
     const [hp, attack] = enemyScores[tier][rank];
     return {
       name, difficulty: label, power: powerRanks[rank], playable,
       hp, attack,
       pattern: tier < 3 ? seasonOnePatterns[tier][rank] : ascensionPatterns[(rank + tier * 3) % ascensionPatterns.length],
       usesBreach: playable && tier > 0,
-      changingShield,
-      enrages: rank === powerRanks.length - 1,
+      phases, changingShield,
+      enrages: phases.length > 1 || (!playable && rank === powerRanks.length - 1),
     };
   })
 );
@@ -125,25 +144,28 @@ export function createBattle(team, rank = 0) {
   };
 }
 
-function secondPhase(battle) {
-  return battle.enemyHp * 2 <= battle.enemy.hp;
+// Integer comparisons avoid rounding errors at exact phase thresholds.
+export function enemyPhase(battle) {
+  const phases = battle.enemy.phases;
+  let index = 0;
+  for (let i=1; i<phases.length; i++) {
+    if (battle.enemyHp * 100 <= battle.enemy.hp * phases[i].at) index = i;
+  }
+  return {...phases[index], index, count:phases.length};
 }
 
-export function enemyShield(battle) {
-  if (!battle.enemy.changingShield) return null;
-  return secondPhase(battle) ? 'spell' : 'attack';
+function phaseTurn(battle, offset=0) {
+  return Math.max(0, battle.turn + offset - (battle.phaseStart ?? (enemyPhase(battle).index ? battle.turn : 1)));
+}
+
+export function enemyShield(battle, offset=0) {
+  const phase = enemyPhase(battle);
+  return phase.shields ? phase.shields[phaseTurn(battle,offset) % phase.shields.length] : phase.shield ?? null;
 }
 
 export function intent(battle, offset = 0) {
-  const turn = battle.turn + offset;
-  if (battle.enemy.changingShield && secondPhase(battle)) {
-    const start = battle.phaseStart ?? battle.turn;
-    return sovereignFinal[(turn - start) % sovereignFinal.length];
-  }
-  const pattern = battle.enemy.enrages && secondPhase(battle)
-    ? ['charge', 'siphon', 'attaque']
-    : battle.enemy.pattern;
-  return pattern[(turn - 1) % pattern.length];
+  const pattern = enemyPhase(battle).pattern ?? battle.enemy.pattern;
+  return pattern[phaseTurn(battle,offset) % pattern.length];
 }
 
 export function turnOutcome(battle, action) {
@@ -155,9 +177,10 @@ export function turnOutcome(battle, action) {
   let damage = baseDamage;
   if (battle.breach) damage = Math.floor(damage * 1.5);
   else if (action === shield && damage) damage = Math.max(1, Math.floor(damage / 2));
-  let incoming = { attaque: battle.enemy.attack, charge: Math.ceil(battle.enemy.attack * 1.6),
-    siphon: Math.ceil(battle.enemy.attack / 2), garde: 0,
-    riposte: action === 'attack' ? Math.ceil(battle.enemy.attack * 1.5) : 0 }[move];
+  const strength = battle.enemy.attack * (enemyPhase(battle).attackFactor ?? 1);
+  let incoming = { attaque: Math.ceil(strength), charge: Math.ceil(strength * 1.6),
+    siphon: Math.ceil(strength / 2), garde: 0,
+    riposte: action === 'attack' ? Math.ceil(strength * 1.5) : 0 }[move];
   const guarding = action === 'guard';
   if (guarding) incoming = Math.floor(incoming / 4);
   const nextBreach = battle.enemy.usesBreach &&
@@ -165,11 +188,17 @@ export function turnOutcome(battle, action) {
   const drain = move === 'siphon' && !guarding;
   const energyChange = { attack: 1, spell: -2, guard: 2 }[action];
   const energy = Math.max(0, Math.min(5, battle.energy + energyChange));
+  const projected = {...battle, enemyHp:Math.max(0,battle.enemyHp-damage), turn:battle.turn+1};
+  const nextPhase = enemyPhase(projected);
+  const changesPhase = projected.enemyHp > 0 && nextPhase.index !== enemyPhase(battle).index;
+  if (changesPhase) projected.phaseStart = projected.turn;
   return {
     damage,
     nextBreach,
-    changesShield: battle.enemy.changingShield && !secondPhase(battle) &&
-      damage < battle.enemyHp && (battle.enemyHp - damage) * 2 <= battle.enemy.hp,
+    changesPhase,
+    nextPhase: changesPhase ? nextPhase.name : null,
+    nextIntent: projected.enemyHp > 0 ? intent(projected) : null,
+    changesShield: projected.enemyHp > 0 && enemyShield(battle) !== enemyShield(projected),
     incoming: damage >= battle.enemyHp ? 0 : incoming,
     energy: damage >= battle.enemyHp || !drain ? energy : Math.max(0, energy - 1),
   };
@@ -178,19 +207,17 @@ export function turnOutcome(battle, action) {
 export function playTurn(battle, action) {
   if (battle.status !== 'active' || !['attack', 'spell', 'guard'].includes(action) ||
       (action === 'spell' && battle.energy < 2)) return battle;
-  const { damage, incoming, energy, nextBreach, changesShield } = turnOutcome(battle, action);
+  const { damage, incoming, energy, nextBreach, changesPhase, nextPhase } = turnOutcome(battle, action);
   const enemyHp = Math.max(0, battle.enemyHp - damage);
   if (!enemyHp) return { ...battle, enemyHp, energy, breach: false, status: 'win', log: damage + ' dégâts. Victoire !' };
 
   const hp = Math.max(0, battle.hp - incoming);
-  const enraged = battle.enemy.enrages && battle.enemyHp * 2 > battle.enemy.hp && enemyHp * 2 <= battle.enemy.hp;
   const log = (damage ? damage + ' dégâts infligés. ' : 'Posture défensive. ') + incoming + ' dégâts subis.';
   const breach = Boolean(hp && nextBreach);
-  const phaseLog = enraged ? (battle.enemy.changingShield
-    ? ' Le Souverain change de protection.' : ' L’adversaire accélère ses assauts.') : '';
+  const phaseLog = changesPhase ? ' Nouvelle phase : ' + nextPhase + '.' : '';
   return {
     ...battle, enemyHp, hp, energy, breach,
-    phaseStart: changesShield ? battle.turn + 1 : battle.phaseStart, turn: battle.turn + 1, status: hp ? 'active' : 'loss',
+    phaseStart: changesPhase ? battle.turn + 1 : battle.phaseStart, turn: battle.turn + 1, status: hp ? 'active' : 'loss',
     log: log + (hp ? phaseLog + (breach ? ' Brèche ouverte pour le prochain tour.' : '') : ' Alliance vaincue.'),
   };
 }
