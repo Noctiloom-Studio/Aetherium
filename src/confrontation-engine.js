@@ -1,28 +1,110 @@
-// Moteur expérimental indépendant des sauvegardes.
-export const enemies=[{"name":"Sentinelle de verre","hp":24,"attack":3},{"name":"Gardien des reflets","hp":72,"attack":9},{"name":"Colosse prismatique","hp":145,"attack":17}];
-export function stats(c){return {attack:c.attack,health:c.health,flux:Math.max(1,Math.round((c.attack+c.health)/4))}}
+export const powerRanks = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
-export function createBattle(team,rank=0){
- if(!Array.isArray(team)||team.length<1||team.length>4||new Set(team.map(c=>c.type)).size!==team.length||!team.some(c=>c.type==='Héros'||c.type==='Créature'))throw Error("Alliance invalide");
- const enemy=enemies[rank];if(!enemy)throw Error("Rang invalide");
- const sum=fn=>team.reduce((v,c)=>v+fn(c),0),maxHealth=sum(c=>c.health);
- return {enemy,turn:1,hp:maxHealth,maxHealth,enemyHp:enemy.hp,attack:Math.max(1,sum(c=>['Héros','Créature'].includes(c.type)?c.attack:c.type==='Artefact'?Math.ceil(c.attack/3):0)),spell:Math.max(1,sum(c=>stats(c).flux*(c.type==='Sort'?2:1))),energy:3,status:'active',log:'La confrontation commence.'};
+const tiers = [
+  { label: 'Initiation', playable: true, hp: 16, hpStep: 5, attack: 2, attackStep: 0.6, names: [
+    'Éclat errant', 'Veilleur fêlé', 'Lucioles de silice', 'Traqueur des arches',
+    'Sentinelle de verre', 'Porte-bouclier de quartz', 'Mante des vitraux',
+    'Gardien du seuil', 'Chevalier des tessons', 'Vigile du premier pont',
+  ] },
+  { label: 'Aventure', playable: true, hp: 68, hpStep: 9, attack: 8, attackStep: 1.15, names: [
+    'Rôdeur des corniches', 'Harponneur de cristal', 'Gardien des reflets',
+    'Sculptrice de mirages', 'Chimère des passerelles', 'Templier de l’iris',
+    'Siphonneur de prismes', 'Chasseur du défilé', 'Dueliste des galeries', 'Surveillante du grand vitrail',
+  ] },
+  { label: 'Maîtrise', playable: true, hp: 152, hpStep: 14, attack: 19, attackStep: 1.65, names: [
+    'Colosse prismatique', 'Hydre de la faille', 'Juge des miroirs', 'Archiviste du vide',
+    'Cavalier des fractures', 'Sibylle du quartz noir', 'Léviathan de silice',
+    'Gardienne de l’écliptique', 'Héraut de la réfraction', 'Souverain des Marches',
+  ] },
+  { label: 'Ascension', playable: false, hp: 285, hpStep: 22, attack: 35, attackStep: 2.5, names: [
+    'Arpenteur de l’horizon', 'Vigie de l’Anneau', 'Miroir sans visage', 'Écho du zénith',
+    'Oracle du vide clair', 'Dragon de l’aube brisée', 'Sentinelle de l’antipode',
+    'Sculpteur de constellations', 'Monarque du ciel creux', 'Cœur de la voûte',
+  ] },
+];
+
+const patterns = [
+  ['attaque', 'garde', 'attaque'],
+  ['attaque', 'charge', 'garde'],
+  ['garde', 'attaque', 'siphon'],
+  ['attaque', 'siphon', 'attaque', 'garde'],
+  ['garde', 'charge', 'attaque'],
+  ['attaque', 'garde', 'garde', 'charge'],
+  ['siphon', 'attaque', 'charge'],
+  ['attaque', 'charge', 'siphon', 'garde'],
+  ['garde', 'siphon', 'charge', 'attaque'],
+  ['attaque', 'garde', 'charge', 'siphon'],
+];
+
+export const enemies = tiers.flatMap(({ label, playable, hp, hpStep, attack, attackStep, names }, tier) =>
+  names.map((name, rank) => ({
+    name, difficulty: label, power: powerRanks[rank], playable,
+    hp: hp + rank * hpStep, attack: Math.round(attack + rank * attackStep),
+    pattern: patterns[(rank + tier * 3) % patterns.length],
+    enrages: rank === powerRanks.length - 1,
+  }))
+);
+
+export function stats(card) {
+  return { attack: card.attack, health: card.health, flux: Math.max(1, Math.round((card.attack + card.health) / 4)) };
 }
 
-export function intent(b){return ['attaque','charge','garde'][(b.turn-1)%3]}
+export function createBattle(team, rank = 0) {
+  if (!Array.isArray(team) || team.length < 1 || team.length > 4 ||
+      new Set(team.map(card => card.type)).size !== team.length ||
+      !team.some(card => card.type === 'Héros' || card.type === 'Créature')) {
+    throw Error('Alliance invalide');
+  }
+  const enemy = enemies[rank];
+  if (!enemy?.playable) throw Error('Rang indisponible');
+  const sum = value => team.reduce((total, card) => total + value(card), 0);
+  const maxHealth = sum(card => card.health);
+  return {
+    enemy, turn: 1, hp: maxHealth, maxHealth, enemyHp: enemy.hp,
+    attack: Math.max(1, sum(card => ['Héros', 'Créature'].includes(card.type) ? card.attack : card.type === 'Artefact' ? Math.ceil(card.attack / 3) : 0)),
+    spell: Math.max(1, sum(card => stats(card).flux * (card.type === 'Sort' ? 2 : 1))),
+    energy: 3, status: 'active', log: 'La confrontation commence.',
+  };
+}
 
-export function playTurn(b,action){
- if(b.status!=='active'||!['attack','spell','guard'].includes(action)||action==='spell'&&b.energy<2)return b;
- const next={...b},i=intent(b);let damage=0;
- if(action==='attack'){damage=i==='garde'?Math.max(1,Math.floor(b.attack/2)):b.attack;next.energy=Math.min(5,b.energy+1)}
- if(action==='spell'){damage=b.spell;next.energy-=2}
- if(action==='guard')next.energy=Math.min(5,b.energy+2);
- next.enemyHp=Math.max(0,b.enemyHp-damage);
- if(!next.enemyHp){next.status='win';next.log=damage+' dégâts. Victoire !';return next}
- let incoming=i==='attaque'?b.enemy.attack:i==='charge'?Math.ceil(b.enemy.attack*1.6):0;
- if(action==='guard')incoming=Math.floor(incoming/4);
- next.hp=Math.max(0,b.hp-incoming);next.turn++;
- next.status=next.hp===0?'loss':'active';
- next.log=(damage?damage+' dégâts infligés. ':'Posture défensive. ')+incoming+' dégâts subis.'+(next.status==='loss'?' Alliance vaincue.':'');
- return next;
+export function intent(battle) {
+  const pattern = battle.enemy.enrages && battle.enemyHp * 2 <= battle.enemy.hp
+    ? ['charge', 'siphon', 'attaque']
+    : battle.enemy.pattern;
+  return pattern[(battle.turn - 1) % pattern.length];
+}
+
+export function turnOutcome(battle, action) {
+  const move = intent(battle);
+  const damage = action === 'spell' ? battle.spell
+    : action === 'attack' ? (move === 'garde' ? Math.max(1, Math.floor(battle.attack / 2)) : battle.attack)
+    : 0;
+  let incoming = { attaque: battle.enemy.attack, charge: Math.ceil(battle.enemy.attack * 1.6),
+    siphon: Math.ceil(battle.enemy.attack / 2), garde: 0 }[move];
+  const guarding = action === 'guard';
+  if (guarding) incoming = Math.floor(incoming / 4);
+  const drain = move === 'siphon' && !guarding;
+  const energyChange = { attack: 1, spell: -2, guard: 2 }[action];
+  const energy = Math.max(0, Math.min(5, battle.energy + energyChange));
+  return {
+    damage,
+    incoming: damage >= battle.enemyHp ? 0 : incoming,
+    energy: damage >= battle.enemyHp || !drain ? energy : Math.max(0, energy - 1),
+  };
+}
+
+export function playTurn(battle, action) {
+  if (battle.status !== 'active' || !['attack', 'spell', 'guard'].includes(action) ||
+      (action === 'spell' && battle.energy < 2)) return battle;
+  const { damage, incoming, energy } = turnOutcome(battle, action);
+  const enemyHp = Math.max(0, battle.enemyHp - damage);
+  if (!enemyHp) return { ...battle, enemyHp, energy, status: 'win', log: damage + ' dégâts. Victoire !' };
+
+  const hp = Math.max(0, battle.hp - incoming);
+  const enraged = battle.enemy.enrages && battle.enemyHp * 2 > battle.enemy.hp && enemyHp * 2 <= battle.enemy.hp;
+  const log = (damage ? damage + ' dégâts infligés. ' : 'Posture défensive. ') + incoming + ' dégâts subis.';
+  return {
+    ...battle, enemyHp, hp, energy, turn: battle.turn + 1, status: hp ? 'active' : 'loss',
+    log: log + (!hp ? ' Alliance vaincue.' : enraged ? ' L’adversaire accélère ses assauts.' : ''),
+  };
 }

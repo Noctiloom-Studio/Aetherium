@@ -14,7 +14,7 @@ import {createCardFront} from './recto-lab.js';
 import {FINISHES,FINISH_KEYS,finishQuantity,preferredFinish,synchronizeFinishCounts} from './finishes.js?v=finish-order-2';
 import {enableHolographicInspection} from './finish-interaction.js';
 import {createSessionInventory,collectSessionPack,forgeSessionCard} from './session-inventory.js';
-import {enemies,stats,createBattle,intent,playTurn} from './confrontation-engine.js';
+import {enemies,stats,createBattle,intent,turnOutcome,playTurn} from './confrontation-engine.js';
 import {ALCHEMY_ESSENCES,ALCHEMY_MODES,alchemyClue,selectAlchemyRecipes,recipeIndex,rememberAlchemyRecipe} from './alchemy-rituals.js';
 import {alchemyRecipes} from './alchemy-recipe-data.js';
 import {makeExcavationSite,chooseExcavationGuide} from './excavation-sites.js';
@@ -833,14 +833,19 @@ function renderConfrontations(){
   const st=selected?stats(selected):null;
   return '<label class="arena-slot"><span><strong>'+safe(role)+'</strong><small>'+(st?'Éclat '+st.attack+' · Garde '+st.health+' · Flux '+st.flux:'Emplacement libre')+'</small></span><select class="select" data-arena-role="'+i+'" aria-label="'+safe(role)+'"><option value="">Aucun</option>'+choices.map(c=>'<option value="'+c.id+'" '+(selected?.id===c.id?'selected':'')+'>'+safe(c.name)+'</option>').join('')+'</select></label>';
  }).join('');
- const rankOptions=enemies.map((e,i)=>'<option value="'+i+'" '+(i===battleRank?'selected':'')+'>'+['Initiation','Aventure','Maîtrise'][i]+' · '+safe(e.name)+'</option>').join('');
+ const rankOptions=[...new Set(enemies.map(enemy=>enemy.difficulty))].map(difficulty=>{
+  const options=enemies.flatMap((enemy,index)=>enemy.difficulty!==difficulty?[]:[
+   '<option value="'+index+'" '+(index===battleRank?'selected ':'')+(enemy.playable?'':'disabled')+'>'+enemy.power+' · '+safe(enemy.playable?enemy.name:'Verrouillé')+'</option>'
+  ]).join('');
+  return '<optgroup label="'+safe(difficulty)+'">'+options+'</optgroup>';
+ }).join('');
  return title+'<div class="arena-team">'+slots+'</div><label class="arena-rank"><span>Adversaire</span><select id="arena-rank" class="select">'+rankOptions+'</select></label>'+
  '<p class="hint arena-summary">'+(valid?team.length+' / 4 cartes · Garde '+team.reduce((s,c)=>s+c.health,0)+' · Adversaire '+enemies[battleRank].hp:'Une carte par catégorie · Héros ou Créature obligatoire')+'</p>'+
  '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note">Combat expérimental · aucun coût, aucun gain.</p>';
 }
 function startArena(){
  if(state.tab!=='play'||state.screen!=='confrontations')return;
- const team=selectedAlliance();if(!team.some(c=>['Héros','Créature'].includes(c.type)))return;
+ const team=selectedAlliance();if(!enemies[battleRank]?.playable||!team.some(c=>['Héros','Créature'].includes(c.type)))return;
  arenaBattle=createBattle(team,battleRank);state.screen='arenaBattle';render();
 }
 function arenaTurn(action){
@@ -852,9 +857,14 @@ function arenaMeter(label,value,max){
 }
 function renderArenaBattle(){
  const b=arenaBattle;if(!b)return renderConfrontations();
- const active=b.status==='active',intention={attaque:'Attaque imminente',charge:'Attaque renforcée imminente',garde:'Garde adverse : Éclat réduit, magie efficace'}[intent(b)];
- const actions=[['attack','Éclat',b.attack+' dégâts · +1 Flux'],['spell','Flux',b.spell+' dégâts · −2 Flux'],['guard','Garde','−75 % dégâts · +2 Flux']];
- return heading('Confrontations',true)+'<div class="adventure-hero arena-battle-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>'+safe(b.enemy.name)+'</h2></div>'+
+ const active=b.status==='active',intention={attaque:'Attaque imminente',charge:'Attaque renforcée imminente',garde:'Garde adverse : Éclat réduit, Flux efficace',siphon:'Siphon imminent : la Garde bloque le vol de Flux'}[intent(b)];
+ const actions=[['attack','Éclat'],['spell','Flux'],['guard','Garde']].map(([id,label])=>{
+  if(id==='spell'&&b.energy<2)return [id,label,'Nécessite 2 Flux'];
+  const outcome=turnOutcome(b,id);
+  const detail=id==='guard'?outcome.incoming+' dégâts subis':outcome.damage+' dégâts infligés';
+  return [id,label,detail+' · '+outcome.energy+' Flux après l’action'];
+ });
+ return heading('Confrontations',true)+'<div class="adventure-hero arena-battle-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>'+safe(b.enemy.difficulty+' '+b.enemy.power+' · '+b.enemy.name)+'</h2></div>'+
  '<div class="panel arena-field" data-status="'+b.status+'"><div class="arena-turn"><strong>'+(active?'Tour '+b.turn:b.status==='win'?'Victoire !':'Défaite')+'</strong><span>Flux : '+b.energy+' / 5</span></div>'+
  arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<p>'+safe(intention)+'</p>':'')+'</div>'+
  '<p class="rune-play-status arena-log" role="status">'+safe(b.log)+'</p>'+
@@ -1020,7 +1030,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='backup-file'){const file=e.target.files?.[0];e.target.value='';prepareBackup(file);return;}
  if(e.target.id==='collection-finish'){collectionFinish=e.target.value==='all'||FINISH_KEYS.includes(e.target.value)?e.target.value:'all';state.page=0;render()}
  if(state.screen==='confrontations'&&e.target.matches('[data-arena-role]')){const role=allianceRoles[Number(e.target.dataset.arenaRole)],id=Number(e.target.value);if(role){if(ownedAllianceCards().some(c=>c.id===id&&c.type===role))alliance[role]=id;else delete alliance[role];render()}}
- if(state.screen==='confrontations'&&e.target.id==='arena-rank'){const rank=Number(e.target.value);if(Number.isInteger(rank)&&enemies[rank]){battleRank=rank;render()}}
+ if(state.screen==='confrontations'&&e.target.id==='arena-rank'){const rank=Number(e.target.value);if(Number.isInteger(rank)&&enemies[rank]?.playable){battleRank=rank;render()}}
  if(e.target.id==='group'){state.group=e.target.value;state.page=0;render()}
  if(e.target.id==='achievement-filter'&&(e.target.value==='all'||Object.hasOwn(achievementGroups,e.target.value))){achievementFilter=e.target.value;achievementPage=0;render()}
  if(e.target.id==='forge-mode'&&forgeModes.some(([id])=>id===e.target.value)){forgeMode=e.target.value;forgePage=0;render()}

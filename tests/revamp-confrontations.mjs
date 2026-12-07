@@ -1,7 +1,22 @@
 import assert from 'node:assert/strict';
-import {enemies,createBattle,playTurn} from '../src/confrontation-engine.js';
+import {enemies,createBattle,intent,playTurn,turnOutcome} from '../src/confrontation-engine.js';
 const hero={type:'Héros',attack:20,health:25},spell={type:'Sort',attack:12,health:12};
-assert.equal(enemies.length,3);
+assert.equal(enemies.length,40);
+assert.equal(new Set(enemies.map(enemy=>enemy.name)).size,40);
+assert.equal(enemies.filter(enemy=>enemy.playable).length,30);
+for(let tier=0;tier<4;tier++){
+ const roster=enemies.slice(tier*10,tier*10+10);
+ assert.deepEqual(roster.map(enemy=>enemy.power),['I','II','III','IV','V','VI','VII','VIII','IX','X']);
+ assert.equal(new Set(roster.map(enemy=>enemy.pattern.join())).size,10);
+}
+assert.ok(enemies.every((enemy,index)=>index===0||enemy.hp>enemies[index-1].hp));
+assert.throws(()=>createBattle([hero],30));
+const siphon={...createBattle([hero,spell],2),turn:3};
+assert.equal(intent(siphon),'siphon');
+assert.equal(turnOutcome(siphon,'attack').energy,3);
+assert.equal(playTurn(siphon,'guard').energy,5);
+const boss=createBattle([hero,spell],9);
+assert.notEqual(intent(boss),intent({...boss,enemyHp:Math.floor(boss.enemy.hp/2)}));
 assert.throws(()=>createBattle([spell]));
 assert.throws(()=>createBattle([hero,hero]));
 const initial=createBattle([hero,spell],0);
@@ -11,6 +26,6 @@ assert.equal(guarded.energy,5);assert.equal(guarded.turn,2);assert.equal(JSON.st
 let battle=initial;
 for(let i=0;i<30&&battle.status==='active';i++)battle=playTurn(battle,battle.energy>=2?'spell':'attack');
 assert.equal(battle.status,'win');assert.equal(playTurn(battle,'attack'),battle);
-const weak=createBattle([{type:'Héros',attack:1,health:1}],2);
+const weak=createBattle([{type:'Héros',attack:1,health:1}],20);
 assert.equal(playTurn(weak,'attack').status,'loss');
 console.log('Contrats des Confrontations vérifiés');
