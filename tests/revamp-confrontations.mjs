@@ -211,7 +211,7 @@ assert.equal(enemyShield(createBattle(advanced,26),1),null);
 
 // v1.02 chantier 01 — conservation des sauvegardes et suivi des combats.
 
-import {emptyConfrontationProgress,restoreConfrontationProgress,confrontationId,recordConfrontationResult} from '../src/confrontation-progress.js';
+import {emptyConfrontationProgress,restoreConfrontationProgress,confrontationId,recordConfrontationResult,confrontationReward,FIRST_VICTORY_MULTIPLIER} from '../src/confrontation-progress.js';
 import {GAME_SAVE_KEY,validateSaveState,createBackup,decodeBackup,installImportedSave,restorePreviousSave} from '../src/save-backup.js';
 import {parseStoredSave,createSaveSession} from '../src/save-session.js';
 import {isPristine,stateHash} from '../src/cloud-save.js';
@@ -235,11 +235,11 @@ assert.equal(recordConfrontationResult(first,id,'active','active'),first);
 assert.equal(recordConfrontationResult(first,id,'active','abandon'),first);
 const defeated=recordConfrontationResult(first,id,'active','loss');
 assert.deepEqual(defeated.opponents[id],{wins:1,losses:1});
-assert.equal(defeated.vestiges,0);
+assert.equal(defeated.vestiges,3);
 const newSave={...oldSave,confrontations:defeated};
 assert.deepEqual(parseStoredSave(JSON.stringify(oldSave),ids),oldSave);
 assert.deepEqual(parseStoredSave(JSON.stringify(newSave),ids),newSave);
-assert.equal(validateSaveState(newSave,ids).vestiges,0);
+assert.equal(validateSaveState(newSave,ids).vestiges,3);
 assert.throws(()=>validateSaveState({...oldSave,confrontations:{...blank,vestiges:2}},ids));
 assert.throws(()=>validateSaveState({...oldSave,confrontations:{...blank,vestiges:-1,earned:-1}},ids));
 assert.throws(()=>validateSaveState({...oldSave,confrontations:{...blank,opponents:{unknown:{wins:1,losses:0}}}},ids));
@@ -268,3 +268,56 @@ assert.equal(await stateHash(oldSave,webcrypto),await stateHash({...oldSave,conf
 assert.notEqual(await stateHash(oldSave,webcrypto),await stateHash(newSave,webcrypto));
 console.log('Fondations Vestiges : sauvegardes, migration et transitions vérifiées');
 }
+
+ // Chantier 02 — distribution des Vestiges, 30 rangs et sauvegarde atomique.
+ {
+ const grid=[1,1,1,2,2,2,3,3,3,5,3,3,4,4,5,5,6,6,7,15,7,8,9,10,11,12,13,14,15,30];
+ let progress=emptyConfrontationProgress();
+ assert.equal(FIRST_VICTORY_MULTIPLIER,3);
+ for(let rank=0;rank<30;rank++){
+  const id=confrontationId(rank),base=grid[rank];
+  const preview=confrontationReward(progress,id);
+  assert.deepEqual(preview,{base,firstVictory:true,total:base*3,bonus:base*2});
+  const old=progress,previous=old.vestiges;
+  progress=recordConfrontationResult(old,id,'active','win');
+  assert.equal(progress.vestiges-previous,base*3);
+  assert.equal(progress.earned,progress.vestiges);
+  assert.equal(progress.spent,0);
+  assert.equal(progress.opponents[id].wins,1);
+  assert.equal(old.opponents[id],undefined);
+  assert.equal(recordConfrontationResult(progress,id,'win','win'),progress);
+  assert.equal(recordConfrontationResult(progress,id,'win','loss'),progress);
+  assert.deepEqual(confrontationReward(progress,id),{base,firstVictory:false,total:base,bonus:0});
+ }
+ assert.equal(progress.vestiges,630);
+ for(let rank=0;rank<30;rank++){
+  const id=confrontationId(rank),before=progress.vestiges;
+  progress=recordConfrontationResult(progress,id,'active','loss');
+  assert.equal(progress.vestiges,before);
+  assert.equal(progress.opponents[id].losses,1);
+  assert.equal(recordConfrontationResult(progress,id,'active','abandon'),progress);
+  const restored=restoreConfrontationProgress(JSON.parse(JSON.stringify(progress)));
+  progress=recordConfrontationResult(restored,id,'active','win');
+  assert.equal(progress.vestiges-before,grid[rank]);
+  assert.equal(progress.opponents[id].wins,2);
+ }
+ assert.equal(progress.vestiges,840);
+ assert.equal(progress.earned,840);
+ assert.equal(progress.spent,0);
+ assert.throws(()=>confrontationReward(progress,'marches-de-verre/ascension/1'));
+ const capped={...emptyConfrontationProgress(),vestiges:999999997,earned:999999997};
+ const id=confrontationId(29);
+ const last=recordConfrontationResult(capped,id,'active','win');
+ assert.equal(last.vestiges,999999998);
+ assert.equal(last.earned,999999998);
+ assert.equal(recordConfrontationResult(last,id,'active','win').vestiges,999999998);
+ const paid={coins:300,dust:0,wins:0,earned:0,opened:0,owned:{1:1},shiny:{},confrontations:progress};
+ assert.equal(validateSaveState(paid,[1]).vestiges,840);
+ const exported=await createBackup(paid,[1],webcrypto);
+ const decoded=(await decodeBackup(exported,[1],webcrypto)).state;
+ assert.deepEqual(decoded,paid);
+ assert.equal(confrontationReward(decoded.confrontations,confrontationId(29)).total,30);
+ assert.equal(decoded.coins,300);
+ assert.equal(decoded.dust,0);
+ console.log('Économie Vestiges : 30 rangs, 630 premières victoires, 210 répétitions, sauvegarde vérifiés');
+ }
