@@ -27,7 +27,7 @@ const tiers = [
 const enemyScores = [
   [[8,1], [9,1], [19,3], [26,4], [31,5], [38,6], [47,7], [54,8], [61,9], [63,8]],
   [[78,10], [88,11], [96,12], [105,13], [115,15], [128,16], [137,17], [147,18], [160,20], [177,23]],
-  [[188,20], [197,22], [210,25], [228,25], [241,25], [269,29], [293,33], [312,35], [338,37], [397,41]],
+  [[200,22], [215,22], [230,25], [250,26], [265,25], [285,29], [305,28], [335,35], [370,39], [525,44]],
   [[410,39], [426,40], [442,41], [459,43], [477,45], [496,46], [517,48], [539,49], [563,51], [590,53]],
 ];
 
@@ -61,13 +61,13 @@ const seasonOnePatterns = [
   [ // Maîtrise
     ['attaque', 'garde', 'garde', 'riposte', 'charge'], // Colosse prismatique
     ['attaque', 'charge', 'attaque', 'charge', 'siphon'], // Hydre de la faille
-    ['riposte', 'garde', 'riposte', 'attaque'], // Juge des miroirs
+    ['attaque', 'riposte', 'charge', 'attaque'], // Juge des miroirs
     ['siphon', 'attaque', 'siphon', 'riposte', 'siphon'], // Archiviste du vide
     ['charge', 'attaque', 'attaque', 'siphon'], // Cavalier des fractures
     ['siphon', 'garde', 'siphon', 'charge', 'riposte'], // Sibylle du quartz noir
     ['garde', 'charge', 'attaque', 'garde', 'charge'], // Léviathan de silice
-    ['riposte', 'charge', 'garde', 'siphon'], // Gardienne de l’écliptique
-    ['garde', 'riposte', 'attaque', 'riposte'], // Héraut de la réfraction
+    ['riposte', 'charge', 'attaque', 'siphon'], // Gardienne de l’écliptique
+    ['garde', 'riposte', 'charge', 'attaque'], // Héraut de la réfraction
     ['riposte', 'garde', 'charge', 'riposte'], // Souverain des Marches
   ],
 ];
@@ -82,12 +82,12 @@ const phaseProfiles = {
   20: [{at:100, shield:'attack'}],
   21: [{at:100}, {at:50, name:'Frénésie', pattern:['charge','attaque','charge','attaque','siphon']}],
   25: [{at:100, shield:'spell'}],
-  26: [{at:100, shield:'attack'}, {at:50, name:'Assaut', shield:null, pattern:['charge','attaque','charge','siphon']}],
+  26: [{at:100, shields:['attack',null]}, {at:50, name:'Assaut', shield:null, pattern:['charge','garde','attaque','siphon']}],
   27: [{at:100, shields:['attack','spell']}],
   28: [{at:100, shields:['attack',null,'spell',null]}],
   29: [
     {at:100, name:'Bastion', shield:'attack'},
-    {at:70, name:'Réfraction', shield:'spell', pattern:['riposte','charge','siphon']},
+    {at:70, name:'Réfraction', shield:'spell', pattern:['attaque','charge','riposte']},
     {at:30, name:'Fracture', pattern:['charge','attaque','siphon'], attackFactor:1.15},
   ],
 };
