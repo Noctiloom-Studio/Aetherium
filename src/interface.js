@@ -852,28 +852,40 @@ function arenaTurn(action){
  if(state.screen!=='arenaBattle'||!arenaBattle)return;
  arenaBattle=playTurn(arenaBattle,action);render();
 }
-function arenaMeter(label,value,max){
- return '<div class="arena-meter"><span>'+safe(label)+'</span><strong>'+value+' / '+max+'</strong><div class="progress" role="progressbar" aria-label="'+safe(label)+'" aria-valuemin="0" aria-valuemax="'+max+'" aria-valuenow="'+value+'"><i style="width:'+value/max*100+'%"></i></div></div>';
+function arenaSymbol(kind){
+ const paths={attaque:'M4 20 17 7m-2-3 5 5 1-6-6 1M3 15l6 6M2 22l4-4',charge:'m13 2-9 12h7l-1 8 10-13h-7z',garde:'M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z',siphon:'M12 3v18m-5-5 5 5 5-5M4 8h16',riposte:'M19 11a7 7 0 1 0-7 8m2-13 5 5 3-5',spell:'m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z',breach:'m13 2-7 10h6l-2 10 8-13h-6z'};
+ return '<svg class="arena-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[kind]||paths.attaque)+'"/></svg>';
+}
+function arenaMeter(label,value,max,thresholds=[]){
+ const markers=thresholds.map(at=>'<span class="arena-phase-tick" style="left:'+at+'%" aria-hidden="true"></span>').join('');
+ const hint=thresholds.length?' · phases à '+thresholds.join(' %, ')+' %':'';
+ return '<div class="arena-meter"><span>'+safe(label)+'</span><strong>'+value+' / '+max+'</strong><div class="progress arena-progress" role="progressbar" aria-label="'+safe(label+hint)+'" aria-valuemin="0" aria-valuemax="'+max+'" aria-valuenow="'+value+'"><i style="width:'+value/max*100+'%"></i>'+markers+'</div></div>';
 }
 function renderArenaBattle(){
  const b=arenaBattle;if(!b)return renderConfrontations();
- const active=b.status==='active',intention={attaque:'Attaque imminente',charge:'Attaque renforcée imminente',garde:'Garde adverse : Éclat réduit',siphon:'Siphon imminent : la Garde bloque le vol de Flux',riposte:'Riposte préparée : Éclat bloqué et contré'}[intent(b)];
- const moveNames={attaque:'Attaque',charge:'Charge',garde:'Garde',siphon:'Siphon',riposte:'Riposte'};
- const phase=enemyPhase(b);
- const forecast=b.enemy.usesBreach?'Au prochain tour · '+moveNames[intent(b,1)]+(phase.index<phase.count-1?' (phase actuelle)':''):'';
- const shield=enemyShield(b);
- const status=[phase.count>1?'Phase '+(phase.index+1)+'/'+phase.count+(phase.name?' · '+phase.name:''):'',b.breach?'Brèche ouverte · +50 % dégâts'+(shield?' · protection ignorée':''):shield?'Protection · '+(shield==='attack'?'Éclat':'Flux')+' réduit de moitié':''].filter(Boolean).join(' · ');
+ const active=b.status==='active',move=intent(b),moveNames={attaque:'Attaque',charge:'Charge',garde:'Garde',siphon:'Siphon',riposte:'Riposte'};
+ const phase=enemyPhase(b),shield=enemyShield(b);
+ const phaseLabel=phase.count>1?'Phase '+(phase.index+1)+'/'+phase.count+(phase.name?' · '+phase.name:''):'';
+ const forecast=b.enemy.usesBreach?'Ensuite : '+moveNames[intent(b,1)]+(phase.index<phase.count-1?' (phase actuelle)':''):'';
+ const moveHint={attaque:'Assaut direct',charge:'Attaque renforcée',garde:'Éclat réduit',siphon:'Garde bloque le vol de Flux',riposte:'Éclat bloqué et contré'}[move];
+ const protection=shield?'<span class="arena-protection">'+arenaSymbol(shield==='attack'?'garde':'spell')+'<span>'+safe('Protection '+(shield==='attack'?'physique':'magique')+(b.breach?' ignorée':' · −50 %'))+'</span></span>':'';
+ const breach=b.breach?'<span class="arena-breach">'+arenaSymbol('breach')+'<span>Brèche · +50 % dégâts</span></span>':'';
+ const statuses=[phaseLabel?'<span class="arena-phase-label">'+safe(phaseLabel)+'</span>':'',protection,breach].filter(Boolean).join('');
  const actions=[['attack','Éclat'],['spell','Flux'],['guard','Garde']].map(([id,label])=>{
-  if(id==='spell'&&b.energy<2)return [id,label,'Nécessite 2 Flux'];
-  const outcome=turnOutcome(b,id);
-  const detail=id==='guard'?outcome.incoming+' dégâts subis':outcome.damage+' dégâts infligés';
-  return [id,label,detail+' · '+outcome.energy+' Flux'+(outcome.nextBreach?' · ouvre une Brèche':'')+(outcome.changesPhase?' · '+outcome.nextPhase+' : '+moveNames[outcome.nextIntent]:outcome.changesShield?' · protection modifiée':'')];
+  if(id==='spell'&&b.energy<2)return [id,label,'Nécessite 2 Flux',''];
+  const outcome=turnOutcome(b,id),lethal=outcome.damage>=b.enemyHp;
+  const detail=id==='guard'?outcome.incoming+' subis · '+outcome.energy+' Flux':outcome.damage+' infligés · '+outcome.incoming+' subis · '+outcome.energy+' Flux';
+  const notice=lethal?'Victoire':outcome.incoming>=b.hp?'Défaite':[
+   outcome.nextBreach?'Brèche':'',outcome.changesPhase?outcome.nextPhase+' : '+moveNames[outcome.nextIntent]:outcome.changesShield?'Protection modifiée':''
+  ].filter(Boolean).join(' · ');
+  return [id,label,detail,notice];
  });
+ const phaseTicks=b.enemy.phases.slice(1).map(p=>p.at);
  return heading('Confrontations',true)+'<div class="adventure-hero arena-battle-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>'+safe(b.enemy.difficulty+' '+b.enemy.power+' · '+b.enemy.name)+'</h2></div>'+
  '<div class="panel arena-field" data-status="'+b.status+'"><div class="arena-turn"><strong>'+(active?'Tour '+b.turn:b.status==='win'?'Victoire !':'Défaite')+'</strong><span>Flux : '+b.energy+' / 5</span></div>'+
- arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<p>'+safe(intention)+'</p>'+(forecast?'<p>'+safe(forecast)+'</p>':'')+(status?'<p>'+safe(status)+'</p>':''):'')+'</div>'+
+ arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp,phaseTicks)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<div class="arena-intent" data-intent="'+move+'"><span>'+arenaSymbol(move)+'<strong>'+safe(moveNames[move])+'</strong> · '+safe(moveHint)+'</span>'+(forecast?'<small>'+safe(forecast)+'</small>':'')+'</div>'+(statuses?'<div class="arena-statuses">'+statuses+'</div>':''):'')+'</div>'+
  '<p class="rune-play-status arena-log" role="status">'+safe(b.log)+'</p>'+
- (active?'<div class="arena-actions">'+actions.map(([id,label,detail])=>'<button class="secondary" data-go="arenaTurn:'+id+'" '+(id==='spell'&&b.energy<2?'disabled':'')+'><strong>'+label+'</strong><small>'+detail+'</small></button>').join('')+'</div>'+button('Abandonner la confrontation','arenaBack','secondary'):button('Recomposer mon alliance','arenaBack'))+
+ (active?'<div class="arena-actions">'+actions.map(([id,label,detail,notice])=>'<button class="secondary" data-go="arenaTurn:'+id+'" '+(id==='spell'&&b.energy<2?'disabled':'')+'><strong>'+label+'</strong><small>'+safe(detail)+'</small>'+(notice?'<small class="arena-action-notice">'+safe(notice)+'</small>':'')+'</button>').join('')+'</div>'+button('Abandonner la confrontation','arenaBack','secondary'):button('Recomposer mon alliance','arenaBack'))+
  '<p class="preview-note">Aucune récompense · aucune perte de carte.</p>';
 }
 function modal(title,body){dialog.classList.remove('reveal-dialog','art-dialog','reveal-detail-dialog');if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
