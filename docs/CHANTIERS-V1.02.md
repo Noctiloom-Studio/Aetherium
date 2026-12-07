@@ -61,6 +61,10 @@ Icône officielle Vestiges : tablette runique brisée en pierre sombre, bordure 
 
 Accès secondaire depuis Confrontations, quatre onglets, aperçu des familles de récompenses et archives résumées. Dos à 100/200/350/500 Vestiges provisoires, entrées désactivées tant que les assets et effets réels ne sont pas intégrés. Moteur d'achat testé avec catalogue de test activé : aucun débit sans disponibilité, condition, solde et confirmation ; sauvegarde atomique. Illustration de Confrontations réutilisée temporairement, aucune nouvelle illustration intégrée sans validation. Astrale, titres et reliquaires restent indisponibles jusqu'aux chantiers correspondants.
 
+### Chantier 05 — Dos personnalisables
+
+Quatre visuels validés : Sceau des Vestiges (100), Jardins suspendus (200), Éclipse des Marches (350), Flamme des Arcanes (500). WebP 640 × 960 px ; prix provisoires. Aperçu des dos cosmétiques autorisé (distinct des finitions). Acquisition unique et choix gratuit parmi les dos possédés. Dos original gratuit par défaut ; sauvegardes anciennes sans champ activeBack compatibles. Le dos actif apparaît sur les cartes scellées du Codex et les cartes face cachée des boosters. Aucun impact statistique.
+
 ## Écrans
 
 HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; catalogue ; sélection des dos ; consécration Astrale ; titres ; archives ; confirmation d'acquisition. Préserver les illustrations et le layout existants.
@@ -70,8 +74,8 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 - [x] 01 Fondations et sauvegardes (recette GitHub Actions réussie, run 47891976357)
 - [x] 02 Économie (recette GitHub Actions réussie, run 47893787403)
 - [x] 03 Interface Vestiges (icône et rendu validés par le concepteur sur dev ; CI finale à confirmer)
-- [ ] 04 Sanctuaire (structure et acquisitions implémentées ; illustration originale à valider, recette en attente)
-- [ ] 05 Dos
+- [x] 04 Sanctuaire (validation concepteur et recette 47913997024 ; illustration dédiée à traiter ultérieurement)
+- [ ] 05 Dos (visuels validés, intégration et recette en cours)
 - [ ] 06 Astrale
 - [ ] 07 Titres et reliquaires
 - [ ] 08 Archives

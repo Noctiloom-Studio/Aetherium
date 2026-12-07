@@ -259,6 +259,9 @@ try{
    await click('sanctuaryTab:'+tab);await snapshot('sanctuaire-'+tab,w,h);
   }
   assert.equal(await evalPage("document.querySelectorAll('[data-go^=sanctuaryBuy]:disabled').length"),4);
+  assert.equal(await evalPage("document.querySelectorAll('.sanctuary-back-preview img').length"),5);
+  assert.equal(await evalPage("document.querySelector('[data-back=original]').dataset.equipped"),'true');
+  await click('sanctuaryPreview:dos-01');await snapshot('dos-vestiges-apercu',w,h);await click('close');
   assert.equal(await evalPage("Number(document.querySelector('#vestiges').textContent)"),arenaVestiges+(arenaWon?3:0));
   await click('back');
   assert.ok(await evalPage("!!document.querySelector('[data-go=arenaStart]')"));

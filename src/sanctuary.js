@@ -1,11 +1,10 @@
-// Sanctuaire : catalogue non consommable. Les entrées restent inactives
-// jusqu'à l'intégration de leur récompense réelle (chantiers 05 à 07).
+// Sanctuaire : catalogue de récompenses persistantes. Les dos sont purement cosmétiques.
 export const SANCTUARY_TABS=Object.freeze([['rewards','Récompenses'],['astral','Astrale'],['titles','Titres'],['archives','Archives']].map(Object.freeze));
 export const SANCTUARY_CATALOG=Object.freeze([
- {id:'dos-01',group:'backs',name:'Dos de carte I',cost:100,enabled:false,minWins:0},
- {id:'dos-02',group:'backs',name:'Dos de carte II',cost:200,enabled:false,minWins:0},
- {id:'dos-03',group:'backs',name:'Dos de carte III',cost:350,enabled:false,minWins:0},
- {id:'dos-04',group:'backs',name:'Dos de carte IV',cost:500,enabled:false,minWins:0}
+ {id:'dos-01',group:'backs',name:'Sceau des Vestiges',cost:100,enabled:true,minWins:0,art:'aetherium-back-vestiges.webp'},
+ {id:'dos-02',group:'backs',name:'Jardins suspendus',cost:200,enabled:true,minWins:0,art:'aetherium-back-jardins.webp'},
+ {id:'dos-03',group:'backs',name:'Éclipse des Marches',cost:350,enabled:true,minWins:0,art:'aetherium-back-eclipse.webp'},
+ {id:'dos-04',group:'backs',name:'Flamme des Arcanes',cost:500,enabled:true,minWins:0,art:'aetherium-back-flamme.webp'}
 ].map(Object.freeze));
 const ids=new Set(SANCTUARY_CATALOG.map(x=>x.id));
 export function validateSanctuaryUnlocks(unlocks,spent){
@@ -37,4 +36,19 @@ export function purchaseSanctuaryReward(progress,id,catalog=SANCTUARY_CATALOG){
  const next={...progress,vestiges:progress.vestiges-cost,spent:progress.spent+cost,unlocks:{...progress.unlocks,[id]:cost}};
  validateSanctuaryUnlocks(next.unlocks,next.spent);
  return {ok:true,progress:next,cost};
+}
+
+export const ORIGINAL_BACK=Object.freeze({id:'original',name:'Dos original',art:'aetherium-back-original-v3.webp'});
+export function cardBack(progress){
+ const id=progress.activeBack;
+ return (Object.hasOwn(progress.unlocks??{},id)&&SANCTUARY_CATALOG.find(x=>x.id===id&&x.group==='backs'))||ORIGINAL_BACK;
+}
+export function equipCardBack(progress,id){
+ if(id==='original'){if(!progress.activeBack)return progress;const {activeBack,...rest}=progress;return rest;}
+ if(!Object.hasOwn(progress.unlocks??{},id)||!SANCTUARY_CATALOG.some(x=>x.id===id&&x.group==='backs'))return progress;
+ if(progress.activeBack===id)return progress;
+ return {...progress,activeBack:id};
+}
+export function validateActiveBack(progress){
+ if(Object.hasOwn(progress,'activeBack')&&(typeof progress.activeBack!=='string'||cardBack(progress).id!==progress.activeBack||progress.activeBack==='original'))throw Error('Dos de carte non possédé.');
 }

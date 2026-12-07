@@ -323,11 +323,12 @@ console.log('Fondations Vestiges : sauvegardes, migration et transitions vérifi
  }
 
 // Chantier 04 : aucun achat réel avant disponibilité des récompenses.
-import {SANCTUARY_CATALOG,sanctuaryOffer,purchaseSanctuaryReward,sanctuaryStats} from '../src/sanctuary.js';
+import {SANCTUARY_CATALOG,sanctuaryOffer,purchaseSanctuaryReward,sanctuaryStats,cardBack,equipCardBack} from '../src/sanctuary.js';
 {
  const p={...emptyConfrontationProgress(),vestiges:250,earned:250};
- assert.equal(sanctuaryOffer(p,'dos-01').status,'locked');
- assert.equal(purchaseSanctuaryReward(p,'dos-01').progress,p);
+ const inactive=SANCTUARY_CATALOG.map(x=>({...x,enabled:false}));
+ assert.equal(sanctuaryOffer(p,'dos-01',inactive).status,'locked');
+ assert.equal(purchaseSanctuaryReward(p,'dos-01',inactive).progress,p);
  assert.equal(purchaseSanctuaryReward(p,'unknown').reason,'unknown');
  const active=SANCTUARY_CATALOG.map(x=>({...x,enabled:true}));
  assert.equal(purchaseSanctuaryReward(emptyConfrontationProgress(),'dos-01',active).reason,'funds');
@@ -350,4 +351,33 @@ import {SANCTUARY_CATALOG,sanctuaryOffer,purchaseSanctuaryReward,sanctuaryStats}
  const state={coins:300,dust:0,wins:0,earned:0,opened:0,owned:{1:1},shiny:{},confrontations:restored};
  assert.deepEqual((await decodeBackup(await createBackup(state,[1],webcrypto),[1],webcrypto)).state,state);
  console.log('Sanctuaire : achats verrouillés, acquisition atomique et sauvegarde vérifiés');
+}
+
+{
+ const fresh=emptyConfrontationProgress();
+ assert.equal(cardBack(fresh).id,'original');
+ assert.equal(equipCardBack(fresh,'dos-01'),fresh);
+ let p={...fresh,vestiges:1150,earned:1150};
+ for(const item of SANCTUARY_CATALOG){
+  const before=p.vestiges,r=purchaseSanctuaryReward(p,item.id);
+  assert.equal(r.ok,true);
+  p=r.progress;
+  assert.equal(p.vestiges,before-item.cost);
+  p=equipCardBack(p,item.id);
+  assert.equal(cardBack(p).art,item.art);
+  assert.equal(purchaseSanctuaryReward(p,item.id).reason,'owned');
+  assert.equal(restoreConfrontationProgress(p).activeBack,item.id);
+ }
+ assert.equal(p.vestiges,0);
+ assert.equal(p.spent,1150);
+ assert.throws(()=>restoreConfrontationProgress({...fresh,activeBack:'dos-01'}));
+ assert.throws(()=>restoreConfrontationProgress({...p,activeBack:'unknown'}));
+ const save={coins:300,dust:0,wins:0,earned:0,opened:0,owned:{1:1},shiny:{},confrontations:p};
+ const decoded=(await decodeBackup(await createBackup(save,[1],webcrypto),[1],webcrypto)).state;
+ assert.equal(cardBack(decoded.confrontations).id,'dos-04');
+ p=equipCardBack(p,'original');
+ assert.equal(cardBack(p).id,'original');
+ assert.equal(p.spent,1150);
+ assert.equal(Object.keys(p.unlocks).length,4);
+ console.log('Dos de cartes : acquisitions, sélection et sauvegardes vérifiées');
 }
