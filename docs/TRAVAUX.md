@@ -39,6 +39,9 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 | 29 nov. 2026 | « Development sandbox checks » (branche `dev`, commit ce68a9a) | Succès | Vérifié par Claude via l'API GitHub, non rejoué en local |
 
 ## Journal
+
+- 07/12/2026 : comparaison `dev` / `main` : branches identiques (commit 627ffc5, aucun écart). Ambiance sonore complète ajoutée dans `src/ambiance-sonore.js`, branchée dans `index.html` : musique générative par écran (16 scènes), ambiances (vent, braises, gouttes, poussière d’éther, grondements) et 34 bruitages (navigation, booster, rareté des cartes, cinq épreuves, forge, arène, succès), entièrement synthétisés en Web Audio (aucun fichier audio, aucun téléchargement). Bouton ♪ pour couper le son ; réglages dans une clé dédiée (`aetherium-ambiance-sonore-v1`), la sauvegarde du joueur n’est pas touchée. Mode démo : ouvrir la page avec `?demo-son` (panneau de scènes, bruitages, volumes, visite guidée). Test ajouté : `tests/v2-ambiance-sonore.mjs`. Vérifié : suite de contrats v2/revamp, passerelle de saison et contrôle de syntaxe verts ; Chromium : contexte audio actif, signal non nul sur les 16 scènes et 34 bruitages, enchaînement réel onglet, booster, retournement, rareté. **Non vérifié : l’écoute par une oreille humaine** (équilibre des volumes, goût musical), les appareils mobiles et Safari. Non publié : reste sur `dev` en attente de l’ordre du propriétaire.
+
 - 01/12/2026 : nouveau shell HTML/CSS/JS, navigation principale à quatre destinations, cinq épreuves existantes et modes annexes, catalogue officiel de 72 cartes, carrousel des trois boosters et tirages temporaires, inspection, vue de progression. Atlas des quatre icônes de navigation extrait des nouveaux sprites (40 px, palette réduite pour ce premier envoi). Visuels officiels conservés. Aucun accès aux données sauvegardées. Tests navigateur non exécutés à ce stade.
 - Les travaux et résultats de la version publique restent documentés sur main.
 
