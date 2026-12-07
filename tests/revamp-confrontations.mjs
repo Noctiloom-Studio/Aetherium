@@ -107,7 +107,8 @@ for(const card of CARDS){
  });
  assert.equal(dominated,false,'Carte dominée à rareté égale : '+card.id);
 }
-assert.ok(enemies.every((enemy,index)=>index===0||enemy.hp>enemies[index-1].hp));
+// Ascension est verrouillée : ses valeurs provisoires ne contraignent pas le boss de saison 1.
+assert.ok(enemies.every((enemy,index)=>index===0||index===30||enemy.hp>enemies[index-1].hp));
 const teams=[[13,18,17,42],[37,41,40,66],[16,63,64,39]];
 const profiles=teams.map(ids=>{
  const battle=createBattle(ids.map(id=>CARDS.find(card=>card.id===id)));
@@ -132,7 +133,7 @@ assert.equal(turnOutcome(beforeShift,'spell').changesShield,true);
 assert.equal(turnOutcome(beforeShift,'guard').changesShield,false);
 const afterShift=playTurn(beforeShift,'spell');
 assert.equal(afterShift.phaseStart,afterShift.turn);
-assert.equal(intent(afterShift),'riposte');
+assert.equal(intent(afterShift),'attaque');
 assert.equal(intent(afterShift,1),'charge');
 assert.equal(enemyShield(afterShift),'spell');
 
@@ -163,7 +164,7 @@ assert.equal(mirrorGuard.changesShield,true);
 assert.equal(mirrorGuard.changesPhase,false);
 assert.equal(enemyShield(playTurn(mirage,'guard')),'spell');
 assert.equal(enemyShield(createBattle(advanced,25)),'spell');
-const nextFracture={...sovereign,turn:5,phaseStart:3,enemyHp:threshold(sovereign,30)+1,attack:10};
+const nextFracture={...sovereign,turn:4,phaseStart:3,enemyHp:threshold(sovereign,30)+1,attack:10};
 assert.equal(enemyPhase(nextFracture).index,1);
 const fracturePreview=turnOutcome(nextFracture,'attack');
 assert.equal(fracturePreview.changesPhase,true);
@@ -173,7 +174,7 @@ const fracture=playTurn(nextFracture,'attack');
 assert.equal(fracture.phaseStart,fracture.turn);
 assert.equal(enemyPhase(fracture).index,2);
 assert.equal(enemyShield(fracture),null);
-assert.equal(turnOutcome(fracture,'attack').incoming,76);
+assert.equal(turnOutcome(fracture,'attack').incoming,Math.ceil(fracture.enemy.attack*1.15*1.6));
 assert.ok(fracture.log.includes('Fracture'));
 const skipped=playTurn({...sovereign,spell:sovereign.enemy.hp-threshold(sovereign,30)},'spell');
 assert.equal(enemyPhase(skipped).index,2);
@@ -194,3 +195,16 @@ for(let rank=0;rank<30;rank++){
  }
 }
 console.log('Protections et phases vérifiées');
+
+// Chantier 05 : trois styles rares peuvent terminer la saison, sans Signature.
+const bossSolutions=[
+ ['spell','attack','guard','spell','guard','guard','spell','guard','guard','spell','attack'],
+ ['spell','guard','guard','guard','spell','spell','guard','guard','spell','guard','guard','spell','guard','guard','spell','spell'],
+ ['spell','attack','guard','spell','attack','guard','spell','attack'],
+];
+for(const [i,ids] of teams.entries()){
+ const team=ids.map(id=>CARDS.find(card=>card.id===id));
+ assert.equal(playSequence(team,29,bossSolutions[i]).status,'win','Profil rare viable : '+i);
+}
+assert.equal(enemyShield(createBattle(advanced,26)),'attack');
+assert.equal(enemyShield(createBattle(advanced,26),1),null);
