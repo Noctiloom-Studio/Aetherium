@@ -49,14 +49,18 @@ Les travaux v1.01 et v1.02 restent réunis sur dev. Aucune publication interméd
 
 Première victoire x3 : 630 Vestiges pour les 30 premières victoires ; 210 pour une série répétée. Défaite/abandon : zéro. Catalogue proposé : dos 100–500, reliquaires 50–200, titres 150–600, Astrale 1 000 Vestiges. Tous les coûts et rendements restent provisoires ; aucun achat ne modifie les statistiques.
 
+### Audit économique initial du chantier 02
+
+30 000 combats simulés (1 000 alliances mixtes distinctes, sans la carte Signature, 30 adversaires ; décision tactique heuristique, maximum 40 tours). Rendement de répétition hors menus, en Vestiges par 100 tours, défaites incluses : Initiation X 322, Aventure X 293,9, Maîtrise VII 150,2, Maîtrise X 67,8. Ce ne sont pas des gains horaires réels. La grille est activée à titre provisoire sur dev uniquement. Le rendement des rangs faciles est trop favorable aux collections avancées : correction et tests de temps réel au chantier 09 avant release, sans modifier les gains des autres modes. Les victoires déjà enregistrées sur dev avant activation ne sont pas créditées rétroactivement ; première victoire signifie premier succès enregistré.
+
 ## Écrans
 
 HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; catalogue ; sélection des dos ; consécration Astrale ; titres ; archives ; confirmation d'acquisition. Préserver les illustrations et le layout existants.
 
 ## Suivi
 
-- [ ] 01 Fondations et sauvegardes (en cours)
-- [ ] 02 Économie
+- [x] 01 Fondations et sauvegardes (recette GitHub Actions réussie, run 47891976357)
+- [ ] 02 Économie (implémentée, recette en attente)
 - [ ] 03 Interface Vestiges
 - [ ] 04 Sanctuaire
 - [ ] 05 Dos
