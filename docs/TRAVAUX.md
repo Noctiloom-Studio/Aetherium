@@ -18,4 +18,6 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 
 ## Journal
 - 07/12/2026 : ambiance sonore, réglages déplacés dans Options, suppression du bouton flottant. Validation utilisateur.
-- 07/12/2026 : retrait des documents de conception et audits détaillés du dépôt courant ; sources, graphismes, sauvegardes et tests conservés. Aucun changement de logique de jeu. Dépendances documentaires des tests contrôlées ; recette CI à confirmer.
+- 07/12/2026 : retrait des documents de conception et audits détaillés du dépôt courant ; sources, graphismes, sauvegardes et tests conservés. Aucun changement de logique de jeu. Dépendances documentaires des tests contrôlées ; recette graphique CI réussie.
+
+- 07/12/2026 : décision du propriétaire de passer à la sortie officielle 1.0 ; README et notes de sortie préparés, publication conditionnée aux contrôles. Aucun changement de sauvegarde ni de mécanique.

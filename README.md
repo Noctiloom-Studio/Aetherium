@@ -5,7 +5,8 @@
 <h1 align="center">✦ AETHERIUM ✦</h1>
 
 <p align="center">
-  <strong>Chroniques des Arcanes</strong>
+  <strong>Chroniques des Arcanes</strong><br>
+  <strong>Sortie officielle 1.0 · 7 décembre 2026</strong>
 </p>
 <p align="center"><em>Chaque carte est une histoire. Chaque découverte, un fragment de légende.</em></p>
 
@@ -32,7 +33,7 @@
 
 ## ✧ Concept
 
-**AETHERIUM** est un jeu de collection fantasy en pixel art HD, à jouer gratuitement dans ton navigateur.
+**AETHERIUM** est un jeu de collection fantasy en pixel art HD, à jouer gratuitement dans ton navigateur. La première version complète est disponible depuis le 7 décembre 2026 : la Saison I, Les Marches de Verre, rassemble 72 cartes en trois collections. Les futures saisons prolongeront le jeu sous forme d'extensions de contenu.
 
 Le principe tient en trois gestes : **relever des épreuves** pour gagner des Couronnes, **desceller des boosters** pour découvrir des cartes, **remplir ton Codex** pour reconstituer un monde. Héros, créatures, sortilèges et artefacts y sont illustrés à la main, chacun accompagné d'un fragment de légende.
 
@@ -68,16 +69,16 @@ Chaque carte porte un morceau de cette histoire. Rassemble-les, et les fragments
 
 ### Démarrer
 
-Au lancement, appuie sur **Jouer**. Une fois dans le jeu, la barre du haut te donne accès à quatre espaces. Tes ressources y sont toujours visibles : les **Couronnes** et les **Éclats**.
+Au lancement, appuie sur **Jouer**. Le menu Options permet de régler la musique, les bruitages et l'ambiance. Une fois dans le jeu, la navigation du bas te donne accès aux quatre espaces principaux. Tes ressources y sont toujours visibles : les **Couronnes** et les **Éclats**.
 
 | Espace | À quoi il sert |
 |---|---|
-| **Épreuves** | Cinq mini-jeux pour gagner des Couronnes, avec trois niveaux de difficulté. Les Expéditions s'y ouvrent aussi. |
+| **Épreuves** | Cinq mini-jeux, Expéditions, Circuits et Confrontations. |
 | **Boosters** | Desceller un paquet de cartes avec tes Couronnes, au choix selon la collection. |
-| **Codex** | Ta collection : cartes découvertes, manquantes, illustrations en haute définition. |
-| **Atelier** | Employer tes Éclats pour fabriquer des cartes ou des finitions. |
+| **Codex** | Ta collection, les archives et la Forge pour employer tes Éclats. |
+| **Succès** | Tes objectifs, tes récompenses et ta progression. |
 
-Le bouton **Chroniques** donne accès à tes succès, à tes titres et à ton parcours de voyageur.
+Le **Profil** donne accès à tes titres et à tes sauvegardes.
 
 ### Un premier tour de jeu
 
@@ -87,7 +88,7 @@ Le bouton **Chroniques** donne accès à tes succès, à tes titres et à ton pa
 4. **Consulte ton Codex.** Les cartes découvertes s'y affichent ; les autres restent à trouver.
 5. **Recommence.** Les doublons te rapportent des **Éclats**, que tu dépenses à l'Atelier.
 
-Si tu hésites, un petit guide **Premiers pas** apparaît au début de l'aventure. Il reste disponible depuis les réglages, tu peux le masquer quand tu veux.
+Les règles de chaque épreuve sont accessibles depuis sa fiche. Explore le Codex à ton rythme.
 
 ### Aller plus loin
 

@@ -27,12 +27,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify browser app (version 2.0)
+      - name: Verify browser app
         shell: bash
         run: |
           set -euxo pipefail
           node --version
-          # Porte de publication de la 2.0 : tests v2-*, revamp-*, audits économiques.
+          # Porte de publication : tests v2-*, revamp-*, audits économiques.
           test -f index.html
           test -f manifest.webmanifest
           test -f sw.js
@@ -98,3 +98,37 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+
+  release-1-0:
+    name: Official release 1.0
+    needs: deploy
+    if: github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Sortie officielle Aetherium 1.0')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish release and tag
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "La release existe déjà."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "Aetherium — Release 1.0" --notes-file docs/RELEASE-1.0.md --latest
+          echo "created=true" >> "$GITHUB_OUTPUT"
+      - name: Announce to studio Discord if configured
+        if: steps.release.outputs.created == 'true'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$WEBHOOK" ]; then echo "Pas de webhook Discord configuré : annonce à publier manuellement."; exit 0; fi
+          payload=$(jq -n --arg title "Aetherium — Sortie officielle 1.0" --arg description "La Saison I, Les Marches de Verre, est complète : 72 cartes, cinq mini-jeux, aventures, Codex, Forge et ambiance sonore. Votre progression est conservée. Le jeu reste gratuit. [Jouer](https://noctiloom-studio.github.io/Aetherium/)" '{embeds:[{title:$title,description:$description,color:8154367}]}')
+          curl --fail-with-body --silent --show-error -H "Content-Type: application/json" -d "$payload" "$WEBHOOK"
