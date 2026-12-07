@@ -3,6 +3,8 @@
    touched. Keep this format version independent of the in-game version. */
 // Browser previews use a separate economy and backup namespace. The canonical
 // production URL and Node unit tests retain the legacy keys.
+import {validateConfrontationProgress} from './confrontation-progress.js';
+
 export function isDevelopmentPreview(location){
   if(!location)return false;
   return !(['https://noctiloom-studio.github.io','https://vaekiel.github.io'].includes(location.origin) &&
@@ -22,11 +24,12 @@ const modes=new Set(['initiation','aventure','maitrise']);
 const saveKeys=new Set([
   'coins','dust','wins','earned','opened','owned','shiny','finishCounts','goalId',
   'difficulty','trialStats','trialRecords','collectionMilestones',
-  'recentFinds','alchemyKnown','titleId','expedition'
+  'recentFinds','alchemyKnown','titleId','expedition','confrontations'
 ]);
 
 export function validateSaveState(data,cardIds){
   if(!isRecord(data))throw new Error('Contenu de sauvegarde invalide.');
+  if(data.confrontations!==undefined)validateConfrontationProgress(data.confrontations);
   const validIds=new Set(cardIds);
   if(!validIds.size)throw new Error('Catalogue de cartes indisponible.');
   if(Object.keys(data).some(key=>!saveKeys.has(key)))
@@ -81,7 +84,8 @@ export function validateSaveState(data,cardIds){
   return {
     cards:Object.keys(data.owned).length,
     chromatic:Object.keys(data.shiny).length,
-    crowns:data.coins,shards:data.dust,opened:data.opened
+    crowns:data.coins,shards:data.dust,opened:data.opened,
+    ...(data.confrontations!==undefined?{vestiges:data.confrontations.vestiges}: {})
   };
 }
 
