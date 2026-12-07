@@ -1,3 +1,5 @@
+import {AETHERIC_COST,aethericOffer,consecrateAetheric} from './aetheric.js';
+import {createAethericFront} from './aetheric-front.js';
 import {seedDevSandbox} from './dev-sandbox.js';
 import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,DEV_SANDBOX,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
 import {createSaveSession,parseStoredSave} from './save-session.js';
@@ -342,7 +344,7 @@ function mountOfficialRecto(host){
  if(!c||!state.owned.has(id)||!finishQuantity(sessionInventory.finishCounts,finish,id))return null;
  const artwork=document.createElement('span'),img=document.createElement('img');
  applyCardIllustration(img,c,{shiny:finish==='chromatic',size:'full'});artwork.append(img);
- const front=createCardFront({card:c,finish,artwork});host.replaceChildren(front);
+ const front=finish==='aetheric'?createAethericFront(c,img,{interactive:host.classList.contains('full-card-host')}):createCardFront({card:c,finish,artwork});host.replaceChildren(front);
  return front;
 }
 function finishArt(c,finish,full=false){
@@ -496,7 +498,7 @@ function achievementProgress(id){
  case 'eclat-rare':return count(finish('chromatic'),1);
  case 'premiere-holographique':return count(finish('holographic'),1);
  case 'premiere-calligraphique':return count(finish('calligraphic'),1);
- case 'quatre-finitions':return count(CARDS.some(c=>!c.signature&&c.id!==72&&FINISH_KEYS.every(f=>finishQuantity(sessionInventory.finishCounts,f,c.id)>0))?1:0,1);
+ case 'quatre-finitions':return count(CARDS.some(c=>!c.signature&&c.id!==72&&FINISH_KEYS.filter(f=>f!=='aetheric').every(f=>finishQuantity(sessionInventory.finishCounts,f,c.id)>0))?1:0,1);
  case 'maitre-polyvalent':return count(trialRecords.filter(r=>r.maitrise.wins>0).length,5);
  case 'medaille-or':return count(gold,1);
  case 'cinq-medailles-or':return count(gold,5);
@@ -825,7 +827,7 @@ function showAlchemyGrimoire(){
 // Confrontations : moteur expérimental historique, indépendant des ressources et sauvegardes.
 const allianceRoles=['Héros','Créature','Sort','Artefact'];
 let alliance={},battleRank=0,arenaBattle=null,confrontationProgress=restoredState.confrontations;
-let sanctuaryTab='rewards',sanctuaryPending=null;
+let sanctuaryTab='rewards',sanctuaryPending=null,aethericSelected=0,aethericPending=null;
 const activeBackUrl=()=>root+'cards/'+cardBack(confrontationProgress).art;
 const backThumbnail=item=>'<button class="sanctuary-back-preview" data-go="sanctuaryPreview:'+safe(item.id)+'" aria-label="Agrandir '+safe(item.name)+'"><img src="'+root+'cards/'+item.art+'" alt=""></button>';
 const sanctuaryIcon=()=>'<img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png?v=tablette-3" alt="">';
@@ -856,7 +858,7 @@ function renderConfrontations(){
 function renderSanctuary(){
  const summary=sanctuaryStats(confrontationProgress);
  const head=heading('Sanctuaire',true)+'<div class="adventure-hero sanctuary-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>Sanctuaire des Vestiges</h2></div>'+switcher(SANCTUARY_TABS,sanctuaryTab,'sanctuaryTab');
- const categories=[['backs','Dos de cartes','Personnalisation de la collection'],['astral','Finition Astrale','Consécration des cartes possédées'],['titles','Titres','Distinctions honorifiques'],['reliquaries','Reliquaires','Récompenses arcaniques']];
+ const categories=[['backs','Dos de cartes','Personnalisation de la collection'],['astral','Finition Aethérique','Consécration des cartes possédées'],['titles','Titres','Distinctions honorifiques'],['reliquaries','Reliquaires','Récompenses arcaniques']];
  const statusNames={unknown:'Indisponible',owned:'Obtenu',locked:'À venir',condition:'Condition non remplie',funds:'Vestiges insuffisants',available:'Obtenir'};
  const row=item=>{
   const original=item.id==='original',offer=original?{status:'owned'}:sanctuaryOffer(confrontationProgress,item.id),equipped=cardBack(confrontationProgress).id===item.id,owned=offer.status==='owned';
@@ -866,8 +868,37 @@ function renderSanctuary(){
  if(sanctuaryTab==='rewards')body='<div class="sanctuary-categories">'+categories.map(([id,name,desc])=>'<div class="sanctuary-category panel"><strong>'+safe(name)+'</strong><small>'+safe(desc)+'</small>'+(id==='backs'?'<button class="secondary" data-go="sanctuaryTab:backs">Consulter</button>':id==='reliquaries'?'<small>À venir</small>':'<button class="secondary" data-go="sanctuaryTab:'+id+'">Consulter</button>')+'</div>').join('')+'</div>';
  else if(sanctuaryTab==='backs')body='<div class="sanctuary-offers">'+[ORIGINAL_BACK,...SANCTUARY_CATALOG.filter(i=>i.group==='backs')].map(row).join('')+'</div>'+button('Retour aux récompenses','sanctuaryTab:rewards','secondary');
  else if(sanctuaryTab==='archives')body='<div class="sanctuary-records panel">'+[['Adversaires vaincus',summary.defeated+' / 30'],['Victoires',summary.wins],['Défaites',summary.losses],['Vestiges obtenus',summary.earned],['Vestiges dépensés',summary.spent]].map(([label,value])=>'<div><span>'+safe(label)+'</span><strong>'+value+'</strong></div>').join('')+'</div>';
- else body='<div class="panel sanctuary-empty"><strong>'+(sanctuaryTab==='astral'?'Finition Astrale':'Titres honorifiques')+'</strong><p>'+(sanctuaryTab==='astral'?'La consécration des cartes sera disponible après son intégration.':'Les distinctions du Sanctuaire seront disponibles après leur intégration.')+'</p><small>Aucune dépense possible pour le moment.</small></div>';
+ else if(sanctuaryTab==='astral'){
+  const eligible=CARDS.filter(c=>state.owned.has(c.id)&&!finishQuantity(sessionInventory.finishCounts,'aetheric',c.id));
+  if(!eligible.some(c=>c.id===aethericSelected))aethericSelected=eligible[0]?.id??0;
+  const snapshot={...sessionInventory,confrontations:confrontationProgress},status=aethericOffer(snapshot,aethericSelected,saveCardIds,{sandbox:DEV_SANDBOX});
+  const unlocked=DEV_SANDBOX||!!confrontationProgress.opponents[confrontationId(29)]?.wins;
+  const labels={locked:'Vaincre le dernier adversaire de Maîtrise.',missing:'Aucune carte à consacrer.',funds:'Vestiges insuffisants.',limit:'Inventaire plein.',available:'La carte originale sera conservée.'};
+  body='<div class="panel sanctuary-empty aetheric-altar"><strong>Consécration Aethérique</strong><small>'+CARDS.filter(c=>finishQuantity(sessionInventory.finishCounts,'aetheric',c.id)>0).length+' / '+CARDS.length+' cartes consacrées</small><p>'+safe(unlocked?(labels[status]||'Sélectionne une carte.'):labels.locked)+'</p>'+(unlocked&&eligible.length?'<select class="select" id="aetheric-card" aria-label="Carte à consacrer">'+eligible.map(c=>'<option value="'+c.id+'" '+(c.id===aethericSelected?'selected':'')+'>'+safe(c.name)+'</option>').join('')+'</select><button class="btn" data-go="aethericPurchase" '+(status==='available'?'':'disabled')+'>Consacrer · '+AETHERIC_COST+' Vestiges</button>':'')+'</div>';
+ }
+ else body='<div class="panel sanctuary-empty"><strong>Titres honorifiques</strong><p>Les distinctions du Sanctuaire seront disponibles après leur intégration.</p><small>Aucune dépense possible pour le moment.</small></div>';
  return head+'<div class="sanctuary-balance">'+sanctuaryIcon()+'<strong>'+confrontationProgress.vestiges+' Vestiges</strong></div>'+body;
+}
+function openAethericPurchase(){
+ if(state.screen!=='sanctuary'||sanctuaryTab!=='astral'||dialog.open)return;
+ const id=aethericSelected,c=CARD_BY_ID.get(id);
+ if(!c||aethericOffer({...sessionInventory,confrontations:confrontationProgress},id,saveCardIds,{sandbox:DEV_SANDBOX})!=='available')return;
+ aethericPending=id;
+ modal('Consécration Aethérique','<img class="sanctuary-preview-art" src="'+CARD_ART[id].full+'" alt=""><p>'+safe(c.name)+' · '+AETHERIC_COST+' Vestiges</p><p>Un nouvel exemplaire. Ta carte originale reste intacte.</p>'+button('Consacrer','aethericConfirm')+button('Annuler','close','secondary'));
+}
+function confirmAethericPurchase(){
+ if(state.screen!=='sanctuary'||sanctuaryTab!=='astral'||!dialog.open||!aethericPending||!dialog.querySelector('[data-go="aethericConfirm"]'))return;
+ const id=aethericPending;aethericPending=null;
+ const result=consecrateAetheric(persistentState(),id,saveCardIds,{sandbox:DEV_SANDBOX});
+ if(!result.ok){dialog.close();render();return;}
+ try{
+  validateSaveState(result.state,saveCardIds);saveSession.write(result.state);
+  sessionInventory.owned=result.state.owned;sessionInventory.finishCounts=result.state.finishCounts;
+  confrontationProgress=result.state.confrontations;dialog.close();render();
+  modal('Consécration accomplie','<div class="recto-host full-card-host" data-recto-id="'+id+'" data-recto-finish="aetheric"></div>'+button('Fermer','close','secondary'));
+  dialog.classList.add('reveal-dialog','art-dialog');fitRevealDialog();
+  mountOfficialRecto(dialog.querySelector('.full-card-host'));
+ }catch(error){modal('Consécration annulée','<p>'+safe(error.message)+'</p>'+button('Fermer','close','secondary'))}
 }
 function openSanctuaryPurchase(id){
  if(state.screen!=='sanctuary'||dialog.open)return;
@@ -1116,6 +1147,7 @@ function inspectReveal(index){
 }
 document.addEventListener('change',e=>{
  if(e.target.id==='backup-file'){const file=e.target.files?.[0];e.target.value='';prepareBackup(file);return;}
+ if(e.target.id==='aetheric-card'&&state.screen==='sanctuary'&&sanctuaryTab==='astral'){aethericSelected=Number(e.target.value);render();return;}
  if(e.target.id==='collection-finish'){collectionFinish=e.target.value==='all'||FINISH_KEYS.includes(e.target.value)?e.target.value:'all';state.page=0;render()}
  if(state.screen==='confrontations'&&e.target.matches('[data-arena-role]')){const role=allianceRoles[Number(e.target.dataset.arenaRole)],id=Number(e.target.value);if(role){if(ownedAllianceCards().some(c=>c.id===id&&c.type===role))alliance[role]=id;else delete alliance[role];render()}}
  if(state.screen==='confrontations'&&e.target.id==='arena-rank'){const rank=Number(e.target.value);if(Number.isInteger(rank)&&enemies[rank]?.playable){battleRank=rank;render()}}
@@ -1126,7 +1158,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b||b.disabled)return;const [a,v]=b.dataset.go.split(':');
 if(a==='close'&&dialog.classList.contains('reveal-detail-dialog')&&lastReveal){renderReveal();return}
- if(a==='close'){backupPending=null;pendingForge=null;lastReveal=null;lastDrawSummary=null;revealStep=0;revealFace=false;enableHolographicInspection(null);dialog.close();return}
+ if(a==='close'){aethericPending=null;backupPending=null;pendingForge=null;lastReveal=null;lastDrawSummary=null;revealStep=0;revealFace=false;enableHolographicInspection(null);dialog.close();return}
 if(a==='revealBack'){renderReveal();return}
 if(a==='revealNext'){revealNext();return}
 if(a==='revealAll'){revealAllCards();return}
@@ -1173,6 +1205,8 @@ if(a==='sanctuaryTab'){if(state.screen==='sanctuary'&&(SANCTUARY_TABS.some(([id]
 if(a==='sanctuaryPreview'){previewSanctuaryBack(v);return}
 if(a==='sanctuaryEquip'){selectSanctuaryBack(v);return}
 if(a==='sanctuaryBuy'){openSanctuaryPurchase(v);return}
+if(a==='aethericPurchase'){openAethericPurchase();return}
+if(a==='aethericConfirm'){confirmAethericPurchase();return}
 if(a==='sanctuaryConfirm'){confirmSanctuaryPurchase();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}

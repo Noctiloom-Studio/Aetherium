@@ -39,7 +39,7 @@ export function succesAcquis(cards,state={}){
   ["marches-de-verre-completes","Gardien des Marches",complete(1,72)],
   ["premiere-holographique","Reflet vivant",hasFinish('holographic')],
   ["premiere-calligraphique","Encre des anciens",hasFinish('calligraphic')],
-  ["quatre-finitions","Les quatre visages",owned.some(c=>!c.signature&&c.id!==72&&FINISH_KEYS.every(f=>finishQuantity(counts,f,c.id)>0))],
+  ["quatre-finitions","Les quatre visages",owned.some(c=>!c.signature&&c.id!==72&&FINISH_KEYS.filter(f=>f!=='aetheric').every(f=>finishQuantity(counts,f,c.id)>0))],
   ["cent-victoires","Persévérance",state.wins>=100],
   ["maitre-polyvalent","Maître des Arcanes",records.every(r=>r.maitrise.wins>0)],
   ["medaille-or","L'épreuve parfaite",gold.some(Boolean)],

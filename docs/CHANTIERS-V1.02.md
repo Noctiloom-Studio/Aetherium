@@ -95,3 +95,7 @@ Le plan décrit des cibles, pas des fonctionnalités déjà publiées. Aucun ass
 ## Outil de recette temporaire (DEV uniquement)
 
 Lien de test : https://raw.githack.com/Noctiloom-Studio/Aetherium/dev/index.html?sandbox=1 . Sauvegarde distincte de DEV standard et de production, export distinct. Les 72 cartes sont disponibles en Normale ; aucune finition spéciale offerte. Les trois soldes sont portés à 999 999 minimum à chaque rechargement (dans les limites du format), sans annuler les achats ou la progression de la session de test. Débits réels pour permettre la recette économique. Aucun profil Noctiloom. À retirer au chantier 10 avant fusion globale sur main.
+
+### Chantier 06 — première intégration sur dev
+
+Cadre exact du prototype validé, recto Full Art à partir des illustrations du catalogue, éveil au toucher en plein écran, cinquième finition persistante et consécration unique à 1 000 Vestiges. Le mode sandbox permet de tester sans vaincre le boss ; la règle normale reste active ailleurs. Recette et audit individuel des cadrages, rituel de consécration final, son dédié et différenciation approfondie des animations restent à terminer. Aucune modification des quatre rectos historiques.

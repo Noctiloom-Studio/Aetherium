@@ -8,7 +8,7 @@ export function completionRecipes(state,card){
   .map(finish=>({finish,cost:getFinishCraftCost(card,finish)}));
 }
 export function completionPlan(cards,state){
- return FINISH_KEYS.map(finish=>{
+ return FINISH_KEYS.filter(f=>f!=='aetheric').map(finish=>{
   const progress=finishObjective(cards,state.finishCounts,finish);
   const recipes=cards.filter(card=>canCraftFinish(state,card,finish));
   const costs=recipes.map(card=>getFinishCraftCost(card,finish));

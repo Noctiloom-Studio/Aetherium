@@ -1,0 +1,46 @@
+/* Aethérique : mêmes couches et temporalité que le prototype approuvé. */
+:is(#stage,#dialog) .recto-lab-card.ae-card{container-type:inline-size;overflow:visible;background:#121c38;border-radius:3%;isolation:isolate;}
+:is(#stage,#dialog) .ae-card .ae-art,:is(#stage,#dialog) .ae-card .ae-ornament{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:3%!important;pointer-events:none;object-fit:cover!important;object-position:58% 50%;transition:filter 1.8s}
+:is(#stage,#dialog) .ae-card .ae-ornament{object-fit:fill!important;z-index:2;filter:brightness(.9)}
+.ae-interactive .ae-art{filter:brightness(.8) saturate(.91)!important}
+.ae-card.ae-awake .ae-art{filter:brightness(1.06) saturate(1.05)!important}
+.ae-card.ae-awake .ae-ornament{filter:brightness(1.13) drop-shadow(0 0 3px #ffd78c55)}
+.ae-labels{position:absolute;inset:0;z-index:4;pointer-events:none;font-family:Georgia,serif;color:#fff0d2}
+.ae-type,.ae-name,.ae-finish{position:absolute;display:flex;align-items:center;justify-content:center;left:8%;width:84%;background:linear-gradient(#131b34f0,#080c1ee0);border:1px solid #e8bc69;box-shadow:inset 0 0 0 1px #7f572b,0 2px 6px #000b;border-radius:4px;text-shadow:0 2px 2px #000;white-space:nowrap;overflow:hidden}
+.ae-type{top:65%;left:20%;width:60%;height:5%;font-size:3.6cqw;font-style:italic}
+.ae-name{top:70.3%;height:8.1%;font-size:6.1cqw;font-weight:bold;letter-spacing:-.03em;padding:0 2%}
+.ae-finish{top:79.4%;left:27%;width:46%;height:5.5%;font-size:5.1cqw;font-style:italic;color:#a6f7ed;background:linear-gradient(#123e43df,#0a1725eb)}
+.ae-stats{position:absolute;top:86.2%;left:9%;width:82%;display:flex;gap:2%;height:7.5%}
+.ae-stat{display:grid;grid-template-columns:30% 70%;grid-template-rows:66% 34%;align-items:center;background:#080e21e9;border:1px solid #e1b76c;border-radius:5px;width:32%;padding:0 3%;line-height:1}
+:is(#stage,#dialog) .ae-card .ae-stat-icon{width:100%!important;height:auto!important;object-fit:contain}
+.ae-stat b{font-size:6.2cqw}.ae-stat small{grid-column:1/3;font-size:2.5cqw;color:#e5cc98}
+.ae-interactive{cursor:pointer;outline-offset:3px}
+.ae-effects{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+.ae-orbit,.ae-sigil,.ae-trace,.ae-flare,.ae-constellation,.ae-spark,.ae-escape{opacity:0;pointer-events:none}
+.ae-orbit,.ae-sigil{transform-origin:200px 185px;filter:drop-shadow(0 0 3px #68ffe3)}
+.ae-trace{stroke-dasharray:1960;stroke-dashoffset:1960;filter:drop-shadow(0 0 3px #f4cb70)}
+.ae-flare{transform-origin:200px 185px;fill:url(#aetheric-glow)}
+.ae-constellation{stroke-dasharray:700;stroke-dashoffset:700;filter:drop-shadow(0 0 2px #8affeb)}
+.ae-spark,.ae-escape{position:absolute;z-index:5;left:var(--x,50%);top:var(--y,32%);height:var(--s,4px);width:var(--s,4px);background:#fff9dd;box-shadow:0 0 6px 2px #71ffdc;border-radius:1px}
+.ae-awake .ae-orbit{animation:ae-appear 1.4s .8s both,ae-rotate 23s linear 1s infinite}
+.ae-awake .ae-sigil{animation:ae-appear 1.5s .25s both,ae-breathe 4s ease-in-out 2s infinite}
+.ae-awake .ae-trace{animation:ae-trace 2.4s .15s ease forwards}
+.ae-awake .ae-constellation{animation:ae-draw 1.9s .7s ease forwards}
+.ae-awake .ae-flare{animation:ae-flare 1.8s .9s both}
+.ae-awake .ae-spark{animation:ae-twinkle 3.8s var(--delay) infinite}
+.ae-awake .ae-escape{animation:ae-escape 2.2s 1.25s both}
+.ae-awake .ae-finish{box-shadow:0 0 9px #5effd080,inset 0 0 4px #75fff0}
+.ae-awake[data-kind="Créature"] .ae-sigil{animation-duration:1.5s,2.7s}
+.ae-awake[data-kind="Sort"] .ae-orbit{animation-duration:1.4s,12s}
+.ae-awake[data-kind="Artefact"] .ae-orbit{animation-duration:1.4s,34s}
+.finish-art.finish-aetheric{border:1px solid #e8bc69;box-shadow:inset 0 0 8px #48d8c6;position:relative}
+.finish-art.finish-aetheric::after{content:'✦';position:absolute;bottom:2px;right:4px;color:#a6fff1;text-shadow:0 0 4px #031821}
+@keyframes ae-appear{from{opacity:0}to{opacity:.85}}
+@keyframes ae-rotate{to{transform:rotate(360deg)}}
+@keyframes ae-breathe{0%,100%{opacity:.45}50%{opacity:.9}}
+@keyframes ae-trace{0%{opacity:0;stroke-dashoffset:1960}90%{opacity:1}100%{opacity:.55;stroke-dashoffset:0}}
+@keyframes ae-draw{0%{opacity:0;stroke-dashoffset:700}100%{opacity:.78;stroke-dashoffset:0}}
+@keyframes ae-flare{0%{opacity:0;transform:scale(.3)}45%{opacity:.55;transform:scale(1.4)}100%{opacity:0;transform:scale(2)}}
+@keyframes ae-twinkle{0%,100%{opacity:0;transform:rotate(45deg) scale(.5)}35%{opacity:.9}75%{opacity:.25;transform:translate(var(--dx),var(--dy)) rotate(45deg) scale(.7)}}
+@keyframes ae-escape{0%{opacity:0;transform:rotate(45deg)}30%{opacity:1}100%{opacity:0;transform:translate(var(--ex),var(--ey)) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.ae-card *{animation:none!important;transition:none!important}.ae-awake .ae-orbit,.ae-awake .ae-sigil,.ae-awake .ae-constellation,.ae-awake .ae-trace{opacity:.65;stroke-dashoffset:0}}

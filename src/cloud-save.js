@@ -17,7 +17,8 @@ export async function stateHash(state,cryptoApi=globalThis.crypto){
   // A migrated empty progress block is equivalent to an old save without it.
   const p=state?.confrontations;
   const canonical=p&&p.vestiges===0&&p.earned===0&&p.spent===0&&Object.keys(p.opponents).length===0?Object.fromEntries(Object.entries(state).filter(([k])=>k!=='confrontations')):state;
-  const bytes=new TextEncoder().encode(stable(canonical));
+  const normalized=canonical.finishCounts?.aetheric&&Object.keys(canonical.finishCounts.aetheric).length===0?{...canonical,finishCounts:Object.fromEntries(Object.entries(canonical.finishCounts).filter(([k])=>k!=='aetheric'))}:canonical;
+  const bytes=new TextEncoder().encode(stable(normalized));
   const digest=await cryptoApi.subtle.digest('SHA-256',bytes);
   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
 }

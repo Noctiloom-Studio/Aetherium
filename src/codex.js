@@ -20,6 +20,7 @@ export function filterCodex(cards,{type='all',rarity='all',finish='all',discover
     (finish!=='normal'||!finishCounts||Number(finishCounts.normal?.[card.id])>0)&&
     (finish!=='holographic'||Number(finishCounts?.holographic?.[card.id])>0)&&
     (finish!=='calligraphic'||Number(finishCounts?.calligraphic?.[card.id])>0)&&
+    (finish!=='aetheric'||Number(finishCounts?.aetheric?.[card.id])>0)&&
     (discovery==='all'||(discovery==='collected'?Number(owned[card.id])>0:!Number(owned[card.id])))&&
     normalized(card.name).includes(term)
   );

@@ -8,9 +8,9 @@ import {codexProgress} from '../src/codex.js';
 const standard=CARDS.filter(c=>!c.signature);
 const owned=Object.fromEntries(standard.map(c=>[c.id,4]));
 const shiny=Object.fromEntries(standard.map(c=>[c.id,true]));
-const counts=Object.fromEntries(FINISH_KEYS.map(f=>[f,Object.fromEntries(standard.map(c=>[c.id,1]))]));
+const counts=Object.fromEntries(FINISH_KEYS.map(f=>[f,f==='aetheric'?{}:Object.fromEntries(standard.map(c=>[c.id,1]))]));
 const state={owned,shiny,finishCounts:counts};
-for(const f of FINISH_KEYS){
+for(const f of FINISH_KEYS.filter(f=>f!=='aetheric')){
  const progress=finishObjective(CARDS,counts,f);
  assert.equal(progress.total,f==='chromatic'?72:71);
  assert.equal(progress.unique,71);
@@ -27,7 +27,7 @@ synchronizeFinishCounts(state);
 assert.equal(state.finishCounts.normal[72],undefined);
 assert.equal(state.finishCounts.chromatic[72],1);
 assert.equal(state.owned[72],1);
-for(const f of FINISH_KEYS){
+for(const f of FINISH_KEYS.filter(f=>f!=='aetheric')){
  const progress=finishObjective(CARDS,state.finishCounts,f);
  assert.equal(progress.percent,100,'All attainable objectives complete');
  assert.equal(progress.unique,progress.total);

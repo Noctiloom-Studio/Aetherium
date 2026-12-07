@@ -52,16 +52,16 @@ export function validateSaveState(data,cardIds){
   }
   if(data.finishCounts!==undefined){
     const counts=data.finishCounts;
-    const finishNames=['normal','chromatic','holographic','calligraphic'];
+    const finishNames=['normal','chromatic','holographic','calligraphic','aetheric'];
     if(!isRecord(counts)||Object.keys(counts).some(k=>!finishNames.includes(k))||
-      finishNames.some(k=>!isRecord(counts[k])))
+      finishNames.some(k=>!(k==='aetheric'&&counts[k]===undefined)&&!isRecord(counts[k])))
       throw new Error('Inventaire des finitions invalide.');
-    for(const finish of finishNames)for(const [id,amount] of Object.entries(counts[finish])){
-      if(!isValidCardKey(id,validIds)||!validInt(amount,999999)||amount===0||!data.owned[id])
+    for(const finish of finishNames)for(const [id,amount] of Object.entries(counts[finish]??{})){
+      if(!isValidCardKey(id,validIds)||!validInt(amount,999999)||amount===0||!data.owned[id]||(finish==='aetheric'&&amount!==1))
         throw new Error('Quantité de finition invalide : '+finish+'.');
     }
     for(const [id,total] of Object.entries(data.owned)){
-      const sum=finishNames.reduce((n,finish)=>n+(counts[finish][id]||0),0);
+      const sum=finishNames.reduce((n,finish)=>n+(counts[finish]?.[id]||0),0);
       if(sum!==total)throw new Error('Quantité de finitions incohérente avec le total de cartes.');
       if((counts.chromatic[id]||0)>0!==Boolean(data.shiny[id]))
         throw new Error('Variante Chromatique incohérente avec les finitions.');

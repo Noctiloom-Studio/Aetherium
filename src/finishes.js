@@ -7,11 +7,12 @@ export const FINISHES=Object.freeze({
   normal:Object.freeze({label:'Normale',plural:'Normales',symbol:'◆'}),
   calligraphic:Object.freeze({label:'Calligraphique',plural:'Calligraphiques',symbol:'✒'}),
   chromatic:Object.freeze({label:'Chromatique',plural:'Chromatiques',symbol:'✧'}),
-  holographic:Object.freeze({label:'Holographique',plural:'Holographiques',symbol:'◈'})
+  holographic:Object.freeze({label:'Holographique',plural:'Holographiques',symbol:'◈'}),
+  aetheric:Object.freeze({label:'Aethérique',plural:'Aethériques',symbol:'✦'})
 });
 export const FINISH_KEYS=Object.freeze(Object.keys(FINISHES));
 export const newFinishCounts=()=>({
-  normal:{},chromatic:{},holographic:{},calligraphic:{}
+  normal:{},chromatic:{},holographic:{},calligraphic:{},aetheric:{}
 });
 const validCount=value=>Number.isSafeInteger(value)&&value>=0&&value<=999999;
 export function restoreFinishCounts(owned={},shiny={},raw=null){
@@ -19,16 +20,16 @@ export function restoreFinishCounts(owned={},shiny={},raw=null){
   const source=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:null;
   for(const [id,count] of Object.entries(owned)){
     if(!/^[1-9]\d*$/.test(id)||!validCount(count)||count===0)continue;
-    let good=!!source&&FINISH_KEYS.every(f=>source[f]&&typeof source[f]==='object'&&!Array.isArray(source[f]));
+    let good=!!source&&FINISH_KEYS.every(f=>(f==='aetheric'&&source[f]===undefined)||(source[f]&&typeof source[f]==='object'&&!Array.isArray(source[f])));
     let sum=0;
     if(good)for(const f of FINISH_KEYS){
-      const n=source[f][id]??0;
+      const n=source[f]?.[id]??0;
       if(!validCount(n)){good=false;break}
       sum+=n;
     }
     if(good&&sum===count){
       for(const f of FINISH_KEYS){
-        const n=source[f][id]??0;
+        const n=source[f]?.[id]??0;
         if(n>0)finishCounts[f][id]=n;
       }
     }else{
@@ -52,7 +53,7 @@ export function finishUnique(finishCounts,finish,cards=null){
   return ids.filter(id=>finishQuantity(finishCounts,finish,id)>0).length;
 }
 export function preferredFinish(finishCounts,id){
-  for(const finish of ['holographic','chromatic','calligraphic','normal'])
+  for(const finish of ['aetheric','holographic','chromatic','calligraphic','normal'])
     if(finishQuantity(finishCounts,finish,id)>0)return finish;
   return 'normal';
 }

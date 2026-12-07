@@ -1,5 +1,5 @@
 // Sanctuaire : catalogue de récompenses persistantes. Les dos sont purement cosmétiques.
-export const SANCTUARY_TABS=Object.freeze([['rewards','Récompenses'],['astral','Astrale'],['titles','Titres'],['archives','Archives']].map(Object.freeze));
+export const SANCTUARY_TABS=Object.freeze([['rewards','Récompenses'],['astral','Aethérique'],['titles','Titres'],['archives','Archives']].map(Object.freeze));
 export const SANCTUARY_CATALOG=Object.freeze([
  {id:'dos-01',group:'backs',name:'Sceau des Vestiges',cost:100,enabled:true,minWins:0,art:'aetherium-back-vestiges.webp'},
  {id:'dos-02',group:'backs',name:'Jardins suspendus',cost:200,enabled:true,minWins:0,art:'aetherium-back-jardins.webp'},

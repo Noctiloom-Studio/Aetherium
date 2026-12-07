@@ -50,3 +50,30 @@ import {isDevSandbox,seedDevSandbox,SANDBOX_BUDGET} from '../src/dev-sandbox.js'
  assert.equal(isDevSandbox(null),false);
  console.log('Sandbox DEV : collection normale complète, recharge et isolement vérifiés');
 }
+
+import {aethericOffer,consecrateAetheric,AETHERIC_COST} from '../src/aetheric.js';
+import {restoreFinishCounts,finishQuantity} from '../src/finishes.js';
+{
+ const initial=loadHistoricalState({rawState:null,block(){}});
+ const state=seedDevSandbox(initial,ids);
+ assert.equal(aethericOffer(state,15,ids),'locked');
+ assert.equal(aethericOffer(state,15,ids,{sandbox:true}),'available');
+ assert.equal(aethericOffer(state,100,ids,{sandbox:true}),'missing');
+ const r=consecrateAetheric(state,15,ids,{sandbox:true});
+ assert.equal(r.ok,true);
+ assert.equal(r.state.owned[15],2);
+ assert.equal(r.state.finishCounts.normal[15],1);
+ assert.equal(r.state.finishCounts.aetheric[15],1);
+ assert.equal(r.state.confrontations.vestiges,state.confrontations.vestiges-AETHERIC_COST);
+ assert.equal(r.state.confrontations.spent,AETHERIC_COST);
+ assert.equal(consecrateAetheric(r.state,15,ids,{sandbox:true}).reason,'owned');
+ assert.equal(state.finishCounts.aetheric[15],undefined);
+ validateSaveState(r.state,ids);
+ const exported=await createBackup(r.state,ids,webcrypto);
+ assert.deepEqual((await decodeBackup(exported,ids,webcrypto)).state,r.state);
+ const historical={normal:{1:1},chromatic:{1:1},calligraphic:{1:1},holographic:{1:1}};
+ const restored=restoreFinishCounts({1:4},{1:true},historical);
+ assert.equal(restored.holographic[1],1);assert.equal(restored.calligraphic[1],1);
+ assert.deepEqual(restored.aetheric,{});
+ console.log('Aethérique : acquisition, inventaire et migrations vérifiés');
+}
