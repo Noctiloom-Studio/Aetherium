@@ -55,7 +55,7 @@ Première victoire x3 : 630 Vestiges pour les 30 premières victoires ; 210 pour
 
 ### Intégration graphique du chantier 03
 
-Icône Vestiges validée par le concepteur le 7 décembre 2026. PNG transparent 239 × 276 px (même format que l'Éclat), version optimisée pour l'échelle HUD. Trois ressources dans le HUD existant, aucun nouvel onglet global. Récompense réelle et première victoire visibles dans le sélecteur et sur le résultat ; les adversaires non jouables restent verrouillés. Les montants ne sont pas modifiés.
+Icône Vestiges validée par le concepteur le 7 décembre 2026. PNG transparent 239 × 276 px (même format que l'Éclat), version indexée optimisée pour l'échelle HUD (239 × 276 px, transparence, proportions conservées). Les tests Chromium contrôlent le chargement du PNG, les trois compteurs, leur confinement dans le bandeau, le gain de victoire et le passage au tarif normal. Trois ressources dans le HUD existant, aucun nouvel onglet global. Récompense réelle et première victoire visibles dans le sélecteur et sur le résultat ; les adversaires non jouables restent verrouillés. Les montants ne sont pas modifiés.
 
 ## Écrans
 
