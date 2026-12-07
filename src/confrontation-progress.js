@@ -1,0 +1,35 @@
+// v1.02 — économie persistante indépendante des Couronnes et Éclats.
+// Identifiants stables : saison/difficulté/rang ; ne jamais réutiliser un identifiant.
+const LIMIT=999999998;
+const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const counter=x=>Number.isSafeInteger(x)&&x>=0&&x<=LIMIT;
+const allowed=(x,keys)=>record(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+const seasonOneIds=new Set(['initiation','aventure','maitrise'].flatMap(d=>Array.from({length:10},(_,i)=>'marches-de-verre/'+d+'/'+(i+1))));
+export const emptyConfrontationProgress=()=>({vestiges:0,earned:0,spent:0,opponents:{}});
+export function validateConfrontationProgress(p){
+ if(!allowed(p,['vestiges','earned','spent','opponents'])||!['vestiges','earned','spent'].every(k=>counter(p[k]))||p.earned-p.spent!==p.vestiges||!record(p.opponents))throw Error('Progression des Confrontations invalide.');
+ for(const [id,v] of Object.entries(p.opponents)){
+  if(!seasonOneIds.has(id)||!allowed(v,['wins','losses'])||!counter(v.wins)||!counter(v.losses)||v.wins+v.losses===0)throw Error('Historique des Confrontations invalide.');
+ }
+ return p;
+}
+export function restoreConfrontationProgress(raw){
+ if(raw===undefined)return emptyConfrontationProgress();
+ validateConfrontationProgress(raw);
+ return {...raw,opponents:Object.fromEntries(Object.entries(raw.opponents).map(([id,v])=>[id,{...v}]))};
+}
+export function confrontationId(rank){
+ if(!Number.isInteger(rank)||rank<0||rank>=30)throw Error('Adversaire indisponible.');
+ return 'marches-de-verre/'+['initiation','aventure','maitrise'][Math.floor(rank/10)]+'/'+(rank%10+1);
+}
+// Une transition active -> résultat définitif seulement. Le moteur de combat
+// conserve l'état terminal : les clics répétés et les abandons n'ajoutent rien.
+export function recordConfrontationResult(progress,id,before,after){
+ validateConfrontationProgress(progress);
+ if(!seasonOneIds.has(id))throw Error('Adversaire inconnu.');
+ if(before!=='active'||!['win','loss'].includes(after))return progress;
+ const previous=progress.opponents[id]??{wins:0,losses:0};
+ const key=after==='win'?'wins':'losses';
+ if(previous[key]===LIMIT)return progress;
+ return {...progress,opponents:{...progress.opponents,[id]:{...previous,[key]:previous[key]+1}}};
+}
