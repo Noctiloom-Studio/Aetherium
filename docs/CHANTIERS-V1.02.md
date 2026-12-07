@@ -83,3 +83,7 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 - [ ] 10 Recette et release
 
 Le plan décrit des cibles, pas des fonctionnalités déjà publiées. Aucun asset ni tarif définitif n'est validé par ce fichier.
+
+## Outil de recette temporaire (DEV uniquement)
+
+Lien de test : https://raw.githack.com/Noctiloom-Studio/Aetherium/dev/index.html?sandbox=1 . Sauvegarde distincte de DEV standard et de production, export distinct. Les 72 cartes sont disponibles en Normale ; aucune finition spéciale offerte. Les trois soldes sont portés à 999 999 minimum à chaque rechargement (dans les limites du format), sans annuler les achats ou la progression de la session de test. Débits réels pour permettre la recette économique. Aucun profil Noctiloom. À retirer au chantier 10 avant fusion globale sur main.

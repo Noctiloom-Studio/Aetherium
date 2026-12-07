@@ -24,3 +24,29 @@ const corrupt='{cassé';mem.set(GAME_SAVE_KEY,corrupt);
 const damaged=createSaveSession(()=>storage,ids);assert.throws(()=>damaged.write(loadHistoricalState(damaged)),/illisible/);
 assert.equal(mem.get(GAME_SAVE_KEY),corrupt);
 console.log('Chargeur historique, inventaires, export, restauration et protection vérifiés');
+
+import {isDevSandbox,seedDevSandbox,SANDBOX_BUDGET} from '../src/dev-sandbox.js';
+{
+ const original=loadHistoricalState({rawState:null,block(){}});
+ const snapshot=structuredClone(original);
+ const sandbox=seedDevSandbox(original,ids);
+ assert.deepEqual(original,snapshot);
+ assert.equal(Object.keys(sandbox.owned).length,72);
+ assert.equal(Object.keys(sandbox.finishCounts.normal).length,72);
+ assert.ok(ids.every(id=>sandbox.owned[id]===1&&sandbox.finishCounts.normal[id]===1));
+ assert.equal(sandbox.coins,SANDBOX_BUDGET);assert.equal(sandbox.dust,SANDBOX_BUDGET);assert.equal(sandbox.confrontations.vestiges,SANDBOX_BUDGET);
+ validateSaveState(sandbox,ids);
+ sandbox.confrontations={...sandbox.confrontations,vestiges:SANDBOX_BUDGET-100,spent:100,unlocks:{'dos-01':100},activeBack:'dos-01'};
+ const refill=seedDevSandbox(sandbox,ids);
+ assert.equal(refill.confrontations.vestiges,SANDBOX_BUDGET);
+ assert.equal(refill.confrontations.earned,SANDBOX_BUDGET+100);
+ assert.equal(refill.confrontations.activeBack,'dos-01');
+ validateSaveState(refill,ids);
+ assert.deepEqual(seedDevSandbox(refill,ids),refill);
+ assert.equal(isDevSandbox(new URL('https://raw.githack.com/Noctiloom-Studio/Aetherium/dev/index.html?sandbox=1')),true);
+ assert.equal(isDevSandbox(new URL('https://raw.githack.com/Noctiloom-Studio/Aetherium/dev/index.html')),false);
+ assert.equal(isDevSandbox(new URL('https://raw.githack.com/Noctiloom-Studio/Aetherium/main/index.html?sandbox=1')),false);
+ assert.equal(isDevSandbox(new URL('https://noctiloom-studio.github.io/Aetherium/?sandbox=1')),false);
+ assert.equal(isDevSandbox(null),false);
+ console.log('Sandbox DEV : collection normale complète, recharge et isolement vérifiés');
+}

@@ -1,4 +1,5 @@
-import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
+import {seedDevSandbox} from './dev-sandbox.js';
+import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,DEV_SANDBOX,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
 import {createSaveSession,parseStoredSave} from './save-session.js';
 import {SANCTUARY_TABS,SANCTUARY_CATALOG,sanctuaryStats,sanctuaryOffer,purchaseSanctuaryReward,ORIGINAL_BACK,cardBack,equipCardBack} from './sanctuary.js';
 import {confrontationId,recordConfrontationResult,confrontationReward} from './confrontation-progress.js';
@@ -45,8 +46,9 @@ const trials=[
 const packs=[['origines','Origines','origines-unified-v5.webp'],['reflets-brises','Les Reflets brisés','reflets-brises-unified-v5.webp'],['au-dela-du-verre','Au-delà du Verre','au-dela-du-verre-unified-v5.webp']];
 const SAVE=GAME_SAVE_KEY;
 let cloud=null;// sauvegarde dans le compte Noctiloom (créée en fin de module)
-const saveCardIds=CARDS.map(c=>c.id),saveSession=createSaveSession(()=>localStorage,saveCardIds),restoredState=loadHistoricalState(saveSession);
-if(DEV_PREVIEW)document.title='[DEV] '+document.title;
+const saveCardIds=CARDS.map(c=>c.id),saveSession=createSaveSession(()=>localStorage,saveCardIds),historicalState=loadHistoricalState(saveSession);
+const restoredState=DEV_SANDBOX&&!saveSession.problem?seedDevSandbox(historicalState,saveCardIds):historicalState;
+if(DEV_PREVIEW)document.title=(DEV_SANDBOX?'[DEV · TEST] ':'[DEV] ')+document.title;
 const state={tab:'play',screen:'home',pack:0,coins:restoredState.coins,dust:restoredState.dust,owned:new Set(Object.keys(restoredState.owned).map(Number)),opened:restoredState.opened,page:0,filter:'all',group:'all',section:'cards',difficulty:restoredState.difficulty,trial:0};
 const sessionInventory={owned:restoredState.owned,shiny:restoredState.shiny,finishCounts:restoredState.finishCounts};
 let trialStats=restoredState.trialStats,trialRecords=restoredState.trialRecords,sessionWins=restoredState.wins,sessionEarned=restoredState.earned,equippedTitle=restoredState.titleId,milestoneClaims=restoredState.collectionMilestones,recentFinds=restoredState.recentFinds;

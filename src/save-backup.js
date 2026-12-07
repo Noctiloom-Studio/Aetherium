@@ -3,6 +3,7 @@
    touched. Keep this format version independent of the in-game version. */
 // Browser previews use a separate economy and backup namespace. The canonical
 // production URL and Node unit tests retain the legacy keys.
+import {isDevSandbox} from './dev-sandbox.js';
 import {validateConfrontationProgress} from './confrontation-progress.js';
 
 export function isDevelopmentPreview(location){
@@ -11,9 +12,10 @@ export function isDevelopmentPreview(location){
     ['/Aetherium','/Aetherium/','/Aetherium/index.html'].includes(location.pathname));
 }
 export const DEV_PREVIEW=isDevelopmentPreview(typeof window==='undefined'?null:window.location);
-export const GAME_SAVE_KEY=DEV_PREVIEW?'aetherium-dev-save-v1':'aetherium-save-v1';
+export const DEV_SANDBOX=DEV_PREVIEW&&isDevSandbox(typeof window==='undefined'?null:window.location);
+export const GAME_SAVE_KEY=DEV_SANDBOX?'aetherium-dev-sandbox-v1':DEV_PREVIEW?'aetherium-dev-save-v1':'aetherium-save-v1';
 export const PREVIOUS_SAVE_KEY=GAME_SAVE_KEY+'-before-import';
-export const BACKUP_FORMAT=DEV_PREVIEW?'aetherium-dev-save-backup':'aetherium-save-backup';
+export const BACKUP_FORMAT=DEV_SANDBOX?'aetherium-dev-sandbox-backup':DEV_PREVIEW?'aetherium-dev-save-backup':'aetherium-save-backup';
 export const BACKUP_VERSION=1;
 export const MAX_BACKUP_SIZE=1024*1024; // 1 MiB, generous for future collections.
 
