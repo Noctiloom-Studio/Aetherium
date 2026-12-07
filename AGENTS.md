@@ -22,7 +22,7 @@ Claude travaille sur la plateforme du studio (boutique, kit d'installation, comp
 - **Réservez votre tâche** (statut « En cours », votre nom, la date) et envoyez ce changement avant de commencer.
 - **Ne modifiez pas la zone de Claude** (voir le tableau) : demandez-lui par une nouvelle tâche.
 - **Mettez le tableau à jour** à la fin de chaque tâche, ou quand vous découvrez un problème.
-- Jamais de `git push --force`, jamais de `git add -A` dans ce dépôt (doublon de casse dans `docs/`), jamais de secret dans un fichier.
+- Jamais de `git push --force`, jamais de `git add -A`, jamais de secret dans un fichier. Ne pas publier de documents de conception, solutions, conditions secrètes, contenus futurs ou audits détaillés dans le dépôt public. Tenir un journal public sans spoilers ; conserver les dossiers de conception dans un espace privé distinct. Les tests de non-régression restent obligatoires.
 
 ## Plateforme Noctiloom Studio
 

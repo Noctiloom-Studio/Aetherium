@@ -9,7 +9,7 @@ Jeu de cartes à collectionner (« Chroniques des Arcanes ») : cartes, boosters
 - Tout en français ; « Noctiloom Studio » seul auteur ; aucun numéro de version affiché ; interface sobre ; aucun secret.
 
 ## Particularités du dépôt
-- Le dossier local est sur `main` mais en retard sur l'origine et contient un fichier sale (`docs/ECONOMY-AUDIT.md`, casse). **Ne jamais faire `git add -A`**, ne pas écraser le travail de ChatGPT : `git pull --rebase` d'abord, ou travailler depuis `jeux\Aetherium-dev` (branche `dev`).
+- Travailler depuis une copie à jour de `dev`, sans écraser le travail des autres agents et sans `git add -A`. Ne jamais ajouter au dépôt public de documents révélant les solutions, secrets ou contenus futurs.
 - Les succès passent par `src/noctiloom-succes.js` et `noctiloom-profil.js` (identique à celui de la boutique).
 - Beaucoup d'images : ne pas renommer ni recompresser les fichiers de `assets/` sans raison.
 

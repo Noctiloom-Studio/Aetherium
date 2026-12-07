@@ -40,7 +40,7 @@ jobs:
           test -f src/data.js
           test -f src/collection-data.js
           test -f src/card-art.js
-          # The player is intentionally silent: no sound engine or assets.
+          # Les anciens modules audio restent interdits ; le moteur synthétique actuel reste autorisé.
           test ! -e src/audio.js
           test ! -e src/audio.css
           test ! -d assets/audio
@@ -74,12 +74,23 @@ jobs:
           node tests/signature-objectives-smoke.mjs
           node tests/stability-holo-lifecycle-smoke.mjs
           node tests/stability-odds-smoke.mjs
+      - name: Prepare only the playable website
+        shell: bash
+        run: |
+          set -euxo pipefail
+          target="$RUNNER_TEMP/aetherium-public"
+          mkdir -p "$target"
+          cp index.html manifest.webmanifest sw.js noctiloom-compte.js noctiloom-profil.js noctiloom-pwa.js "$target/"
+          cp -R src assets "$target/"
+          find "$target" -type f -name '*.md' -delete
+          for folder in docs tests scripts .github .git; do test ! -e "$target/$folder"; done
+          test -f "$target/index.html"
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload static website
         uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: ${{ runner.temp }}/aetherium-public
       # GitHub occasionally reports 0 artifacts immediately after a
       # successful upload. Give the Actions artifact index time to catch up.
       - name: Let GitHub index the Pages archive
