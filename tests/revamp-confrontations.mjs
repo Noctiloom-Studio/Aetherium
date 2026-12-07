@@ -86,3 +86,21 @@ for(let i=0;i<profiles.length;i++){
  assert.equal(profiles[i][i],Math.max(...profiles.map(profile=>profile[i])));
 }
 assert.equal(stats(CARDS.find(card=>card.id===1)).flux,2);
+
+const adventureEnd=createBattle(advanced,19);
+assert.equal(intent(adventureEnd),'garde');
+assert.equal(intent(adventureEnd,1),'riposte');
+assert.equal(intent(adventureEnd,2),'siphon');
+const masteryMiddle=createBattle(advanced,24);
+assert.equal(intent(masteryMiddle),'charge');
+assert.equal(intent(masteryMiddle,1),'attaque');
+assert.equal(intent(masteryMiddle,2),'attaque');
+const beforeShift={...sovereign,turn:2,enemyHp:Math.floor(sovereign.enemy.hp/2)+1};
+assert.equal(intent(beforeShift,1),'charge');
+assert.equal(turnOutcome(beforeShift,'spell').changesShield,true);
+assert.equal(turnOutcome(beforeShift,'guard').changesShield,false);
+const afterShift=playTurn(beforeShift,'spell');
+assert.equal(afterShift.phaseStart,afterShift.turn);
+assert.equal(intent(afterShift),'riposte');
+assert.equal(intent(afterShift,1),'charge');
+assert.equal(enemyShield(afterShift),'spell');

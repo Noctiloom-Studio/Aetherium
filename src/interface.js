@@ -858,17 +858,19 @@ function arenaMeter(label,value,max){
 function renderArenaBattle(){
  const b=arenaBattle;if(!b)return renderConfrontations();
  const active=b.status==='active',intention={attaque:'Attaque imminente',charge:'Attaque renforcée imminente',garde:'Garde adverse : Éclat réduit, Flux efficace',siphon:'Siphon imminent : la Garde bloque le vol de Flux',riposte:'Riposte préparée : Éclat sera bloqué et contré, Flux passe'}[intent(b)];
+ const moveNames={attaque:'Attaque',charge:'Charge',garde:'Garde',siphon:'Siphon',riposte:'Riposte'};
+ const forecast=b.enemy.usesBreach?'Au prochain tour · '+moveNames[intent(b,1)]+(b.enemy.enrages&&b.enemyHp*2>b.enemy.hp?' (phase actuelle)':''):'';
  const shield=enemyShield(b);
  const status=b.breach?'Brèche ouverte · +50 % dégâts ce tour'+(shield?' · protection du Souverain ignorée':''):shield?'Protection du Souverain · '+(shield==='attack'?'Éclat':'Flux')+' réduit de moitié':'';
  const actions=[['attack','Éclat'],['spell','Flux'],['guard','Garde']].map(([id,label])=>{
   if(id==='spell'&&b.energy<2)return [id,label,'Nécessite 2 Flux'];
   const outcome=turnOutcome(b,id);
   const detail=id==='guard'?outcome.incoming+' dégâts subis':outcome.damage+' dégâts infligés';
-  return [id,label,detail+' · '+outcome.energy+' Flux'+(outcome.nextBreach?' · ouvre une Brèche':'')];
+  return [id,label,detail+' · '+outcome.energy+' Flux'+(outcome.nextBreach?' · ouvre une Brèche':'')+(outcome.changesShield?' · phase II : Riposte':'')];
  });
  return heading('Confrontations',true)+'<div class="adventure-hero arena-battle-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>'+safe(b.enemy.difficulty+' '+b.enemy.power+' · '+b.enemy.name)+'</h2></div>'+
  '<div class="panel arena-field" data-status="'+b.status+'"><div class="arena-turn"><strong>'+(active?'Tour '+b.turn:b.status==='win'?'Victoire !':'Défaite')+'</strong><span>Flux : '+b.energy+' / 5</span></div>'+
- arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<p>'+safe(intention)+'</p>'+(status?'<p>'+safe(status)+'</p>':''):'')+'</div>'+
+ arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<p>'+safe(intention)+'</p>'+(forecast?'<p>'+safe(forecast)+'</p>':'')+(status?'<p>'+safe(status)+'</p>':''):'')+'</div>'+
  '<p class="rune-play-status arena-log" role="status">'+safe(b.log)+'</p>'+
  (active?'<div class="arena-actions">'+actions.map(([id,label,detail])=>'<button class="secondary" data-go="arenaTurn:'+id+'" '+(id==='spell'&&b.energy<2?'disabled':'')+'><strong>'+label+'</strong><small>'+detail+'</small></button>').join('')+'</div>'+button('Abandonner la confrontation','arenaBack','secondary'):button('Recomposer mon alliance','arenaBack'))+
  '<p class="preview-note">Aucune récompense · aucune perte de carte.</p>';
