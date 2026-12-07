@@ -1043,6 +1043,7 @@ if(a==='inspectFinish'){if(inspectedCard!==null&&FINISHES[v]&&finishQuantity(ses
 if(a==='installGame'){const native=nativeInstallButton();if(native)native.click();else showInstallHelp();return}
 if(a==='enter'){document.querySelector('.title-screen')?.remove();return}
 if(a==='titleNews'){const t=document.querySelector('.title-screen');if(t)t.innerHTML='<div class="title-news-panel"><h2>Nouveautés des Arcanes</h2><p>1er décembre · Compte Noctiloom : retrouve ta partie sur un autre appareil depuis Profil, Sauvegardes (facultatif, rien n’est remplacé sans ton accord).</p><p>1er décembre · Nouveaux décors panoramiques pour les Épreuves, Expéditions, Circuits et Confrontations.</p><p>26 novembre · Nouvelle identité : écran titre, icône et recto harmonisé.</p><p>23 novembre · Interface des boosters et des Épreuves améliorée.</p><p>19 novembre · Finitions Calligraphique, Chromatique et Holographique.</p>'+button('Retour','titleMenu','secondary')+'</div>';return}
+if(a==='titleOptions'){if(document.querySelector('.title-screen'))modal('Options', (window.AetheriumSon?.optionsMarkup?.()||'<p>Les réglages sonores sont indisponibles.</p>')+button('Retour','close','secondary'));return}
 if(a==='titleMenu'){const t=document.querySelector('.title-screen');if(t)t.innerHTML=titleMenuMarkup();return}
 if(a==='tab'){arenaBattle=null;pauseRoute();clearTrialBoards();inspectedCard=null;state.tab=v;state.screen='home';render();return}
 if(a==='profile'){if(state.screen!=='profile'){profileReturn=state.screen;state.screen='profile';render()}return}
@@ -1143,7 +1144,7 @@ function showInstallHelp(){modal('Installer Aetherium','<div class="app-mode-hel
 function syncInstallIntent(){document.body.classList.toggle('pwa-install-requested',installationDemandee);}
 window.addEventListener('appinstalled',()=>document.body.classList.remove('pwa-install-requested'));
 syncInstallIntent();
-function titleMenuMarkup(){return button('Jouer','enter')+button('Nouveautés','titleNews','secondary')+installAction();}
+function titleMenuMarkup(){return button('Jouer','enter')+'<div class="title-menu-secondary">'+button('Nouveautés','titleNews','secondary')+button('Options','titleOptions','secondary')+'</div>'+installAction();}
 render();const title=document.createElement('div');title.className='title-screen';title.innerHTML=titleMenuMarkup();$('#app').append(title);
 // Le kit peut créer son bouton après le chargement ou après une navigation.
 new MutationObserver(secureInstallButton).observe(document.body,{childList:true});

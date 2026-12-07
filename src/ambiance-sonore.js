@@ -13,7 +13,7 @@ const DEMO=/[?&]demo-son(?:[=&]|$)/.test(location.search);
 /* ---------- Réglages ---------- */
 const defaults={on:true,music:.55,sfx:.8,amb:.7};
 let prefs={...defaults};
-try{const r=JSON.parse(localStorage.getItem(PREFS_KEY)||'null');if(r&&typeof r==='object')for(const k of Object.keys(defaults))if(typeof r[k]===typeof defaults[k])prefs[k]=r[k]}catch{}
+try{const r=JSON.parse(localStorage.getItem(PREFS_KEY)||'null');if(r&&typeof r==='object')for(const k of Object.keys(defaults))if(typeof r[k]===typeof defaults[k])prefs[k]=typeof r[k]==='number'?Math.max(0,Math.min(1,r[k])):r[k]}catch{}
 const savePrefs=()=>{try{localStorage.setItem(PREFS_KEY,JSON.stringify(prefs))}catch{}};
 
 /* ---------- Outils musicaux ---------- */
@@ -50,6 +50,7 @@ const SCENES={
 
 /* ---------- Moteur audio ---------- */
 let ctx=null,master,busMusic,busSfx,busAmb,reverb,reverbIn,comp,analyser,noiseBuf;
+let reverbSends=null;
 let sceneId=null,sceneGain=null,sceneStop=null,chordIndex=0,nextChord=0,timer=null,lastTick=0;
 let windGain,windFilter,rumbleGain,ambLevels={vent:0,etincelle:0,feu:0,goutte:0,grondement:0};
 let started=false;
@@ -71,6 +72,9 @@ function ensure(){
  for(let c=0;c<2;c++){const d=imp.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
  reverb.buffer=imp;reverbIn=ctx.createGain();reverbIn.gain.value=.55;
  const rOut=ctx.createGain();rOut.gain.value=.7;reverbIn.connect(reverb);reverb.connect(rOut);rOut.connect(master);
+ reverbSends={music:ctx.createGain(),sfx:ctx.createGain(),amb:ctx.createGain()};
+ for(const send of Object.values(reverbSends))send.connect(reverbIn);
+ applyVolumes();
  /* Bruit partagé (2 s, bouclable). */
  noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
  const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -83,7 +87,11 @@ function applyVolumes(){
  busMusic.gain.setTargetAtTime(prefs.music*.5,t,.1);
  busSfx.gain.setTargetAtTime(prefs.sfx*.9,t,.1);
  busAmb.gain.setTargetAtTime(prefs.amb*.6,t,.1);
+ // La réverbération suit aussi les volumes, sans changer le mix par défaut.
+ if(reverbSends)for(const k of ['music','sfx','amb'])reverbSends[k].gain.setTargetAtTime(prefs[k]/defaults[k],t,.1);
 }
+
+const reverbSendFor=(bus,target)=>reverbSends[target||bus===busMusic?'music':bus===busAmb?'amb':'sfx'];
 
 /* Voix de base : oscillateur enveloppé, avec départ vers la réverbération. */
 function tone({f,type='sine',t=ctx.currentTime,dur=.3,gain=.2,attack=.005,release,bus=busSfx,verb=0,detune=0,filter,slideTo,pan=0,target}){
@@ -97,7 +105,7 @@ function tone({f,type='sine',t=ctx.currentTime,dur=.3,gain=.2,attack=.005,releas
  if(filter){const bq=ctx.createBiquadFilter();bq.type=filter.type||'lowpass';bq.frequency.value=filter.f;bq.Q.value=filter.q||.7;g.connect(bq);out=bq}
  if(pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;out.connect(p);out=p}
  out.connect(target||bus);
- if(verb){const s=ctx.createGain();s.gain.value=verb;out.connect(s);s.connect(reverbIn)}
+ if(verb){const s=ctx.createGain();s.gain.value=verb;out.connect(s);s.connect(reverbSendFor(bus,target))}
  o.start(t);o.stop(t+dur+rel+.1);
  return o;
 }
@@ -107,7 +115,7 @@ function noise({t=ctx.currentTime,dur=.3,gain=.2,type='bandpass',f=1000,q=1,swee
  if(sweepTo)bq.frequency.exponentialRampToValueAtTime(Math.max(20,sweepTo),t+dur);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+attack);g.gain.setTargetAtTime(0,t+attack,dur/3);
  s.connect(bq);bq.connect(g);g.connect(target||bus);
- if(verb){const v=ctx.createGain();v.gain.value=verb;g.connect(v);v.connect(reverbIn)}
+ if(verb){const v=ctx.createGain();v.gain.value=verb;g.connect(v);v.connect(reverbSendFor(bus,target))}
  s.start(t,Math.random()*1.5);s.stop(t+dur*1.6+.1);
 }
 /* Harpe / clochette : sinus et triangle avec partiels inharmoniques courts. */
@@ -310,8 +318,8 @@ function syncScene(){if(!started||demoVerrou)return;const id=sceneFromDom();if(i
 
 function onClick(e){
  const b=e.target.closest&&e.target.closest('button[data-go]');
- if(!b){const any=e.target.closest&&e.target.closest('button,[role=button]');if(any&&!any.closest('#ambiance-sonore-panel,#ambiance-sonore-bouton')){if(demoVerrou&&!demoTimer)demoVerrou=false;jouer('clic')}return}
- if(b.closest('#ambiance-sonore-panel'))return;
+ if(!b){const any=e.target.closest&&e.target.closest('button,[role=button]');if(any&&!any.closest('#ambiance-sonore-panel,#ambiance-sonore-options')){if(demoVerrou&&!demoTimer)demoVerrou=false;jouer('clic')}return}
+ if(b.closest('#ambiance-sonore-panel,#ambiance-sonore-options'))return;
  /* Un vrai clic dans le jeu rend la main à l'interface, sauf pendant la visite guidée. */
  if(demoVerrou&&!demoTimer)demoVerrou=false;
  if(b.disabled){jouer('refus');return}
@@ -359,18 +367,22 @@ function observe(){
  if(d)new MutationObserver(()=>{syncScene();if(started&&d.open&&!d.querySelector('.reveal-pile,.reveal-grid'))jouer('ouvrir')}).observe(d,{attributes:true,attributeFilter:['open']});
 }
 
-/* ---------- Bouton et panneau ---------- */
+/* ---------- Options et panneau de démonstration ---------- */
 function panelSync(){
- const b=$('#ambiance-sonore-bouton');
- if(b){b.setAttribute('aria-pressed',String(prefs.on));b.dataset.on=String(prefs.on);b.title=prefs.on?'Couper le son':'Activer le son'}
+ document.querySelectorAll('#ambiance-sonore-options [data-audio-toggle],#ambiance-sonore-panel [data-audio-toggle]').forEach(b=>{b.setAttribute('aria-pressed',String(prefs.on));b.textContent=prefs.on?'Son activé':'Son désactivé'});
+ document.querySelectorAll('#ambiance-sonore-options [data-vol],#ambiance-sonore-panel [data-vol]').forEach(input=>{const k=input.dataset.vol;input.value=String(prefs[k]);const out=input.parentElement.querySelector('output');if(out)out.value=Math.round(prefs[k]*100)+'%'});
  const nom=$('#amb-scene-nom');if(nom)nom.textContent=SCENES[sceneId]?.nom||'—';
  document.querySelectorAll('#ambiance-sonore-panel [data-scene]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.scene===sceneId)));
 }
 function style(){
  const s=document.createElement('style');s.textContent=`
- #ambiance-sonore-bouton{position:fixed;z-index:9990;top:max(10px,env(safe-area-inset-top));right:10px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(214,178,94,.55);background:rgba(18,10,34,.78);color:#e9cf8e;font:600 17px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
- #ambiance-sonore-bouton[data-on="false"]{opacity:.6;color:#9a8fb0}
- #ambiance-sonore-bouton:focus-visible,#ambiance-sonore-panel button:focus-visible{outline:2px solid #e9cf8e;outline-offset:2px}
+ #ambiance-sonore-options{display:grid;gap:12px;margin:12px 0 16px;text-align:left}
+ #ambiance-sonore-options [data-audio-toggle]{width:100%;text-align:center}
+ #ambiance-sonore-options [data-audio-toggle][aria-pressed="true"]{color:#ffe0a0}
+ #ambiance-sonore-options label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;color:#f2dbb3;font-size:14px}
+ #ambiance-sonore-options output{font-variant-numeric:tabular-nums;color:#ffe0a0}
+ #ambiance-sonore-options input[type=range]{grid-column:1/-1;width:100%;min-width:0;margin:0;accent-color:#d6b25e;min-height:26px}
+ #ambiance-sonore-options input:focus-visible,#ambiance-sonore-panel button:focus-visible{outline:2px solid #e9cf8e;outline-offset:2px}
  #ambiance-sonore-panel{position:fixed;z-index:9991;right:10px;bottom:10px;width:min(360px,calc(100vw - 20px));max-height:min(78vh,640px);overflow:auto;border:1px solid rgba(214,178,94,.5);border-radius:14px;background:rgba(14,8,28,.94);color:#efe6d2;font:13px/1.35 system-ui,sans-serif;padding:12px;backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(0,0,0,.55)}
  #ambiance-sonore-panel h2{margin:0 0 2px;font-size:15px;color:#e9cf8e;font-weight:650}
  #ambiance-sonore-panel h3{margin:12px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a894d0;font-weight:600}
@@ -385,16 +397,25 @@ function style(){
  #ambiance-sonore-panel p{margin:4px 0;color:#c9bde0}`;
  document.head.append(s);
 }
-function buildButton(){
- const b=document.createElement('button');b.id='ambiance-sonore-bouton';b.type='button';b.setAttribute('aria-label','Son');
- b.textContent='♪';
- b.addEventListener('click',()=>{
-  prefs.on=!prefs.on;savePrefs();ensure();applyVolumes();panelSync();
-  if(prefs.on&&!sceneId)startScene(sceneFromDom());
-  if(prefs.on)setTimeout(()=>jouer('selection'),80);
- });
- document.body.append(b);panelSync();
+function toggleMarkup(){return `<button type="button" class="secondary" data-audio-toggle aria-pressed="${prefs.on}">${prefs.on?'Son activé':'Son désactivé'}</button>`}
+function optionsMarkup(){
+ const volumes=[['music','Musique'],['sfx','Bruitages'],['amb','Ambiance']].map(([k,label])=>`<label for="audio-volume-${k}"><span>${label}</span><output for="audio-volume-${k}">${Math.round(prefs[k]*100)}%</output><input id="audio-volume-${k}" type="range" min="0" max="1" step=".05" value="${prefs[k]}" data-vol="${k}"></label>`).join('');
+ return '<section id="ambiance-sonore-options" aria-label="Réglages sonores">'+toggleMarkup()+volumes+'</section>';
 }
+function toggleSound(){
+ prefs.on=!prefs.on;savePrefs();
+ if(prefs.on)demarrer();
+ applyVolumes();panelSync();
+ if(prefs.on)setTimeout(()=>jouer('selection'),80);
+}
+function changeVolume(e){
+ const k=e.target.dataset?.vol;
+ if(!['music','sfx','amb'].includes(k))return;
+ const value=Number(e.target.value);if(!Number.isFinite(value))return;
+ prefs[k]=Math.max(0,Math.min(1,value));savePrefs();applyVolumes();panelSync();
+}
+function handleOptionClick(e){if(e.target.closest?.('[data-audio-toggle]')?.closest('#ambiance-sonore-options,#ambiance-sonore-panel'))toggleSound()}
+function handleOptionInput(e){if(e.target.closest?.('#ambiance-sonore-options,#ambiance-sonore-panel'))changeVolume(e)}
 let demoTimer=null,meterRaf=0;
 function buildPanel(){
  const p=document.createElement('section');p.id='ambiance-sonore-panel';p.setAttribute('aria-label','Démo de l’ambiance sonore');
@@ -404,6 +425,7 @@ function buildPanel(){
  <button type="button" class="amb-grand" id="amb-visite" aria-pressed="false">▶ Visite guidée automatique</button>
  <div class="amb-niveau" aria-hidden="true"><i id="amb-niveau"></i></div>
  <h3>Volumes</h3>
+ ${toggleMarkup()}
  <label>Musique<input type="range" min="0" max="1" step=".05" value="${prefs.music}" data-vol="music"></label>
  <label>Bruitages<input type="range" min="0" max="1" step=".05" value="${prefs.sfx}" data-vol="sfx"></label>
  <label>Ambiance<input type="range" min="0" max="1" step=".05" value="${prefs.amb}" data-vol="amb"></label>
@@ -415,7 +437,6 @@ function buildPanel(){
   else if(fx){demarrer();jouer(fx.dataset.sfx,fx.dataset.sfx==='rune'?3:fx.dataset.sfx==='cristal'?2:undefined)}
   else if(vis){demarrer();demoTimer?arreterVisite():lancerVisite()}
  });
- p.addEventListener('input',e=>{const k=e.target.dataset?.vol;if(k){prefs[k]=Number(e.target.value);savePrefs();applyVolumes()}});
  document.body.append(p);
  const lvl=$('#amb-niveau'),buf=new Uint8Array(512);
  const loop=()=>{if(analyser){analyser.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));lvl.style.width=Math.min(100,m/128*160)+'%'}meterRaf=requestAnimationFrame(loop)};loop();
@@ -448,10 +469,12 @@ function demarrer(){
  if(!started){started=true;if(!demoVerrou)startScene(sceneFromDom());else if(!sceneId)startScene('title')}
 }
 function init(){
- style();buildButton();observe();
+ style();observe();
+ document.addEventListener('click',handleOptionClick);
+ document.addEventListener('input',handleOptionInput);
  if(DEMO)buildPanel();
  const first=e=>{
-  if(e.target.closest&&e.target.closest('#ambiance-sonore-bouton,#ambiance-sonore-panel'))return;
+  if(e.target.closest&&e.target.closest('#ambiance-sonore-options,#ambiance-sonore-panel'))return;
   demarrer();
  };
  document.addEventListener('pointerdown',first,{capture:true});
@@ -462,7 +485,8 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 
 /* Accès pour les tests et la démo en navigateur. */
-window.AetheriumSon={SCENES,SFX_LISTE,MODES,journal,
+window.AetheriumSon={SCENES,SFX_LISTE,MODES,journal,optionsMarkup,
+ get reglages(){return {...prefs}},
  get etat(){return {contexte:ctx&&ctx.state,scene:sceneId,actif:prefs.on,demarre:started}},
  niveau(){if(!analyser)return 0;const b=new Uint8Array(1024);analyser.getByteTimeDomainData(b);let m=0;for(const v of b)m=Math.max(m,Math.abs(v-128));return m/128},
  scene:id=>{demoVerrou=true;demarrer();startScene(id)},jouer:(n,a)=>{demarrer();jouer(n,a)}};

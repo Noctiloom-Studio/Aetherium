@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
 const source=readFileSync(new URL('../src/ambiance-sonore.js',import.meta.url),'utf8');
+const ui=readFileSync(new URL('../src/interface.js',import.meta.url),'utf8');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 
 const noop=()=>{};
@@ -41,7 +42,19 @@ for(const r of ['Common','Uncommon','Rare','Epic','Legendary'])assert.ok(source.
 assert.ok(!/new Audio\(|<audio|fetch\(|XMLHttpRequest/.test(source),'le moteur doit rester synthétique et hors réseau');
 assert.ok(!/aetherium-(dev-)?save/.test(source),'les réglages sonores ne touchent pas à la sauvegarde');
 assert.match(source,/aetherium-ambiance-sonore-v1/,'clé de réglages dédiée');
-// Le panneau n'est affiché qu'en démo.
+// Les options normales sont accessibles depuis le menu titre, sans bouton flottant.
+assert.match(ui,/button\('Options','titleOptions','secondary'\)/);
+assert.match(ui,/if\(a==='titleOptions'\)/);
+assert.doesNotMatch(source,/ambiance-sonore-bouton|function buildButton/);
+assert.match(son.optionsMarkup(),/data-audio-toggle aria-pressed="true"/);
+for(const k of ['music','sfx','amb'])assert.ok(son.optionsMarkup().includes('data-vol="'+k+'"'));
+const saved={...sandbox,localStorage:{getItem:()=>JSON.stringify({on:false,music:.25,sfx:0,amb:.8}),setItem:noop}};
+saved.window=saved;vm.runInNewContext(source,saved);
+assert.equal(saved.AetheriumSon.reglages.on,false);
+assert.equal(saved.AetheriumSon.reglages.music,.25);
+assert.match(saved.AetheriumSon.optionsMarkup(),/aria-pressed="false"/);
+assert.match(saved.AetheriumSon.optionsMarkup(),/25%/);
+// Le panneau de démonstration n'est affiché qu'en démo.
 assert.match(source,/if\(DEMO\)buildPanel\(\)/);
 // Branchement dans la page, avec chemin relatif.
 assert.match(html,/<script src="\.\/src\/ambiance-sonore\.js[^"]*" defer><\/script>/);
