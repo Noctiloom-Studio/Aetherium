@@ -2,6 +2,10 @@
 
 Feuille de route validée le 7 décembre 2026. Dernière grande mise à jour mécanique prévue de la saison I. Développement sur dev, publication sur main uniquement après recette et accord. La v1.01 reste le socle des Confrontations.
 
+## Stratégie de publication validée
+
+Les travaux v1.01 et v1.02 restent réunis sur dev. Aucune publication intermédiaire de la v1.01 ni séparation des branches. La version publique 1.0 reste inchangée jusqu'à la recette complète des deux ensembles de travaux. Une seule release globale sera ensuite publiée sur main après validation et autorisation. Le numéro définitif de cette release sera décidé ultérieurement ; v1.01 et v1.02 désignent uniquement les chantiers de développement internes.
+
 ## Architecture et contraintes
 
 - Couronnes : Épreuves et boosters ; Éclats : doublons et Forge ; Vestiges : Confrontations et Sanctuaire.
