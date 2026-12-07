@@ -191,6 +191,25 @@ dialog .close { position: sticky; float: right; top: 0; margin-bottom: -34px; }
 .arena-actions small { font:10px/1.2 system-ui; }
 @media(max-height:740px){.arena-slot { padding:4px; }.arena-slot select,.arena-rank select { min-height:34px; }.arena-slot > span { min-height:25px; }.arena-field { gap:5px; }.arena-hero { min-height:55px; }}
 
+/* v1.01 — indications de confrontation, sans changement de structure globale. */
+.arena-field .arena-progress { position:relative; }
+.arena-phase-tick { position:absolute; top:0; bottom:0; width:2px; transform:translateX(-50%); background:#fff0c7; box-shadow:0 0 1px #17101e; pointer-events:none; }
+.arena-symbol { width:13px; height:13px; flex:none; vertical-align:middle; }
+.arena-intent { min-width:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 6px; color:var(--ui-secondaire); font:11px/1.2 system-ui; }
+.arena-intent > span { display:flex; flex-wrap:wrap; align-items:center; gap:3px; min-width:0; }
+.arena-intent strong { color:var(--ui-or-clair); }
+.arena-intent[data-intent=charge] .arena-symbol,.arena-intent[data-intent=riposte] .arena-symbol { color:#e4a694; }
+.arena-intent small { font:10px/1.2 system-ui; }
+.arena-statuses { display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px; font:10px/1.2 system-ui; }
+.arena-statuses > span { display:inline-flex; align-items:center; gap:3px; min-width:0; }
+.arena-phase-label { color:var(--ui-or-clair); font-weight:600; }
+.arena-protection { color:#d5c7ee; }
+.arena-breach { color:#f3d695; font-weight:600; }
+.arena-actions .arena-action-notice { color:var(--ui-or-clair); font-weight:600; }
+.arena-actions small { overflow-wrap:anywhere; }
+@media(max-height:740px){.arena-intent,.arena-statuses { font-size:10px; }.arena-actions button { gap:2px; }.arena-actions small { font-size:10px; }}
+@media(max-height:600px){.arena-battle-hero { min-height:48px; }.arena-field { gap:4px; }.arena-actions button { padding:3px; }}
+
 /* Finitions du prototype : couches distinctes, illustrations non déformées. */
 .finish-art { position:relative; isolation:isolate; display:block; min-width:0; min-height:0; overflow:hidden; background:#191223; }
 .finish-art img { display:block; width:100%; height:100%; object-fit:contain; position:relative; z-index:1; }
