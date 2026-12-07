@@ -828,7 +828,7 @@ function renderConfrontations(){
  const owned=ownedAllianceCards(),team=selectedAlliance(),valid=team.some(c=>['Héros','Créature'].includes(c.type));
  const eligible=owned.some(c=>['Héros','Créature'].includes(c.type));
  const title=heading('Confrontations',true)+'<div class="adventure-hero arena-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>Compose ton alliance</h2></div>';
- if(!eligible)return title+'<div class="panel arena-empty"><strong>Une alliance reste à former</strong><p>Découvre au moins un Héros ou une Créature dans les boosters.</p></div>'+button('Découvrir les boosters','tab:packs')+'<p class="preview-note">Combat expérimental · aucune récompense ni perte de carte.</p>';
+ if(!eligible)return title+'<div class="panel arena-empty"><strong>Une alliance reste à former</strong><p>Découvre au moins un Héros ou une Créature dans les boosters.</p></div>'+button('Découvrir les boosters','tab:packs')+'<p class="preview-note">Gagne des Vestiges en remportant des Confrontations.</p>';
  const slots=allianceRoles.map((role,i)=>{
   const choices=owned.filter(c=>c.type===role),selected=choices.find(c=>c.id===alliance[role]);
   const st=selected?stats(selected):null;
@@ -842,7 +842,7 @@ function renderConfrontations(){
  }).join('');
  return title+'<div class="arena-team">'+slots+'</div><label class="arena-rank"><span>Adversaire</span><select id="arena-rank" class="select">'+rankOptions+'</select></label>'+
  '<p class="hint arena-summary">'+(valid?team.length+' / 4 cartes · Garde '+team.reduce((s,c)=>s+c.health,0)+' · Adversaire '+enemies[battleRank].hp:'Une carte par catégorie · Héros ou Créature obligatoire')+'</p>'+
- '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note">Combat expérimental · aucun coût, aucun gain.</p>';
+ '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note">Vestiges à chaque victoire · aucun coût de participation.</p>';
 }
 function startArena(){
  if(state.tab!=='play'||state.screen!=='confrontations')return;
@@ -851,9 +851,11 @@ function startArena(){
 }
 function arenaTurn(action){
  if(state.screen!=='arenaBattle'||!arenaBattle)return;
- const before=arenaBattle.status;
- arenaBattle=playTurn(arenaBattle,action);
- confrontationProgress=recordConfrontationResult(confrontationProgress,confrontationId(battleRank),before,arenaBattle.status);
+ const before=arenaBattle.status,previousVestiges=confrontationProgress.vestiges;
+ const next=playTurn(arenaBattle,action);
+ const progress=recordConfrontationResult(confrontationProgress,confrontationId(battleRank),before,next.status);
+ confrontationProgress=progress;
+ arenaBattle=before==='active'&&next.status==='win'?{...next,vestigesReward:progress.vestiges-previousVestiges}:next;
  render();
 }
 function arenaSymbol(kind){
@@ -890,7 +892,7 @@ function renderArenaBattle(){
  arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp,phaseTicks)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<div class="arena-intent" data-intent="'+move+'"><span>'+arenaSymbol(move)+'<strong>'+safe(moveNames[move])+'</strong> · '+safe(moveHint)+'</span>'+(forecast?'<small>'+safe(forecast)+'</small>':'')+'</div>'+(statuses?'<div class="arena-statuses">'+statuses+'</div>':''):'')+'</div>'+
  '<p class="rune-play-status arena-log" role="status">'+safe(b.log)+'</p>'+
  (active?'<div class="arena-actions">'+actions.map(([id,label,detail,notice])=>'<button class="secondary" data-go="arenaTurn:'+id+'" '+(id==='spell'&&b.energy<2?'disabled':'')+'><strong>'+label+'</strong><small>'+safe(detail)+'</small>'+(notice?'<small class="arena-action-notice">'+safe(notice)+'</small>':'')+'</button>').join('')+'</div>'+button('Abandonner la confrontation','arenaBack','secondary'):button('Recomposer mon alliance','arenaBack'))+
- '<p class="preview-note">Aucune récompense · aucune perte de carte.</p>';
+ '<p class="preview-note">'+(b.status==='win'?'+'+(b.vestigesReward??0)+' Vestiges · aucune perte de carte.':b.status==='loss'?'Aucun Vestige · aucune perte de carte.':'Vestiges en cas de victoire · aucune perte de carte.')+'</p>';
 }
 function modal(title,body){dialog.classList.remove('reveal-dialog','art-dialog','reveal-detail-dialog');if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
