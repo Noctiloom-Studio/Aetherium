@@ -77,3 +77,22 @@ import {restoreFinishCounts,finishQuantity} from '../src/finishes.js';
  assert.deepEqual(restored.aetheric,{});
  console.log('Aethérique : acquisition, inventaire et migrations vérifiés');
 }
+
+{
+ const fresh=seedDevSandbox(loadHistoricalState({rawState:null,block(){}}),ids);
+ let s=fresh;
+ for(const id of ids){
+  const r=consecrateAetheric(s,id,ids,{sandbox:true});assert.equal(r.ok,true);
+  s=r.state;assert.equal(s.finishCounts.normal[id],1);assert.equal(s.finishCounts.aetheric[id],1);
+  assert.equal(s.owned[id],2);
+ }
+ assert.equal(s.confrontations.spent,72000);
+ assert.equal(s.confrontations.vestiges,fresh.confrontations.vestiges-72000);
+ validateSaveState(s,ids);
+ assert.deepEqual((await decodeBackup(await createBackup(s,ids,webcrypto),ids,webcrypto)).state,s);
+ const legitimate={...fresh,confrontations:{...fresh.confrontations,opponents:{'marches-de-verre/maitrise/10':{wins:1,losses:0}}}};
+ assert.equal(consecrateAetheric(legitimate,15,ids).ok,true);
+ const poor={...legitimate,confrontations:{...legitimate.confrontations,vestiges:999,earned:999}};
+ assert.equal(consecrateAetheric(poor,15,ids).reason,'funds');
+ console.log('72 consécrations, conservation des normales, débit exact, export et conditions vérifiés');
+}

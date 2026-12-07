@@ -44,3 +44,22 @@
 @keyframes ae-twinkle{0%,100%{opacity:0;transform:rotate(45deg) scale(.5)}35%{opacity:.9}75%{opacity:.25;transform:translate(var(--dx),var(--dy)) rotate(45deg) scale(.7)}}
 @keyframes ae-escape{0%{opacity:0;transform:rotate(45deg)}30%{opacity:1}100%{opacity:0;transform:translate(var(--ex),var(--ey)) rotate(45deg)}}
 @media(prefers-reduced-motion:reduce){.ae-card *{animation:none!important;transition:none!important}.ae-awake .ae-orbit,.ae-awake .ae-sigil,.ae-awake .ae-constellation,.ae-awake .ae-trace{opacity:.65;stroke-dashoffset:0}}
+
+/* Signature distincte par catégorie, uniquement dans le lecteur plein écran. */
+.ae-family{opacity:0;transform-origin:200px 185px;pointer-events:none}
+.ae-awake .ae-hero{animation:ae-halo 5s 1s ease-in-out infinite}
+.ae-awake .ae-creature{animation:ae-pulse 3.2s 1s ease-in-out infinite;transform-origin:200px 210px}
+.ae-awake .ae-spell{animation:ae-appear 1.4s 1s both,ae-counterspin 16s 1s linear infinite}
+.ae-awake .ae-artifact{opacity:1}.ae-artifact path{opacity:0}
+.ae-awake .ae-artifact path{animation:ae-rune 4.2s calc(.9s + var(--step)*.24s) infinite}
+@keyframes ae-halo{0%,100%{opacity:.15}50%{opacity:.7}}
+@keyframes ae-pulse{0%,100%{opacity:.15;transform:scale(.88)}50%{opacity:.75;transform:scale(1.05)}}
+@keyframes ae-counterspin{to{transform:rotate(-360deg)}}
+@keyframes ae-rune{0%,100%{opacity:.1}25%,55%{opacity:1;filter:drop-shadow(0 0 3px #ffd78c)}}
+.ae-ritual{animation:ae-consecration 2.4s ease both;pointer-events:none}
+.ae-ritual .ae-ornament,.ae-ritual .ae-labels{animation:ae-reveal-frame 2.4s both}
+.ae-altar-ring{position:absolute;inset:12% 9% 22%;border:2px solid #e8bc69;border-radius:50%;pointer-events:none;z-index:6;box-shadow:0 0 24px #78fce1,inset 0 0 20px #78fce1;animation:ae-altar 2.4s both}
+@keyframes ae-consecration{0%{transform:translateY(12px) scale(.86);filter:brightness(.75)}45%{transform:translateY(-8px) scale(.94);filter:brightness(1.25)}70%{filter:brightness(1.5)}100%{transform:none;filter:none}}
+@keyframes ae-reveal-frame{0%,25%{opacity:0}100%{opacity:1}}
+@keyframes ae-altar{0%{opacity:.1;transform:scale(.6) rotate(-20deg)}50%{opacity:1}100%{opacity:0;transform:scale(1.18) rotate(25deg)}}
+@media(prefers-reduced-motion:reduce){.ae-ritual,.ae-card *{animation:none!important;transition:none!important}.ae-awake .ae-family,.ae-awake .ae-artifact path{opacity:.6}}

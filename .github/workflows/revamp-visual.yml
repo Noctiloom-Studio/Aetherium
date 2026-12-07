@@ -27,6 +27,8 @@ jobs:
           node --experimental-default-type=module tests/revamp-achievements.mjs
           node --experimental-default-type=module --test tests/save-backup.test.mjs
           node --experimental-default-type=module tests/revamp-save.mjs
+          node --experimental-default-type=module tests/signature-objectives-smoke.mjs
+          node --experimental-default-type=module tests/v2-ambiance-sonore.mjs
           node --experimental-default-type=module --test tests/duplicate-rewards.test.mjs tests/living-archives.test.mjs
           node tests/revamp-pwa.mjs
           node tests/revamp-hub-artworks.mjs

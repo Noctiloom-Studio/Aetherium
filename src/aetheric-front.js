@@ -6,18 +6,27 @@ export function createAethericFront(card,img,{interactive=false}={}){
  const front=node('article','recto-lab-card recto-lab-aetheric ae-card');
  front.dataset.cardId=card.id;front.dataset.rarity=card.rarity;front.dataset.kind=card.type;
  front.setAttribute('aria-label',card.name+' · Aethérique · '+rarity[card.rarity]);
- img.className='ae-art';img.style.objectFit='cover';front.append(img);
+ img.className='ae-art';img.style.objectFit='cover';img.style.objectPosition=card.id===15?'58% 50%':'50% 50%';front.append(img);
  const frame=node('img','ae-ornament');frame.src='./assets/cards/aetheric-frame.webp';frame.alt='';frame.setAttribute('aria-hidden','true');front.append(frame);
  const labels=node('div','ae-labels'),type=node('div','ae-type',card.type+' · '+(rarity[card.rarity]||card.rarity)),name=node('div','ae-name',card.name),finish=node('div','ae-finish','Aethérique'),stats=node('div','ae-stats');
  for(const [key,label,value] of [['eclat','Éclat',card.attack],['garde','Garde',card.health],['flux','Flux',card.flux]]){
   const stat=node('span','ae-stat'),icon=node('img','ae-stat-icon');icon.src='./assets/icons/stat-'+key+'-hd.webp';icon.alt='';stat.append(icon,node('b','',String(value)),node('small','',label));stats.append(stat);
  }
  labels.append(type,name,finish,stats);front.append(labels);
- const fit=()=>{name.style.fontSize='';let size=parseFloat(getComputedStyle(name).fontSize);while(name.scrollWidth>name.clientWidth&&size>7){size-=.5;name.style.fontSize=size+'px'}};requestAnimationFrame(fit);
+ const fit=()=>{for(const label of [name,type]){label.style.fontSize='';let size=parseFloat(getComputedStyle(label).fontSize);while(label.scrollWidth>label.clientWidth&&size>5){size-=.5;label.style.fontSize=size+'px'}}};requestAnimationFrame(fit);
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{if(!front.isConnected){observer.disconnect();return}fit()});observer.observe(front)}
  if(interactive){
   front.insertAdjacentHTML('beforeend',effects);
+  const family={
+   'Héros':'<g class="ae-family ae-hero" fill="none" stroke="#ffe0a2"><path d="M66 335 Q25 155 200 64 Q375 155 334 335" stroke-width="2"/><path d="M90 321 Q54 169 200 88 Q346 169 310 321" stroke-dasharray="3 8"/></g>',
+   'Créature':'<g class="ae-family ae-creature" fill="none" stroke="#8affea"><ellipse cx="200" cy="210" rx="150" ry="105" stroke-width="1.5"/><ellipse cx="200" cy="210" rx="126" ry="85" stroke-dasharray="8 12"/></g>',
+   'Sort':'<g class="ae-family ae-spell" fill="none" stroke="#c6faff"><circle cx="200" cy="185" r="95" stroke-dasharray="24 8"/><path d="M200 86 286 235 114 235Z M200 284 114 135 286 135Z" stroke-width="1.4"/></g>',
+   'Artefact':'<g class="ae-family ae-artifact" stroke="#ffe0a2" fill="none">'+[0,1,2,3,4,5].map(i=>'<path style="--step:'+i+'" d="M'+(75+i*50)+' 340 l8 -14 8 14 -8 14z M'+(79+i*50)+' 340h8"/>').join('')+'</g>'
+  };
+  front.querySelector('.ae-effects').insertAdjacentHTML('beforeend',family[card.type]||'');
   front.classList.add('ae-interactive');front.tabIndex=0;front.setAttribute('role','button');front.setAttribute('aria-pressed','false');
-  const awaken=()=>{front.classList.remove('ae-awake');void front.offsetWidth;front.classList.add('ae-awake');front.setAttribute('aria-pressed','true');};
+  const awaken=()=>{if(front.classList.contains('ae-ritual'))return;front.classList.remove('ae-awake');void front.offsetWidth;front.classList.add('ae-awake');front.setAttribute('aria-pressed','true');window.AetheriumSon?.jouer('aetheric')};
+  front.addEventListener('aetheric-awaken',awaken);
   front.addEventListener('click',awaken);front.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();awaken()}});
  }
  return front;

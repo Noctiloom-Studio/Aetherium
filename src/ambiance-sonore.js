@@ -217,6 +217,7 @@ function tick(){
 
 /* ---------- Bruitages ---------- */
 const SFX={
+ aetheric(){const t=ctx.currentTime;[523.25,783.99,1046.5,1318.51,1567.98,2093].forEach((f,i)=>{tone({f,type:'sine',t:t+i*.23,dur:1.55,gain:.047,attack:.035,release:1.3,verb:.9});tone({f:f*2.003,type:'sine',t:t+i*.23,dur:.65,gain:.014,attack:.01,release:.6,verb:.8})});tone({f:130.81,type:'sine',t,dur:2.6,gain:.04,attack:.6,release:1.5,verb:.6})},
  clic(){const t=ctx.currentTime;tone({f:660,type:'triangle',t,dur:.09,gain:.12,attack:.002,release:.08,verb:.2});tone({f:990,type:'sine',t:t+.01,dur:.07,gain:.06,attack:.002,release:.06})},
  onglet(){const t=ctx.currentTime;tone({f:392,type:'sine',t,dur:.18,gain:.12,release:.16,verb:.5});tone({f:587,type:'sine',t:t+.07,dur:.26,gain:.1,release:.22,verb:.6});noise({t,dur:.16,gain:.04,type:'bandpass',f:2400,q:.8})},
  retour(){const t=ctx.currentTime;tone({f:523,type:'triangle',t,dur:.12,gain:.1,release:.1,slideTo:392});tone({f:392,type:'sine',t:t+.07,dur:.16,gain:.08,release:.14,verb:.4})},
@@ -277,7 +278,7 @@ const SFX_LISTE=[
  ['rareteCommon','Rareté : commune'],['rareteUncommon','Rareté : inhabituelle'],['rareteRare','Rareté : rare'],['rareteEpic','Rareté : épique'],['rareteLegendary','Rareté : légendaire'],
  ['rune','Rune'],['tablette','Tablette'],['cristal','Cristal'],['sceau','Sceau activé'],['fouille','Coup de pioche'],['sonde','Sonde'],
  ['flacon','Ingrédient'],['melange','Mélange alchimique'],['forge','Forge terminée'],['frappe','Frappe (arène)'],['garde','Garde (arène)'],['sort','Sort (arène)'],
- ['paire','Paire trouvée'],['victoire','Victoire'],['echec','Échec'],['fanfare','Fanfare de succès']
+ ['aetheric','Éveil Aethérique'],['paire','Paire trouvée'],['victoire','Victoire'],['echec','Échec'],['fanfare','Fanfare de succès']
 ];
 const journal=[];
 function jouer(nom,arg){
@@ -317,6 +318,7 @@ let demoVerrou=false; /* pendant la visite guidée, la scène n'est plus dictée
 function syncScene(){if(!started||demoVerrou)return;const id=sceneFromDom();if(id!==sceneId)startScene(id)}
 
 function onClick(e){
+ if(e.target.closest?.('.ae-interactive'))return;
  const b=e.target.closest&&e.target.closest('button[data-go]');
  if(!b){const any=e.target.closest&&e.target.closest('button,[role=button]');if(any&&!any.closest('#ambiance-sonore-panel,#ambiance-sonore-options')){if(demoVerrou&&!demoTimer)demoVerrou=false;jouer('clic')}return}
  if(b.closest('#ambiance-sonore-panel,#ambiance-sonore-options'))return;

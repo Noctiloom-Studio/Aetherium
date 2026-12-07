@@ -348,6 +348,46 @@ try{
   assert.ok(await evalPage("!document.querySelector('#save-warning').hidden"));
 
  }
+ // Recette dédiée : vraie consécration, sauvegarde, inspection, puis audit de chaque recto.
+ for(const [w,h] of [[360,740],[390,844],[768,1024],[1440,900]]){
+  await cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
+  await cmd('Storage.clearDataForOrigin',{origin:'http://127.0.0.1:8765',storageTypes:'local_storage'});
+  await cmd('Page.navigate',{url:'http://127.0.0.1:8765/?sandbox=1'});await waitReady();await click('enter');
+  await click('confrontations');await click('sanctuary');await click('sanctuaryTab:astral');
+  await snapshot('aetherique-autel',w,h);
+  await evalPage("(()=>{const s=document.querySelector('#aetheric-card');s.value='15';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+  await click('aethericPurchase');
+  assert.equal(await evalPage("document.querySelectorAll('#dialog .ae-card').length"),0,'Aucun aperçu avant acquisition');
+  await click('aethericConfirm');
+  await pause(2800);
+  assert.ok(await evalPage("!!document.querySelector('#dialog .ae-card.ae-awake')"));
+  assert.equal(await evalPage("Number(document.querySelector('#vestiges').textContent)"),998999);
+  await snapshot('aetherique-consecration',w,h);
+  await click('close');
+  await click('tab:collection');
+  await evalPage("(()=>{const s=document.querySelector('#collection-finish');s.value='aetheric';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+  assert.equal(await evalPage("document.querySelectorAll('.collection-grid .finish-aetheric').length"),1);
+  await click('inspect:15');await snapshot('aetherique-inspection',w,h);
+  await click('fullArt:15');
+  assert.equal(await evalPage("document.querySelector('#dialog .ae-card').getAttribute('aria-pressed')"),'false');
+  await evalPage("document.querySelector('#dialog .ae-card').click();true");
+  assert.equal(await evalPage("document.querySelector('#dialog .ae-card').getAttribute('aria-pressed')"),'true');
+  await snapshot('aetherique-eveil',w,h);await click('close');
+  const save=await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-sandbox-v1'))");
+  assert.equal(save.finishCounts.aetheric[15],1);assert.equal(save.finishCounts.normal[15],1);assert.equal(save.owned[15],2);
+  assert.equal(save.confrontations.spent,1000);
+  await cmd('Page.reload');await waitReady();
+  assert.equal(await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-sandbox-v1')).finishCounts.aetheric[15]"),1);
+  if(w===390){
+   // Test du même composant avec les 72 illustrations réelles, sur un écran de recette.
+   // Le test ne modifie pas la collection du joueur et ne crée aucune prévisualisation publique.
+   await click('enter');
+   const audit=await evalPage("(async()=>{const {CARDS}=await import('/src/collection-data.js');const {CARD_ART,applyCardIllustration}=await import('/src/card-art.js');const {createAethericFront}=await import('/src/aetheric-front.js');const d=document.querySelector('#dialog'),m=document.querySelector('#modal-content');d.classList.add('art-dialog','reveal-dialog');m.innerHTML='<h2 id=modal-title>Recette des 72 cartes</h2><div class=full-card-host></div>';d.showModal();const app=document.querySelector('#app').getBoundingClientRect();d.style.setProperty('--shell-w',Math.round(app.width)+'px');d.style.setProperty('--shell-h',Math.round(app.height)+'px');const host=m.querySelector('.full-card-host'),results=[];for(const c of CARDS){const img=document.createElement('img');applyCardIllustration(img,c,{size:'full'});const card=createAethericFront(c,img);host.replaceChildren(card);await Promise.all([...card.querySelectorAll('img')].map(i=>i.decode()));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const rect=card.getBoundingClientRect(),ar=img.getBoundingClientRect(),title=card.querySelector('.ae-name'),kind=card.querySelector('.ae-type');const valid=img.currentSrc.includes(CARD_ART[c.id].full.slice(1))&&Math.abs(rect.width/rect.height-2/3)<.03&&Math.abs(rect.width-ar.width)<2&&Math.abs(rect.height-ar.height)<2&&getComputedStyle(img).objectFit==='cover'&&title.scrollWidth<=title.clientWidth+2&&kind.scrollWidth<=kind.clientWidth+2&&[...card.querySelectorAll('.ae-stat b')].map(x=>Number(x.textContent)).join(',')===[c.attack,c.health,c.flux].join(',');results.push({id:c.id,name:c.name,type:c.type,source:[img.naturalWidth,img.naturalHeight],crop:Math.round(100*Math.min((2/3)/(img.naturalWidth/img.naturalHeight),(img.naturalWidth/img.naturalHeight)/(2/3))),valid});}d.close();return results})()");
+   await writeFile('captures-revamp/aetherique-72.json',JSON.stringify(audit,null,2));
+   assert.equal(audit.length,72);assert.deepEqual(audit.filter(x=>!x.valid),[],'72 rectos Full Art : illustrations, proportions, titres et statistiques');
+   console.log('Aethérique : 72 illustrations contrôlées, quatre catégories, aucune déformation.');
+  }
+ }
 }finally{ws.close();await writeFile('captures-revamp/rapport.json',JSON.stringify({failures,errors},null,2));}
 assert.deepEqual(errors,[],'Exceptions JavaScript');
 assert.deepEqual(failures,[],'Défauts visuels aux résolutions nominales');

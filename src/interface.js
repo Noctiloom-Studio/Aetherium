@@ -329,7 +329,7 @@ function collectionBrowseBar(){
 }
 // Le retour à la grille conserve page et filtres. Les révélations restent dans leur fenêtre dédiée.
 let inspectedCard=null,lastReveal=null,lastDrawSummary=null,inspectionFinish='normal',revealStep=0,revealFace=false;
-const finishNames={normal:'Normale',chromatic:'Chromatique',holographic:'Holographique',calligraphic:'Calligraphique'};
+const finishNames={normal:'Normale',chromatic:'Chromatique',holographic:'Holographique',calligraphic:'Calligraphique',aetheric:'Aethérique'};
 function renderCardDetail(c){
  {const list=visibleCollection(),i=list.findIndex(x=>x.id===c.id);preloadCardIllustrations([list[i],list[i+1],list[i-1]].filter(x=>x&&state.owned.has(x.id)));}
  const owned=state.owned.has(c.id),back=collectionBrowseBar()+button('Retour à la collection','inspectionBack','secondary');
@@ -897,7 +897,14 @@ function confirmAethericPurchase(){
   confrontationProgress=result.state.confrontations;dialog.close();render();
   modal('Consécration accomplie','<div class="recto-host full-card-host" data-recto-id="'+id+'" data-recto-finish="aetheric"></div>'+button('Fermer','close','secondary'));
   dialog.classList.add('reveal-dialog','art-dialog');fitRevealDialog();
-  mountOfficialRecto(dialog.querySelector('.full-card-host'));
+  const front=mountOfficialRecto(dialog.querySelector('.full-card-host'));
+  if(front){
+   const ring=document.createElement('span');ring.className='ae-altar-ring';ring.setAttribute('aria-hidden','true');front.append(ring);
+   front.classList.add('ae-ritual');
+   const reveal=()=>{if(!front.isConnected||!dialog.open)return;ring.remove();front.classList.remove('ae-ritual');front.dispatchEvent(new Event('aetheric-awaken'))};
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)reveal();
+   else front.addEventListener('animationend',e=>{if(e.target===front&&e.animationName==='ae-consecration')reveal()});
+  }
  }catch(error){modal('Consécration annulée','<p>'+safe(error.message)+'</p>'+button('Fermer','close','secondary'))}
 }
 function openSanctuaryPurchase(id){

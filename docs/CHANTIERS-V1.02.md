@@ -99,3 +99,7 @@ Lien de test : https://raw.githack.com/Noctiloom-Studio/Aetherium/dev/index.html
 ### Chantier 06 — première intégration sur dev
 
 Cadre exact du prototype validé, recto Full Art à partir des illustrations du catalogue, éveil au toucher en plein écran, cinquième finition persistante et consécration unique à 1 000 Vestiges. Le mode sandbox permet de tester sans vaincre le boss ; la règle normale reste active ailleurs. Recette et audit individuel des cadrages, rituel de consécration final, son dédié et différenciation approfondie des animations restent à terminer. Aucune modification des quatre rectos historiques.
+
+### Chantier 06 — recette renforcée
+
+Rituel d'acquisition (élévation, anneau et révélation puis éveil), signature sonore originale liée aux réglages existants, quatre manifestations distinctes et réduction des animations. Contrôle Chromium dédié de la consécration et du plein écran à quatre résolutions, et des 72 illustrations (dimensions, source HD, ratio, textes, statistiques) ; audit JSON joint aux captures de CI. Cadrage centré par défaut, Dragon de Cristal à 58 % conformément à la démo ; contrôle artistique individuel à confirmer sur les captures. Aucun aperçu avant possession. Coût provisoire maintenu. Recette CI à confirmer.
