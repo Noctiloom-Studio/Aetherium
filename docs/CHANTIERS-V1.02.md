@@ -11,7 +11,7 @@ Les travaux v1.01 et v1.02 restent réunis sur dev. Aucune publication interméd
 - Couronnes : Épreuves et boosters ; Éclats : doublons et Forge ; Vestiges : Confrontations et Sanctuaire.
 - Vestiges persistants entre saisons, non expirants, gratuits, jamais achetés en argent réel.
 - Aucun avantage statistique lié aux récompenses cosmétiques ; pas de contournement des conditions secrètes de découverte.
-- HUD compact à trois ressources ; navigation basse inchangée. Sanctuaire accessible depuis Confrontations, quatre onglets : Récompenses, Astrale, Titres, Archives.
+- HUD compact à trois ressources ; navigation basse inchangée. Sanctuaire accessible depuis Confrontations, quatre onglets : Récompenses, Aethérique, Titres, Archives.
 - Pixel art HD arcanique, minuit #171326, violet #38264F, améthyste #9670C5, or #D4B477, ivoire #EFE4CD. Assets originaux soumis à validation avant intégration. Portrait sans défilement, mobile/tablette/PC, aucune déformation.
 - Aucun aperçu d'une finition non possédée. Dos officiel conservé par défaut. Sauvegardes historiques, export/import, restauration, profil Noctiloom conservés. Isolation des préversions.
 - Pas de spoiler dans les communications publiques ; aucun changement non nécessaire des autres modes.
@@ -25,7 +25,7 @@ Les travaux v1.01 et v1.02 restent réunis sur dev. Aucune publication interméd
 | 03 | UI Vestiges | Icône originale, HUD, récompense et première victoire sur sélection, gain en résultat | Recette portrait sans débordement |
 | 04 | Sanctuaire | Panneau illustré, navigation interne quatre onglets, catalogue extensible, confirmation et conditions | Achats atomiques, refus solde insuffisant |
 | 05 | Dos | Quatre modèles exclusifs, choix du dos actif, Codex et boosters | Dos d'origine par défaut, acquisition persistante |
-| 06 | Astrale | Effet céleste original, consécration d'une carte possédée, inventaire et Codex | Aucun bonus statistique, aucun aperçu non possédé, sauvegarde cohérente |
+| 06 | Aethérique | Effet céleste original, consécration d'une carte possédée, inventaire et Codex | Aucun bonus statistique, aucun aperçu non possédé, sauvegarde cohérente |
 | 07 | Titres et reliquaires | Titres de profil, récompenses des collections accessibles, conditions | Aucun contournement de progression secrète |
 | 08 | Archives | Victoires/défaites, records, progression par difficulté, Vestiges gagnés/dépensés, succès | Cohérence des compteurs et intégration profil |
 | 09 | Économie finale | Simulations gains/heure et temps d'acquisition, comparaison rangs, anti-farming, ajustement tarifs | Progression gratifiante sans grind excessif |
@@ -47,7 +47,7 @@ Les travaux v1.01 et v1.02 restent réunis sur dev. Aucune publication interméd
 | X | 5 | 15 | 30 |
 | Total | 23 | 58 | 129 |
 
-Première victoire x3 : 630 Vestiges pour les 30 premières victoires ; 210 pour une série répétée. Défaite/abandon : zéro. Catalogue proposé : dos 100–500, reliquaires 50–200, titres 150–600, Astrale 1 000 Vestiges. Tous les coûts et rendements restent provisoires ; aucun achat ne modifie les statistiques.
+Première victoire x3 : 630 Vestiges pour les 30 premières victoires ; 210 pour une série répétée. Défaite/abandon : zéro. Catalogue proposé : dos 100–500, reliquaires 50–200, titres 150–600, Aethérique 1 000 Vestiges. Tous les coûts et rendements restent provisoires ; aucun achat ne modifie les statistiques.
 
 ### Audit économique initial du chantier 02
 
@@ -59,15 +59,23 @@ Icône officielle Vestiges : tablette runique brisée en pierre sombre, bordure 
 
 ### Chantier 04 — Socle du Sanctuaire
 
-Accès secondaire depuis Confrontations, quatre onglets, aperçu des familles de récompenses et archives résumées. Dos à 100/200/350/500 Vestiges provisoires, entrées désactivées tant que les assets et effets réels ne sont pas intégrés. Moteur d'achat testé avec catalogue de test activé : aucun débit sans disponibilité, condition, solde et confirmation ; sauvegarde atomique. Illustration de Confrontations réutilisée temporairement, aucune nouvelle illustration intégrée sans validation. Astrale, titres et reliquaires restent indisponibles jusqu'aux chantiers correspondants.
+Accès secondaire depuis Confrontations, quatre onglets, aperçu des familles de récompenses et archives résumées. Dos à 100/200/350/500 Vestiges provisoires, entrées désactivées tant que les assets et effets réels ne sont pas intégrés. Moteur d'achat testé avec catalogue de test activé : aucun débit sans disponibilité, condition, solde et confirmation ; sauvegarde atomique. Illustration de Confrontations réutilisée temporairement, aucune nouvelle illustration intégrée sans validation. Aethérique, titres et reliquaires restent indisponibles jusqu'aux chantiers correspondants.
 
 ### Chantier 05 — Dos personnalisables
 
 Quatre visuels validés : Sceau des Vestiges (100), Jardins suspendus (200), Éclipse des Marches (350), Flamme des Arcanes (500). WebP 640 × 960 px ; prix provisoires. Aperçu des dos cosmétiques autorisé (distinct des finitions). Acquisition unique et choix gratuit parmi les dos possédés. Dos original gratuit par défaut ; sauvegardes anciennes sans champ activeBack compatibles. Le dos actif apparaît sur les cartes scellées du Codex et les cartes face cachée des boosters. Aucun impact statistique.
 
+### Chantier 06 — Direction artistique Aethérique validée
+
+Décision du concepteur du 7 décembre 2026 : la finition Aethérique (anciennement Astrale) possède un recto **full art** exclusif, identique dans son principe au prototype interactif d'éveil validé. L'illustration couvre toute la carte jusqu'aux bordures, sans fenêtre d'illustration séparée ni bandeau opaque massif. Le cadre obsidienne et or céleste, les runes turquoise, le nom, le type, la rareté originale et les trois statistiques (Éclat, Garde, Flux) sont superposés à l'image, avec contraste et lisibilité garantis. Aucun changement de statistiques ni d'identité du sujet. Format portrait officiel 2:3 ; les 72 cartes sont éligibles, y compris les cartes communes et la Signature une fois possédée. Réutiliser les illustrations originales dans la mesure où leur cadrage le permet, sans étirement ; si une extension de décor est nécessaire, préserver le sujet et faire valider le visuel.
+
+Éveil interactif d'environ trois secondes en inspection plein écran : illumination progressive du cadre et des runes, constellations et cercles arcaniques animés, particules franchissant le cadre, puis animation ambiante lente. Déclinaisons Héros (aura), Créature (pulsations), Sort (cercles), Artefact (runes). Son cristallin soumis aux réglages audio ; respecter la préférence de réduction des animations. Miniatures statiques dans le Codex. Aucun aperçu de la finition avant possession ; consécration au Sanctuaire d'une carte déjà possédée après le dernier adversaire de Maîtrise ; nouvel exemplaire, original conservé. Coût provisoire 1 000 Vestiges, à équilibrer au chantier 09.
+
+Périmètre strict : les finitions Normale, Calligraphique, Chromatique et Holographique ainsi que leur présentation actuelle restent inchangées dans cette release. Leur refonte graphique fera l'objet d'une mise à jour distincte ultérieure. Le prototype validé constitue la cible visuelle et comportementale, pas une carte réelle du catalogue ni des valeurs de statistiques à recopier.
+
 ## Écrans
 
-HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; catalogue ; sélection des dos ; consécration Astrale ; titres ; archives ; confirmation d'acquisition. Préserver les illustrations et le layout existants.
+HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; catalogue ; sélection des dos ; consécration Aethérique ; titres ; archives ; confirmation d'acquisition. Préserver les illustrations et le layout existants.
 
 ## Suivi
 
@@ -76,7 +84,7 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 - [x] 03 Interface Vestiges (icône et rendu validés par le concepteur sur dev ; CI finale à confirmer)
 - [x] 04 Sanctuaire (validation concepteur et recette 47913997024 ; illustration dédiée à traiter ultérieurement)
 - [ ] 05 Dos (visuels validés, intégration et recette en cours)
-- [ ] 06 Astrale
+- [ ] 06 Aethérique
 - [ ] 07 Titres et reliquaires
 - [ ] 08 Archives
 - [ ] 09 Équilibrage
