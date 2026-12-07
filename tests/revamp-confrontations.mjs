@@ -321,3 +321,33 @@ console.log('Fondations Vestiges : sauvegardes, migration et transitions vérifi
  assert.equal(decoded.dust,0);
  console.log('Économie Vestiges : 30 rangs, 630 premières victoires, 210 répétitions, sauvegarde vérifiés');
  }
+
+// Chantier 04 : aucun achat réel avant disponibilité des récompenses.
+import {SANCTUARY_CATALOG,sanctuaryOffer,purchaseSanctuaryReward,sanctuaryStats} from '../src/sanctuary.js';
+{
+ const p={...emptyConfrontationProgress(),vestiges:250,earned:250};
+ assert.equal(sanctuaryOffer(p,'dos-01').status,'locked');
+ assert.equal(purchaseSanctuaryReward(p,'dos-01').progress,p);
+ assert.equal(purchaseSanctuaryReward(p,'unknown').reason,'unknown');
+ const active=SANCTUARY_CATALOG.map(x=>({...x,enabled:true}));
+ assert.equal(purchaseSanctuaryReward(emptyConfrontationProgress(),'dos-01',active).reason,'funds');
+ const condition=active.map(x=>({...x,minWins:1}));
+ assert.equal(purchaseSanctuaryReward(p,'dos-01',condition).reason,'condition');
+ const acquired=purchaseSanctuaryReward(p,'dos-01',active);
+ assert.equal(acquired.ok,true);
+ assert.equal(acquired.progress.vestiges,150);
+ assert.equal(acquired.progress.spent,100);
+ assert.equal(acquired.progress.earned,250);
+ assert.equal(acquired.progress.unlocks['dos-01'],100);
+ assert.equal(p.vestiges,250);
+ assert.equal(purchaseSanctuaryReward(acquired.progress,'dos-01',active).reason,'owned');
+ assert.equal(sanctuaryStats(acquired.progress).spent,100);
+ const restored=restoreConfrontationProgress(acquired.progress);
+ assert.deepEqual(restored,acquired.progress);
+ assert.notEqual(restored.unlocks,acquired.progress.unlocks);
+ assert.throws(()=>restoreConfrontationProgress({...restored,unlocks:{'dos-01':101}}));
+ assert.throws(()=>restoreConfrontationProgress({...restored,unlocks:{unknown:1}}));
+ const state={coins:300,dust:0,wins:0,earned:0,opened:0,owned:{1:1},shiny:{},confrontations:restored};
+ assert.deepEqual((await decodeBackup(await createBackup(state,[1],webcrypto),[1],webcrypto)).state,state);
+ console.log('Sanctuaire : achats verrouillés, acquisition atomique et sauvegarde vérifiés');
+}

@@ -1,5 +1,6 @@
 import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
 import {createSaveSession,parseStoredSave} from './save-session.js';
+import {SANCTUARY_TABS,SANCTUARY_CATALOG,sanctuaryStats,sanctuaryOffer,purchaseSanctuaryReward} from './sanctuary.js';
 import {confrontationId,recordConfrontationResult,confrontationReward} from './confrontation-progress.js';
 import {createCloudSave} from './cloud-save.js';
 import {loadHistoricalState} from './historical-state.js';
@@ -822,13 +823,16 @@ function showAlchemyGrimoire(){
 // Confrontations : moteur expérimental historique, indépendant des ressources et sauvegardes.
 const allianceRoles=['Héros','Créature','Sort','Artefact'];
 let alliance={},battleRank=0,arenaBattle=null,confrontationProgress=restoredState.confrontations;
+let sanctuaryTab='rewards',sanctuaryPending=null;
+const sanctuaryIcon=()=>'<img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png?v=tablette-3" alt="">';
+const sanctuaryLink=()=>'<button class="secondary sanctuary-link" data-go="sanctuary">'+sanctuaryIcon()+'<strong>Sanctuaire des Vestiges</strong><span aria-hidden="true">›</span></button>';
 function ownedAllianceCards(){return CARDS.filter(c=>state.owned.has(c.id)&&allianceRoles.includes(c.type));}
 function selectedAlliance(){return ownedAllianceCards().filter(c=>alliance[c.type]===c.id);}
 function renderConfrontations(){
  const owned=ownedAllianceCards(),team=selectedAlliance(),valid=team.some(c=>['Héros','Créature'].includes(c.type));
  const eligible=owned.some(c=>['Héros','Créature'].includes(c.type));
  const title=heading('Confrontations',true)+'<div class="adventure-hero arena-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>Compose ton alliance</h2></div>';
- if(!eligible)return title+'<div class="panel arena-empty"><strong>Une alliance reste à former</strong><p>Découvre au moins un Héros ou une Créature dans les boosters.</p></div>'+button('Découvrir les boosters','tab:packs')+'<p class="preview-note">Gagne des Vestiges en remportant des Confrontations.</p>';
+ if(!eligible)return title+'<div class="panel arena-empty"><strong>Une alliance reste à former</strong><p>Découvre au moins un Héros ou une Créature dans les boosters.</p></div>'+button('Découvrir les boosters','tab:packs')+'<p class="preview-note">Gagne des Vestiges en remportant des Confrontations.</p>'+sanctuaryLink();
  const slots=allianceRoles.map((role,i)=>{
   const choices=owned.filter(c=>c.type===role),selected=choices.find(c=>c.id===alliance[role]);
   const st=selected?stats(selected):null;
@@ -843,7 +847,38 @@ function renderConfrontations(){
  }).join('');
  return title+'<div class="arena-team">'+slots+'</div><label class="arena-rank"><span>Adversaire</span><select id="arena-rank" class="select">'+rankOptions+'</select></label>'+
  '<p class="hint arena-summary">'+(valid?team.length+' / 4 cartes · Garde '+team.reduce((s,c)=>s+c.health,0)+' · Adversaire '+enemies[battleRank].hp:'Une carte par catégorie · Héros ou Créature obligatoire')+'</p>'+
- '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note arena-reward" data-first="'+reward.firstVictory+'" data-reward="'+reward.total+'"><img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png?v=tablette-3" alt=""><strong>+'+reward.total+' Vestiges</strong><span>'+(reward.firstVictory?'1re victoire ×3':'Déjà vaincu')+'</span></p>';
+ '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note arena-reward" data-first="'+reward.firstVictory+'" data-reward="'+reward.total+'"><img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png?v=tablette-3" alt=""><strong>+'+reward.total+' Vestiges</strong><span>'+(reward.firstVictory?'1re victoire ×3':'Déjà vaincu')+'</span></p>'+sanctuaryLink();
+}
+function renderSanctuary(){
+ const summary=sanctuaryStats(confrontationProgress);
+ const head=heading('Sanctuaire',true)+'<div class="adventure-hero sanctuary-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>Sanctuaire des Vestiges</h2></div>'+switcher(SANCTUARY_TABS,sanctuaryTab,'sanctuaryTab');
+ const categories=[['backs','Dos de cartes','Personnalisation de la collection'],['astral','Finition Astrale','Consécration des cartes possédées'],['titles','Titres','Distinctions honorifiques'],['reliquaries','Reliquaires','Récompenses arcaniques']];
+ const statusNames={unknown:'Indisponible',owned:'Obtenu',locked:'À venir',condition:'Condition non remplie',funds:'Vestiges insuffisants',available:'Obtenir'};
+ const row=item=>{const offer=sanctuaryOffer(confrontationProgress,item.id);return '<div class="sanctuary-offer panel"><span><strong>'+safe(item.name)+'</strong><small>'+item.cost+' Vestiges · tarif provisoire</small></span><button class="secondary" data-go="sanctuaryBuy:'+safe(item.id)+'" '+(offer.status==='available'?'':'disabled')+'>'+safe(statusNames[offer.status])+'</button></div>'};
+ let body='';
+ if(sanctuaryTab==='rewards')body='<div class="sanctuary-categories">'+categories.map(([id,name,desc])=>'<div class="sanctuary-category panel"><strong>'+safe(name)+'</strong><small>'+safe(desc)+'</small>'+(id==='backs'?'<button class="secondary" data-go="sanctuaryTab:backs">Consulter</button>':id==='reliquaries'?'<small>À venir</small>':'<button class="secondary" data-go="sanctuaryTab:'+id+'">Consulter</button>')+'</div>').join('')+'</div>';
+ else if(sanctuaryTab==='backs')body='<div class="sanctuary-offers">'+SANCTUARY_CATALOG.filter(i=>i.group==='backs').map(row).join('')+'</div>'+button('Retour aux récompenses','sanctuaryTab:rewards','secondary');
+ else if(sanctuaryTab==='archives')body='<div class="sanctuary-records panel">'+[['Adversaires vaincus',summary.defeated+' / 30'],['Victoires',summary.wins],['Défaites',summary.losses],['Vestiges obtenus',summary.earned],['Vestiges dépensés',summary.spent]].map(([label,value])=>'<div><span>'+safe(label)+'</span><strong>'+value+'</strong></div>').join('')+'</div>';
+ else body='<div class="panel sanctuary-empty"><strong>'+(sanctuaryTab==='astral'?'Finition Astrale':'Titres honorifiques')+'</strong><p>'+(sanctuaryTab==='astral'?'La consécration des cartes sera disponible après son intégration.':'Les distinctions du Sanctuaire seront disponibles après leur intégration.')+'</p><small>Aucune dépense possible pour le moment.</small></div>';
+ return head+'<div class="sanctuary-balance">'+sanctuaryIcon()+'<strong>'+confrontationProgress.vestiges+' Vestiges</strong></div>'+body;
+}
+function openSanctuaryPurchase(id){
+ if(state.screen!=='sanctuary'||dialog.open)return;
+ const offer=sanctuaryOffer(confrontationProgress,id);
+ if(offer.status!=='available')return;
+ sanctuaryPending=id;
+ modal('Confirmer l’acquisition','<p>'+safe(offer.item.name)+' · '+offer.item.cost+' Vestiges</p>'+button('Confirmer','sanctuaryConfirm')+button('Annuler','close','secondary'));
+}
+function confirmSanctuaryPurchase(){
+ if(state.screen!=='sanctuary'||!dialog.open||!sanctuaryPending||!dialog.querySelector('[data-go="sanctuaryConfirm"]'))return;
+ const id=sanctuaryPending;sanctuaryPending=null;
+ const result=purchaseSanctuaryReward(confrontationProgress,id);
+ if(!result.ok){dialog.close();render();return;}
+ try{
+  const snapshot={...persistentState(),confrontations:result.progress};
+  validateSaveState(snapshot,saveCardIds);saveSession.write(snapshot);
+  confrontationProgress=result.progress;dialog.close();render();
+ }catch(error){modal('Acquisition annulée','<p>'+safe(error.message)+'</p>'+button('Fermer','close','secondary'))}
 }
 function startArena(){
  if(state.tab!=='play'||state.screen!=='confrontations')return;
@@ -1004,6 +1039,7 @@ if(state.tab==='play'){
  else if(state.screen==='expeditionDetail')s=renderExpeditionDetail();
  else if(state.screen==='circuitDetail')s=renderCircuitDetail();
  else if(state.screen==='expeditions'||state.screen==='circuits')s=renderAdventure(state.screen);
+ else if(state.screen==='sanctuary')s=renderSanctuary();
  else if(state.screen==='arenaBattle')s=renderArenaBattle();
  else s=renderConfrontations();
 }
@@ -1111,7 +1147,11 @@ if(a==='journalPart'){if(journalParts.includes(v)){journalPart=v;showJournal()}r
 if(a==='journalEntry'){openJournalEntry(Number(v));return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
-if(a==='back'){if(state.screen==='arenaBattle'){arenaBattle=null;state.screen='confrontations';render();return}if(routeContext&&['runeRun','memoryRun','lockRun','excavationRun','alchemyRun'].includes(state.screen)){routeReturn();return}if(state.screen==='expeditionDetail'||state.screen==='circuitDetail'){state.screen=state.screen==='expeditionDetail'?'expeditions':'circuits';render();return}if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='back'){if(state.screen==='sanctuary'){sanctuaryPending=null;state.screen='confrontations';render();return}if(state.screen==='arenaBattle'){arenaBattle=null;state.screen='confrontations';render();return}if(routeContext&&['runeRun','memoryRun','lockRun','excavationRun','alchemyRun'].includes(state.screen)){routeReturn();return}if(state.screen==='expeditionDetail'||state.screen==='circuitDetail'){state.screen=state.screen==='expeditionDetail'?'expeditions':'circuits';render();return}if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
+if(a==='sanctuary'){if(state.tab==='play'&&state.screen==='confrontations'){sanctuaryTab='rewards';sanctuaryPending=null;state.screen='sanctuary';render()}return}
+if(a==='sanctuaryTab'){if(state.screen==='sanctuary'&&(SANCTUARY_TABS.some(([id])=>id===v)||v==='backs')){sanctuaryTab=v;sanctuaryPending=null;render()}return}
+if(a==='sanctuaryBuy'){openSanctuaryPurchase(v);return}
+if(a==='sanctuaryConfirm'){confirmSanctuaryPurchase();return}
 if(['trials','expeditions','circuits','confrontations'].includes(a)){state.screen=a;render();return}
 if(a==='trial'){state.trial=+v;state.screen='trial';render();return}
 if(a==='difficulty'){if(['initiation','aventure','maitrise'].includes(v)){state.difficulty=v;render()}return}

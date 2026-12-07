@@ -253,6 +253,15 @@ try{
   await snapshot('confrontation-resultat',w,h);await click('arenaBack');
   assert.equal(await evalPage("document.querySelector('.arena-reward').dataset.first"),arenaWon?'false':'true');
   assert.equal(await evalPage("document.querySelector('.arena-reward').dataset.reward"),arenaWon?'1':'3');
+  await click('sanctuary');await snapshot('sanctuaire-recompenses',w,h);
+  assert.equal(await evalPage("document.querySelectorAll('#stage > .tabs button').length"),4);
+  for(const tab of ['astral','titles','archives','rewards','backs']){
+   await click('sanctuaryTab:'+tab);await snapshot('sanctuaire-'+tab,w,h);
+  }
+  assert.equal(await evalPage("document.querySelectorAll('[data-go^=sanctuaryBuy]:disabled').length"),4);
+  assert.equal(await evalPage("Number(document.querySelector('#vestiges').textContent)"),arenaVestiges+(arenaWon?3:0));
+  await click('back');
+  assert.ok(await evalPage("!!document.querySelector('[data-go=arenaStart]')"));
   await click('tab:collection');await snapshot('collection',w,h);
   assert.ok(await evalPage("!document.querySelector('#stage .heading')&&[...document.querySelectorAll('#stage > .tabs button')].every(b=>{const s=getComputedStyle(b);return s.display==='flex'&&s.alignItems==='center'&&parseFloat(s.paddingTop)>parseFloat(s.paddingBottom)})"),'Collection sans titre et onglets centrés sous leurs ornements');await click('inspect:1');await snapshot('inspection',w,h);await click('inspectionBack');
   await evalPage("(()=>{const s=document.querySelector('#collection-finish');s.value='chromatic';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");

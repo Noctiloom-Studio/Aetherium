@@ -57,6 +57,10 @@ Première victoire x3 : 630 Vestiges pour les 30 premières victoires ; 210 pour
 
 Icône officielle Vestiges : tablette runique brisée en pierre sombre, bordure or et rune turquoise, validée par le concepteur le 7 décembre 2026. Remplace les modèles cristal et médaillon, pour une identité distincte et cohérente avec les Couronnes et Éclats. PNG transparent 239 × 276 px (même format que l'Éclat), version indexée optimisée pour l'échelle HUD (239 × 276 px, transparence, proportions conservées). Les tests Chromium contrôlent le chargement du PNG, les trois compteurs, leur confinement dans le bandeau, le gain de victoire et le passage au tarif normal. Trois ressources dans le HUD existant, aucun nouvel onglet global. Récompense réelle et première victoire visibles dans le sélecteur et sur le résultat ; les adversaires non jouables restent verrouillés. Les montants ne sont pas modifiés.
 
+### Chantier 04 — Socle du Sanctuaire
+
+Accès secondaire depuis Confrontations, quatre onglets, aperçu des familles de récompenses et archives résumées. Dos à 100/200/350/500 Vestiges provisoires, entrées désactivées tant que les assets et effets réels ne sont pas intégrés. Moteur d'achat testé avec catalogue de test activé : aucun débit sans disponibilité, condition, solde et confirmation ; sauvegarde atomique. Illustration de Confrontations réutilisée temporairement, aucune nouvelle illustration intégrée sans validation. Astrale, titres et reliquaires restent indisponibles jusqu'aux chantiers correspondants.
+
 ## Écrans
 
 HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; catalogue ; sélection des dos ; consécration Astrale ; titres ; archives ; confirmation d'acquisition. Préserver les illustrations et le layout existants.
@@ -65,8 +69,8 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 
 - [x] 01 Fondations et sauvegardes (recette GitHub Actions réussie, run 47891976357)
 - [x] 02 Économie (recette GitHub Actions réussie, run 47893787403)
-- [ ] 03 Interface Vestiges (implémentée, recette en attente)
-- [ ] 04 Sanctuaire
+- [x] 03 Interface Vestiges (icône et rendu validés par le concepteur sur dev ; CI finale à confirmer)
+- [ ] 04 Sanctuaire (structure et acquisitions implémentées ; illustration originale à valider, recette en attente)
 - [ ] 05 Dos
 - [ ] 06 Astrale
 - [ ] 07 Titres et reliquaires
