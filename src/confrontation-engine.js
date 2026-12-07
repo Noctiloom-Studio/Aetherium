@@ -23,6 +23,16 @@ const tiers = [
   ] },
 ];
 
+const openingPatterns = [
+  ['garde', 'attaque', 'garde'],
+  ['attaque', 'garde', 'charge', 'garde'],
+];
+const masteryPatterns = [
+  ['riposte', 'charge', 'garde', 'siphon'],
+  ['garde', 'riposte', 'attaque', 'riposte'],
+  ['riposte', 'garde', 'charge', 'riposte'],
+];
+
 const patterns = [
   ['attaque', 'garde', 'attaque'],
   ['attaque', 'charge', 'garde'],
@@ -39,8 +49,11 @@ const patterns = [
 export const enemies = tiers.flatMap(({ label, playable, hp, hpStep, attack, attackStep, names }, tier) =>
   names.map((name, rank) => ({
     name, difficulty: label, power: powerRanks[rank], playable,
-    hp: hp + rank * hpStep, attack: Math.round(attack + rank * attackStep),
-    pattern: patterns[(rank + tier * 3) % patterns.length],
+    hp: tier === 0 && rank < 2 ? 8 + rank : hp + rank * hpStep,
+    attack: tier === 0 && rank < 2 ? 1 : Math.round(attack + rank * attackStep),
+    pattern: tier === 0 && rank < 2 ? openingPatterns[rank]
+      : tier === 2 && rank >= 7 ? masteryPatterns[rank - 7]
+      : patterns[(rank + tier * 3) % patterns.length],
     enrages: rank === powerRanks.length - 1,
   }))
 );
@@ -69,7 +82,7 @@ export function createBattle(team, rank = 0) {
 
 export function intent(battle) {
   const pattern = battle.enemy.enrages && battle.enemyHp * 2 <= battle.enemy.hp
-    ? ['charge', 'siphon', 'attaque']
+    ? (battle.enemy.difficulty === 'Maîtrise' ? ['charge', 'riposte', 'siphon'] : ['charge', 'siphon', 'attaque'])
     : battle.enemy.pattern;
   return pattern[(battle.turn - 1) % pattern.length];
 }
@@ -77,10 +90,11 @@ export function intent(battle) {
 export function turnOutcome(battle, action) {
   const move = intent(battle);
   const damage = action === 'spell' ? battle.spell
-    : action === 'attack' ? (move === 'garde' ? Math.max(1, Math.floor(battle.attack / 2)) : battle.attack)
+    : action === 'attack' ? (move === 'riposte' ? 0 : move === 'garde' ? Math.max(1, Math.floor(battle.attack / 2)) : battle.attack)
     : 0;
   let incoming = { attaque: battle.enemy.attack, charge: Math.ceil(battle.enemy.attack * 1.6),
-    siphon: Math.ceil(battle.enemy.attack / 2), garde: 0 }[move];
+    siphon: Math.ceil(battle.enemy.attack / 2), garde: 0,
+    riposte: action === 'attack' ? Math.ceil(battle.enemy.attack * 1.5) : 0 }[move];
   const guarding = action === 'guard';
   if (guarding) incoming = Math.floor(incoming / 4);
   const drain = move === 'siphon' && !guarding;

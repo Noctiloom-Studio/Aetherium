@@ -857,7 +857,7 @@ function arenaMeter(label,value,max){
 }
 function renderArenaBattle(){
  const b=arenaBattle;if(!b)return renderConfrontations();
- const active=b.status==='active',intention={attaque:'Attaque imminente',charge:'Attaque renforcée imminente',garde:'Garde adverse : Éclat réduit, Flux efficace',siphon:'Siphon imminent : la Garde bloque le vol de Flux'}[intent(b)];
+ const active=b.status==='active',intention={attaque:'Attaque imminente',charge:'Attaque renforcée imminente',garde:'Garde adverse : Éclat réduit, Flux efficace',siphon:'Siphon imminent : la Garde bloque le vol de Flux',riposte:'Riposte préparée : Éclat sera bloqué et contré, Flux passe'}[intent(b)];
  const actions=[['attack','Éclat'],['spell','Flux'],['guard','Garde']].map(([id,label])=>{
   if(id==='spell'&&b.energy<2)return [id,label,'Nécessite 2 Flux'];
   const outcome=turnOutcome(b,id);

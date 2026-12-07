@@ -29,3 +29,26 @@ assert.equal(battle.status,'win');assert.equal(playTurn(battle,'attack'),battle)
 const weak=createBattle([{type:'Héros',attack:1,health:1}],20);
 assert.equal(playTurn(weak,'attack').status,'loss');
 console.log('Contrats des Confrontations vérifiés');
+
+const starter=[{type:'Héros',attack:3,health:5}];
+const advanced=[
+ {type:'Héros',attack:32,health:30}, {type:'Créature',attack:33,health:31},
+ {type:'Sort',attack:35,health:32}, {type:'Artefact',attack:31,health:29},
+];
+function playSequence(team,rank,actions){
+ let battle=createBattle(team,rank);
+ for(const action of actions)battle=playTurn(battle,action);
+ return battle;
+}
+for(const rank of [0,1]){
+ assert.equal(playSequence(starter,rank,Array(8).fill('attack')).status,'win');
+}
+for(const rank of [27,28,29]){
+ assert.equal(playSequence(advanced,rank,Array(24).fill('attack')).status,'loss');
+}
+const counter=createBattle(advanced,27);
+assert.equal(intent(counter),'riposte');
+assert.equal(turnOutcome(counter,'attack').damage,0);
+assert.ok(turnOutcome(counter,'attack').incoming>0);
+assert.equal(turnOutcome(counter,'spell').incoming,0);
+assert.equal(turnOutcome(counter,'spell').damage,counter.spell);
