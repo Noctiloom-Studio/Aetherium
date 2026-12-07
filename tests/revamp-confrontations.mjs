@@ -11,6 +11,27 @@ for(let tier=0;tier<4;tier++){
  assert.equal(new Set(roster.map(enemy=>enemy.pattern.join())).size,10);
 }
 assert.ok(enemies.every((enemy,index)=>index===0||!enemy.playable||enemy.hp>enemies[index-1].hp));
+// v1.01 — identité stratégique : 30 cycles individuels et prévisions fiables.
+const playableEnemies=enemies.filter(enemy=>enemy.playable);
+assert.equal(new Set(playableEnemies.map(enemy=>enemy.pattern.join())).size,30);
+const knownMoves=new Set(['attaque','charge','garde','siphon','riposte']);
+for(const [rank,enemy] of playableEnemies.entries()){
+ assert.ok(enemy.pattern.length>=3&&enemy.pattern.length<=5);
+ assert.ok(enemy.pattern.every(move=>knownMoves.has(move)));
+ assert.ok(enemy.pattern.includes('attaque')||enemy.pattern.includes('charge'));
+ const battle=createBattle([hero,spell],rank);
+ for(let turn=0;turn<enemy.pattern.length*2;turn++){
+  assert.equal(intent(battle,turn),enemy.pattern[turn%enemy.pattern.length]);
+ }
+}
+// Identités lisibles : pression, défense, siphon et riposte.
+const cycleCount=(rank,move)=>enemies[rank].pattern.filter(value=>value===move).length;
+assert.ok(cycleCount(5,'garde')>=3);
+assert.ok(cycleCount(11,'charge')>=2);
+assert.ok(cycleCount(16,'siphon')>=2);
+assert.ok(cycleCount(18,'riposte')>=2);
+assert.ok(cycleCount(23,'siphon')>=3);
+assert.ok(cycleCount(29,'riposte')>=2);
 assert.throws(()=>createBattle([hero],30));
 const siphon={...createBattle([hero,spell],2),turn:3,attack:10};
 assert.equal(intent(siphon),'siphon');
