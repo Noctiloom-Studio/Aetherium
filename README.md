@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>Chroniques des Arcanes</strong><br>
-  <strong>Sortie officielle 1.0 · 7 décembre 2026</strong>
+  <strong>Version 1.01 · Saison I</strong><br>
+  Sortie officielle initiale : 7 décembre 2026
 </p>
 <p align="center"><em>Chaque carte est une histoire. Chaque découverte, un fragment de légende.</em></p>
 
@@ -94,6 +95,7 @@ Les règles de chaque épreuve sont accessibles depuis sa fiche. Explore le Code
 
 - **Les finitions** — certaines cartes existent en versions Calligraphique, Chromatique ou Holographique. Les effets se découvrent en jeu.
 - **Les Expéditions** — depuis les Épreuves, des parcours en plusieurs étapes, pour aller plus loin dans les Marches.
+- **Les Confrontations** — compose une alliance avec tes cartes et affronte des adversaires aux comportements variés. La version 1.01 améliore l'équilibrage, les protections et les phases de combat, ainsi que la lisibilité des intentions adverses. Aucune carte n'est perdue lors d'une défaite.
 - **Les Chroniques** — succès, titres honorifiques et fragments de l'histoire, qui se révèlent selon ta progression.
 - **L'Atelier** — plusieurs façons de transformer tes Éclats en nouvelles possibilités.
 
