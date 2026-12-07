@@ -1,0 +1,65 @@
+# Aetherium v1.02 — Le Sanctuaire des Vestiges
+
+Feuille de route validée le 7 décembre 2026. Dernière grande mise à jour mécanique prévue de la saison I. Développement sur dev, publication sur main uniquement après recette et accord. La v1.01 reste le socle des Confrontations.
+
+## Architecture et contraintes
+
+- Couronnes : Épreuves et boosters ; Éclats : doublons et Forge ; Vestiges : Confrontations et Sanctuaire.
+- Vestiges persistants entre saisons, non expirants, gratuits, jamais achetés en argent réel.
+- Aucun avantage statistique lié aux récompenses cosmétiques ; pas de contournement des conditions secrètes de découverte.
+- HUD compact à trois ressources ; navigation basse inchangée. Sanctuaire accessible depuis Confrontations, quatre onglets : Récompenses, Astrale, Titres, Archives.
+- Pixel art HD arcanique, minuit #171326, violet #38264F, améthyste #9670C5, or #D4B477, ivoire #EFE4CD. Assets originaux soumis à validation avant intégration. Portrait sans défilement, mobile/tablette/PC, aucune déformation.
+- Aucun aperçu d'une finition non possédée. Dos officiel conservé par défaut. Sauvegardes historiques, export/import, restauration, profil Noctiloom conservés. Isolation des préversions.
+- Pas de spoiler dans les communications publiques ; aucun changement non nécessaire des autres modes.
+
+## Chantiers et critères de sortie
+
+| N° | Chantier | Livrables | Validation |
+|---|---|---|---|
+| 01 | Fondations et sauvegardes | Solde initial zéro, historique par identifiant stable de saison et adversaire, migration, validation stricte, sauvegarde locale et portable, synchronisation | Anciennes parties préservées, données nouvelles persistantes, victoire comptée une seule fois |
+| 02 | Économie | Récompenses 30 rangs, bonus première victoire, attribution unique, aucun gain sur défaite/abandon | Tests des gains, aucune duplication par rendu/rechargement |
+| 03 | UI Vestiges | Icône originale, HUD, récompense et première victoire sur sélection, gain en résultat | Recette portrait sans débordement |
+| 04 | Sanctuaire | Panneau illustré, navigation interne quatre onglets, catalogue extensible, confirmation et conditions | Achats atomiques, refus solde insuffisant |
+| 05 | Dos | Quatre modèles exclusifs, choix du dos actif, Codex et boosters | Dos d'origine par défaut, acquisition persistante |
+| 06 | Astrale | Effet céleste original, consécration d'une carte possédée, inventaire et Codex | Aucun bonus statistique, aucun aperçu non possédé, sauvegarde cohérente |
+| 07 | Titres et reliquaires | Titres de profil, récompenses des collections accessibles, conditions | Aucun contournement de progression secrète |
+| 08 | Archives | Victoires/défaites, records, progression par difficulté, Vestiges gagnés/dépensés, succès | Cohérence des compteurs et intégration profil |
+| 09 | Économie finale | Simulations gains/heure et temps d'acquisition, comparaison rangs, anti-farming, ajustement tarifs | Progression gratifiante sans grind excessif |
+| 10 | Recette et release | Tests unitaires, Chromium, anciennes sauvegardes, nettoyage, README sans spoiler, publication après accord | Tous les contrôles requis verts |
+
+## Grille économique provisoire (à simuler avant activation)
+
+| Rang | Initiation | Aventure | Maîtrise |
+|---|---:|---:|---:|
+| I | 1 | 3 | 7 |
+| II | 1 | 3 | 8 |
+| III | 1 | 4 | 9 |
+| IV | 2 | 4 | 10 |
+| V | 2 | 5 | 11 |
+| VI | 2 | 5 | 12 |
+| VII | 3 | 6 | 13 |
+| VIII | 3 | 6 | 14 |
+| IX | 3 | 7 | 15 |
+| X | 5 | 15 | 30 |
+| Total | 23 | 58 | 129 |
+
+Première victoire x3 : 630 Vestiges pour les 30 premières victoires ; 210 pour une série répétée. Défaite/abandon : zéro. Catalogue proposé : dos 100–500, reliquaires 50–200, titres 150–600, Astrale 1 000 Vestiges. Tous les coûts et rendements restent provisoires ; aucun achat ne modifie les statistiques.
+
+## Écrans
+
+HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; catalogue ; sélection des dos ; consécration Astrale ; titres ; archives ; confirmation d'acquisition. Préserver les illustrations et le layout existants.
+
+## Suivi
+
+- [ ] 01 Fondations et sauvegardes (en cours)
+- [ ] 02 Économie
+- [ ] 03 Interface Vestiges
+- [ ] 04 Sanctuaire
+- [ ] 05 Dos
+- [ ] 06 Astrale
+- [ ] 07 Titres et reliquaires
+- [ ] 08 Archives
+- [ ] 09 Équilibrage
+- [ ] 10 Recette et release
+
+Le plan décrit des cibles, pas des fonctionnalités déjà publiées. Aucun asset ni tarif définitif n'est validé par ce fichier.
