@@ -208,3 +208,63 @@ for(const [i,ids] of teams.entries()){
 }
 assert.equal(enemyShield(createBattle(advanced,26)),'attack');
 assert.equal(enemyShield(createBattle(advanced,26),1),null);
+
+// v1.02 chantier 01 — conservation des sauvegardes et suivi des combats.
+
+import {emptyConfrontationProgress,restoreConfrontationProgress,confrontationId,recordConfrontationResult} from '../src/confrontation-progress.js';
+import {GAME_SAVE_KEY,validateSaveState,createBackup,decodeBackup,installImportedSave,restorePreviousSave} from '../src/save-backup.js';
+import {parseStoredSave,createSaveSession} from '../src/save-session.js';
+import {isPristine,stateHash} from '../src/cloud-save.js';
+import {webcrypto} from 'node:crypto';
+{
+
+const oldSave={coins:300,dust:0,wins:0,earned:0,opened:0,owned:{1:1},shiny:{}};
+const ids=[1,2,72];
+const blank=emptyConfrontationProgress();
+assert.deepEqual(restoreConfrontationProgress(undefined),blank);
+assert.deepEqual(blank,{vestiges:0,earned:0,spent:0,opponents:{}});
+assert.equal(new Set(Array.from({length:30},(_,i)=>confrontationId(i))).size,30);
+assert.throws(()=>confrontationId(30));
+assert.throws(()=>confrontationId(-1));
+const id=confrontationId(0);
+const first=recordConfrontationResult(blank,id,'active','win');
+assert.equal(first.opponents[id].wins,1);
+assert.deepEqual(blank.opponents,{});
+assert.equal(recordConfrontationResult(first,id,'win','win'),first);
+assert.equal(recordConfrontationResult(first,id,'active','active'),first);
+assert.equal(recordConfrontationResult(first,id,'active','abandon'),first);
+const defeated=recordConfrontationResult(first,id,'active','loss');
+assert.deepEqual(defeated.opponents[id],{wins:1,losses:1});
+assert.equal(defeated.vestiges,0);
+const newSave={...oldSave,confrontations:defeated};
+assert.deepEqual(parseStoredSave(JSON.stringify(oldSave),ids),oldSave);
+assert.deepEqual(parseStoredSave(JSON.stringify(newSave),ids),newSave);
+assert.equal(validateSaveState(newSave,ids).vestiges,0);
+assert.throws(()=>validateSaveState({...oldSave,confrontations:{...blank,vestiges:2}},ids));
+assert.throws(()=>validateSaveState({...oldSave,confrontations:{...blank,vestiges:-1,earned:-1}},ids));
+assert.throws(()=>validateSaveState({...oldSave,confrontations:{...blank,opponents:{unknown:{wins:1,losses:0}}}},ids));
+assert.throws(()=>validateSaveState({...oldSave,confrontations:{...blank,opponents:{[id]:{wins:0,losses:0}}}},ids));
+assert.throws(()=>restoreConfrontationProgress(null));
+const cloned=restoreConfrontationProgress(defeated);
+cloned.opponents[id].wins=3;
+assert.equal(defeated.opponents[id].wins,1);
+assert.equal(isPristine({...oldSave,owned:{},confrontations:blank}),true);
+assert.equal(isPristine({...oldSave,owned:{},confrontations:defeated}),false);
+const map=new Map([[GAME_SAVE_KEY,JSON.stringify(oldSave)]]);
+const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+const save=createSaveSession(()=>storage,ids);
+save.write(newSave);
+assert.deepEqual(JSON.parse(storage.getItem(GAME_SAVE_KEY)),newSave);
+installImportedSave(storage,oldSave);
+assert.deepEqual(JSON.parse(storage.getItem(GAME_SAVE_KEY)),oldSave);
+restorePreviousSave(storage);
+assert.deepEqual(JSON.parse(storage.getItem(GAME_SAVE_KEY)),newSave);
+
+const exported=await createBackup(newSave,ids,webcrypto);
+assert.deepEqual((await decodeBackup(exported,ids,webcrypto)).state,newSave);
+const legacyExport=await createBackup(oldSave,ids,webcrypto);
+assert.deepEqual((await decodeBackup(legacyExport,ids,webcrypto)).state,oldSave);
+assert.equal(await stateHash(oldSave,webcrypto),await stateHash({...oldSave,confrontations:blank},webcrypto));
+assert.notEqual(await stateHash(oldSave,webcrypto),await stateHash(newSave,webcrypto));
+console.log('Fondations Vestiges : sauvegardes, migration et transitions vérifiées');
+}
