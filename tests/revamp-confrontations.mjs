@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {CARDS} from '../src/collection-data.js';
-import {enemies,stats,createBattle,enemyShield,intent,playTurn,turnOutcome} from '../src/confrontation-engine.js';
+import {enemies,stats,createBattle,enemyPhase,enemyShield,intent,playTurn,turnOutcome} from '../src/confrontation-engine.js';
 const hero={type:'Héros',attack:20,health:25},spell={type:'Sort',attack:12,health:12};
 assert.equal(enemies.length,40);
 assert.equal(new Set(enemies.map(enemy=>enemy.name)).size,40);
@@ -126,7 +126,7 @@ const masteryMiddle=createBattle(advanced,24);
 assert.equal(intent(masteryMiddle),'charge');
 assert.equal(intent(masteryMiddle,1),'attaque');
 assert.equal(intent(masteryMiddle,2),'attaque');
-const beforeShift={...sovereign,turn:2,enemyHp:Math.floor(sovereign.enemy.hp/2)+1};
+const beforeShift={...sovereign,turn:2,enemyHp:Math.floor(sovereign.enemy.hp*0.7)+1};
 assert.equal(intent(beforeShift,1),'charge');
 assert.equal(turnOutcome(beforeShift,'spell').changesShield,true);
 assert.equal(turnOutcome(beforeShift,'guard').changesShield,false);
@@ -135,3 +135,62 @@ assert.equal(afterShift.phaseStart,afterShift.turn);
 assert.equal(intent(afterShift),'riposte');
 assert.equal(intent(afterShift,1),'charge');
 assert.equal(enemyShield(afterShift),'spell');
+
+// v1.01 chantier 02 — protections et transitions génériques.
+const threshold=(battle,percent)=>Math.floor(battle.enemy.hp*percent/100);
+for(const [rank,enemy] of enemies.entries()){
+ assert.equal(enemy.phases[0].at,100);
+ for(let i=1;i<enemy.phases.length;i++){
+  assert.ok(enemy.phases[i].at>0&&enemy.phases[i].at<enemy.phases[i-1].at);
+  if(!enemy.playable)continue;
+  const base=createBattle(advanced,rank);
+  const edge=threshold(base,enemy.phases[i].at);
+  assert.equal(enemyPhase({...base,enemyHp:edge+1}).index,i-1);
+  assert.equal(enemyPhase({...base,enemyHp:edge}).index,i);
+ }
+}
+for(const rank of [12,20]){
+ const b=createBattle(advanced,rank);
+ assert.equal(enemyShield(b),'attack');
+ const open={...b,breach:true};
+ assert.ok(turnOutcome(open,'attack').damage>=turnOutcome(b,'attack').damage);
+}
+const mirage=createBattle(advanced,13);
+assert.equal(enemyShield(mirage),'attack');
+assert.equal(enemyShield(mirage,1),'spell');
+const mirrorGuard=turnOutcome(mirage,'guard');
+assert.equal(mirrorGuard.changesShield,true);
+assert.equal(mirrorGuard.changesPhase,false);
+assert.equal(enemyShield(playTurn(mirage,'guard')),'spell');
+assert.equal(enemyShield(createBattle(advanced,25)),'spell');
+const nextFracture={...sovereign,turn:5,phaseStart:3,enemyHp:threshold(sovereign,30)+1,attack:10};
+assert.equal(enemyPhase(nextFracture).index,1);
+const fracturePreview=turnOutcome(nextFracture,'attack');
+assert.equal(fracturePreview.changesPhase,true);
+assert.equal(fracturePreview.nextPhase,'Fracture');
+assert.equal(fracturePreview.nextIntent,'charge');
+const fracture=playTurn(nextFracture,'attack');
+assert.equal(fracture.phaseStart,fracture.turn);
+assert.equal(enemyPhase(fracture).index,2);
+assert.equal(enemyShield(fracture),null);
+assert.equal(turnOutcome(fracture,'attack').incoming,76);
+assert.ok(fracture.log.includes('Fracture'));
+const skipped=playTurn({...sovereign,spell:sovereign.enemy.hp-threshold(sovereign,30)},'spell');
+assert.equal(enemyPhase(skipped).index,2);
+assert.equal(skipped.phaseStart,skipped.turn);
+const lethal=turnOutcome({...sovereign,spell:sovereign.enemy.hp},'spell');
+assert.equal(lethal.changesPhase,false);
+assert.equal(lethal.incoming,0);
+for(let rank=0;rank<30;rank++){
+ let b=createBattle(advanced,rank);
+ for(let turn=0;turn<30&&b.status==='active';turn++){
+  const action=b.energy>=2?'spell':'attack';
+  const outcome=turnOutcome(b,action),next=playTurn(b,action);
+  assert.equal(next.enemyHp,Math.max(0,b.enemyHp-outcome.damage));
+  assert.equal(next.hp,Math.max(0,b.hp-outcome.incoming));
+  assert.equal(next.energy,outcome.energy);
+  if(next.status==='active')assert.equal(intent(next),outcome.nextIntent);
+  b=next;
+ }
+}
+console.log('Protections et phases vérifiées');
