@@ -1,5 +1,6 @@
 import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
 import {createSaveSession,parseStoredSave} from './save-session.js';
+import {confrontationId,recordConfrontationResult} from './confrontation-progress.js';
 import {createCloudSave} from './cloud-save.js';
 import {loadHistoricalState} from './historical-state.js';
 import {recordRecentFind} from './living-archives.js';
@@ -820,7 +821,7 @@ function showAlchemyGrimoire(){
 }
 // Confrontations : moteur expérimental historique, indépendant des ressources et sauvegardes.
 const allianceRoles=['Héros','Créature','Sort','Artefact'];
-let alliance={},battleRank=0,arenaBattle=null;
+let alliance={},battleRank=0,arenaBattle=null,confrontationProgress=restoredState.confrontations;
 function ownedAllianceCards(){return CARDS.filter(c=>state.owned.has(c.id)&&allianceRoles.includes(c.type));}
 function selectedAlliance(){return ownedAllianceCards().filter(c=>alliance[c.type]===c.id);}
 function renderConfrontations(){
@@ -850,7 +851,10 @@ function startArena(){
 }
 function arenaTurn(action){
  if(state.screen!=='arenaBattle'||!arenaBattle)return;
- arenaBattle=playTurn(arenaBattle,action);render();
+ const before=arenaBattle.status;
+ arenaBattle=playTurn(arenaBattle,action);
+ confrontationProgress=recordConfrontationResult(confrontationProgress,confrontationId(battleRank),before,arenaBattle.status);
+ render();
 }
 function arenaSymbol(kind){
  const paths={attaque:'M4 20 17 7m-2-3 5 5 1-6-6 1M3 15l6 6M2 22l4-4',charge:'m13 2-9 12h7l-1 8 10-13h-7z',garde:'M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z',siphon:'M12 3v18m-5-5 5 5 5-5M4 8h16',riposte:'M19 11a7 7 0 1 0-7 8m2-13 5 5 3-5',spell:'m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z',breach:'m13 2-7 10h6l-2 10 8-13h-6z'};
@@ -897,7 +901,7 @@ function persistentState(){
  return {coins:state.coins,dust:state.dust,wins:sessionWins,earned:sessionEarned,opened:state.opened,
   owned:sessionInventory.owned,shiny:sessionInventory.shiny,finishCounts:sessionInventory.finishCounts,
   goalId:forgeGoal,difficulty:state.difficulty,trialStats,trialRecords,collectionMilestones:milestoneClaims,
-  recentFinds,alchemyKnown,titleId:equippedTitle,expedition:expeditionState};
+  recentFinds,alchemyKnown,titleId:equippedTitle,expedition:expeditionState,confrontations:confrontationProgress};
 }
 let saveNotice='',backupBusy=false,backupPending=null;
 function showSaveWarning(message=''){
@@ -924,7 +928,7 @@ function cloudBlock(){
  return '<h3 class="cloud-heading">Compte Noctiloom</h3><p id="cloud-status" role="status">'+safe(cloudStatusText(info))+'</p>'+button('Sauvegarder maintenant','cloudSend','secondary')+button('Reprendre la partie du compte','cloudCheck','secondary')+button('Se déconnecter','cloudLogout','secondary')+'<p class="preview-note">La déconnexion retire ton profil Noctiloom de cet appareil ; ta partie y reste.</p>';
 }
 function cloudMessage(message){const el=$('#cloud-status');if(el)el.textContent=message;}
-function cloudLine(label,s){return '<p><strong>'+label+'</strong><br>'+s.cards+' cartes · '+s.chromatic+' Chromatiques · '+s.crowns+' Couronnes · '+s.shards+' Éclats · '+s.opened+' boosters'+(s.date?'<br>Enregistrée le '+safe(new Date(s.date).toLocaleString('fr-FR')):'')+'</p>'}
+function cloudLine(label,s){return '<p><strong>'+label+'</strong><br>'+s.cards+' cartes · '+s.chromatic+' Chromatiques · '+s.crowns+' Couronnes · '+s.shards+' Éclats · '+(s.vestiges??0)+' Vestiges · '+s.opened+' boosters'+(s.date?'<br>Enregistrée le '+safe(new Date(s.date).toLocaleString('fr-FR')):'')+'</p>'}
 function showCloudChoice(){
  const p=cloud?.info.pending;if(!p)return;
  if(p.kind==='upload-first')return modal('Relier ta partie au compte','<p>Ton compte ne contient pas encore de partie Aetherium.</p>'+cloudLine('Cette partie',p.local)+'<p id="cloud-status" role="status"></p>'+button('Envoyer ma partie au compte','cloudKeep')+button('Plus tard','cloudLater','secondary'));
@@ -958,7 +962,7 @@ async function prepareBackup(file){
   if(file.size>MAX_BACKUP_SIZE)throw Error('Fichier trop volumineux (maximum : 1 Mo).');
   const parsed=await decodeBackup(await file.text(),saveCardIds);
   backupPending=parsed;
-  modal('Confirmer l’import','<p>'+safe(new Date(parsed.createdAt).toLocaleString('fr-FR'))+'</p><p>'+parsed.stats.cards+' cartes · '+parsed.stats.chromatic+' Chromatiques</p><p>'+parsed.stats.crowns+' Couronnes · '+parsed.stats.shards+' Éclats · '+parsed.stats.opened+' boosters</p><p>Remplacer la progression locale ? La sauvegarde actuelle sera conservée pour annuler cet import.</p><p id="backup-status" role="status"></p>'+button('Confirmer le remplacement','backupConfirm')+button('Annuler','backupOpen','secondary'));
+  modal('Confirmer l’import','<p>'+safe(new Date(parsed.createdAt).toLocaleString('fr-FR'))+'</p><p>'+parsed.stats.cards+' cartes · '+parsed.stats.chromatic+' Chromatiques</p><p>'+parsed.stats.crowns+' Couronnes · '+parsed.stats.shards+' Éclats · '+(parsed.stats.vestiges??0)+' Vestiges · '+parsed.stats.opened+' boosters</p><p>Remplacer la progression locale ? La sauvegarde actuelle sera conservée pour annuler cet import.</p><p id="backup-status" role="status"></p>'+button('Confirmer le remplacement','backupConfirm')+button('Annuler','backupOpen','secondary'));
  }catch(error){backupMessage(error.message)}finally{backupBusy=false}
 }
 function confirmBackup(){
