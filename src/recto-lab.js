@@ -72,7 +72,7 @@ export function createCardFront({card,finish='normal',artwork}){
     element('span','recto-lab-type',card.type)
   );
   const stats=element('div','recto-lab-stats');
-  const flux=Math.max(1,Math.round((card.attack+card.health)/4));
+  const flux=card.flux??Math.max(1,Math.round((card.attack+card.health)/4));
   for(const [key,label,num] of [
     ['eclat','Éclat',card.attack],['garde','Garde',card.health],['flux','Flux',flux]
   ]){

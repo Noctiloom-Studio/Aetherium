@@ -64,7 +64,7 @@ export const enemies = tiers.flatMap(({ label, playable, hp, hpStep, attack, att
 );
 
 export function stats(card) {
-  return { attack: card.attack, health: card.health, flux: Math.max(1, Math.round((card.attack + card.health) / 4)) };
+  return { attack: card.attack, health: card.health, flux: card.flux ?? Math.max(1, Math.round((card.attack + card.health) / 4)) };
 }
 
 export function createBattle(team, rank = 0) {

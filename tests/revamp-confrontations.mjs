@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {enemies,createBattle,enemyShield,intent,playTurn,turnOutcome} from '../src/confrontation-engine.js';
+import {CARDS} from '../src/collection-data.js';
+import {enemies,stats,createBattle,enemyShield,intent,playTurn,turnOutcome} from '../src/confrontation-engine.js';
 const hero={type:'Héros',attack:20,health:25},spell={type:'Sort',attack:12,health:12};
 assert.equal(enemies.length,40);
 assert.equal(new Set(enemies.map(enemy=>enemy.name)).size,40);
@@ -68,3 +69,20 @@ assert.equal(enemyShield(phase),'spell');
 assert.equal(turnOutcome(phase,'spell').damage,Math.floor(phase.spell/2));
 assert.equal(turnOutcome({...phase,breach:true},'spell').damage,Math.floor(phase.spell*1.5));
 assert.equal(playTurn({...createBattle(advanced,1),turn:3},'guard').breach,false);
+
+const pilotCards = CARDS.filter(card => card.flux !== undefined);
+assert.equal(pilotCards.length,12);
+for(const type of ['Héros','Créature','Sort','Artefact']){
+ const examples=pilotCards.filter(card=>card.type===type);
+ assert.equal(examples.length,3);
+ assert.ok(examples.every(card=>card.rarity==='rare'&&stats(card).flux===card.flux));
+}
+const teams=[[13,18,17,42],[37,41,40,66],[16,63,64,39]];
+const profiles=teams.map(ids=>{
+ const battle=createBattle(ids.map(id=>CARDS.find(card=>card.id===id)));
+ return [battle.attack,battle.maxHealth,battle.spell];
+});
+for(let i=0;i<profiles.length;i++){
+ assert.equal(profiles[i][i],Math.max(...profiles.map(profile=>profile[i])));
+}
+assert.equal(stats(CARDS.find(card=>card.id===1)).flux,2);

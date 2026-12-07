@@ -37,7 +37,23 @@ export function buildPublishedCatalog(seasons,groups){
   }
   return Object.freeze(cards);
 }
-export const CARDS=buildPublishedCatalog(SEASONS,CARD_GROUPS);
+// Saison 1 : douze cartes rares aux profils Éclat, Garde ou Flux.
+const pilotStats = {
+  // Héros
+  13: [29, 19, 8], 37: [21, 29, 10], 16: [21, 21, 17],
+  // Créatures
+  18: [30, 20, 9], 41: [22, 31, 10], 63: [23, 22, 17],
+  // Sorts
+  17: [25, 16, 21], 40: [25, 29, 13], 64: [25, 24, 17],
+  // Artefacts
+  42: [30, 20, 10], 66: [22, 31, 10], 39: [21, 22, 17],
+};
+export const CARDS = Object.freeze(buildPublishedCatalog(SEASONS, CARD_GROUPS).map(card => {
+  const values = pilotStats[card.id];
+  if (!values) return card;
+  const [attack, health, flux] = values;
+  return Object.freeze({ ...card, attack, health, flux });
+}));
 export const CARD_BY_ID=new Map(CARDS.map(card=>[card.id,card]));
 
 // Published collections are the only source of booster pools. Keep the
