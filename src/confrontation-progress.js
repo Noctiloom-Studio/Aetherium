@@ -5,6 +5,13 @@ const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const counter=x=>Number.isSafeInteger(x)&&x>=0&&x<=LIMIT;
 const allowed=(x,keys)=>record(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const seasonOneIds=new Set(['initiation','aventure','maitrise'].flatMap(d=>Array.from({length:10},(_,i)=>'marches-de-verre/'+d+'/'+(i+1))));
+// Grille provisoire de saison I : ordre identique aux identifiants stables.
+const rewardById=new Map([...seasonOneIds].map((id,i)=>[id,[
+ 1,1,1,2,2,2,3,3,3,5,
+ 3,3,4,4,5,5,6,6,7,15,
+ 7,8,9,10,11,12,13,14,15,30
+][i]]));
+export const FIRST_VICTORY_MULTIPLIER=3;
 export const emptyConfrontationProgress=()=>({vestiges:0,earned:0,spent:0,opponents:{}});
 export function validateConfrontationProgress(p){
  if(!allowed(p,['vestiges','earned','spent','opponents'])||!['vestiges','earned','spent'].every(k=>counter(p[k]))||p.earned-p.spent!==p.vestiges||!record(p.opponents))throw Error('Progression des Confrontations invalide.');
@@ -22,6 +29,16 @@ export function confrontationId(rank){
  if(!Number.isInteger(rank)||rank<0||rank>=30)throw Error('Adversaire indisponible.');
  return 'marches-de-verre/'+['initiation','aventure','maitrise'][Math.floor(rank/10)]+'/'+(rank%10+1);
 }
+// Lecture pure, utilisable sur la sélection adverse et le résultat.
+// Aucun changement d'état tant qu'une victoire n'est pas confirmée.
+export function confrontationReward(progress,id){
+ validateConfrontationProgress(progress);
+ const base=rewardById.get(id);
+ if(base===undefined)throw Error('Adversaire inconnu.');
+ const firstVictory=!(progress.opponents[id]?.wins);
+ const total=Math.min(base*(firstVictory?FIRST_VICTORY_MULTIPLIER:1),LIMIT-progress.earned);
+ return {base,firstVictory,total,bonus:Math.max(0,total-base)};
+}
 // Une transition active -> résultat définitif seulement. Le moteur de combat
 // conserve l'état terminal : les clics répétés et les abandons n'ajoutent rien.
 export function recordConfrontationResult(progress,id,before,after){
@@ -31,5 +48,8 @@ export function recordConfrontationResult(progress,id,before,after){
  const previous=progress.opponents[id]??{wins:0,losses:0};
  const key=after==='win'?'wins':'losses';
  if(previous[key]===LIMIT)return progress;
- return {...progress,opponents:{...progress.opponents,[id]:{...previous,[key]:previous[key]+1}}};
+ const reward=after==='win'?confrontationReward(progress,id).total:0;
+ // Historique et monnaie sont mis à jour dans le même instantané de sauvegarde.
+ return {...progress,vestiges:progress.vestiges+reward,earned:progress.earned+reward,
+  opponents:{...progress.opponents,[id]:{...previous,[key]:previous[key]+1}}};
 }
