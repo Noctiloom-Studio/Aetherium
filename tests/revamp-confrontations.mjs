@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {enemies,createBattle,intent,playTurn,turnOutcome} from '../src/confrontation-engine.js';
+import {enemies,createBattle,enemyShield,intent,playTurn,turnOutcome} from '../src/confrontation-engine.js';
 const hero={type:'Héros',attack:20,health:25},spell={type:'Sort',attack:12,health:12};
 assert.equal(enemies.length,40);
 assert.equal(new Set(enemies.map(enemy=>enemy.name)).size,40);
@@ -9,7 +9,7 @@ for(let tier=0;tier<4;tier++){
  assert.deepEqual(roster.map(enemy=>enemy.power),['I','II','III','IV','V','VI','VII','VIII','IX','X']);
  assert.equal(new Set(roster.map(enemy=>enemy.pattern.join())).size,10);
 }
-assert.ok(enemies.every((enemy,index)=>index===0||enemy.hp>enemies[index-1].hp));
+assert.ok(enemies.every((enemy,index)=>index===0||!enemy.playable||enemy.hp>enemies[index-1].hp));
 assert.throws(()=>createBattle([hero],30));
 const siphon={...createBattle([hero,spell],2),turn:3};
 assert.equal(intent(siphon),'siphon');
@@ -52,3 +52,19 @@ assert.equal(turnOutcome(counter,'attack').damage,0);
 assert.ok(turnOutcome(counter,'attack').incoming>0);
 assert.equal(turnOutcome(counter,'spell').incoming,0);
 assert.equal(turnOutcome(counter,'spell').damage,counter.spell);
+
+const sovereign=createBattle(advanced,29);
+assert.equal(enemyShield(sovereign),'attack');
+const opened=playTurn(sovereign,'spell');
+assert.equal(opened.breach,true);
+assert.equal(turnOutcome(opened,'attack').damage,Math.floor(Math.floor(opened.attack/2)*1.5));
+assert.equal(turnOutcome({...opened,breach:false},'attack').damage,Math.floor(opened.attack/4));
+assert.equal(playTurn(opened,'attack').breach,false);
+const charge={...sovereign,turn:3};
+assert.equal(intent(charge),'charge');
+assert.equal(playTurn(charge,'guard').breach,true);
+const phase={...charge,enemyHp:Math.floor(sovereign.enemy.hp/2)};
+assert.equal(enemyShield(phase),'spell');
+assert.equal(turnOutcome(phase,'spell').damage,Math.floor(phase.spell/2));
+assert.equal(turnOutcome({...phase,breach:true},'spell').damage,Math.floor(phase.spell*1.5));
+assert.equal(playTurn({...createBattle(advanced,1),turn:3},'guard').breach,false);
