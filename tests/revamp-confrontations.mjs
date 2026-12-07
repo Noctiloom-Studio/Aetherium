@@ -12,7 +12,7 @@ for(let tier=0;tier<4;tier++){
 }
 assert.ok(enemies.every((enemy,index)=>index===0||!enemy.playable||enemy.hp>enemies[index-1].hp));
 assert.throws(()=>createBattle([hero],30));
-const siphon={...createBattle([hero,spell],2),turn:3};
+const siphon={...createBattle([hero,spell],2),turn:3,attack:10};
 assert.equal(intent(siphon),'siphon');
 assert.equal(turnOutcome(siphon,'attack').energy,3);
 assert.equal(playTurn(siphon,'guard').energy,5);
@@ -70,13 +70,23 @@ assert.equal(turnOutcome(phase,'spell').damage,Math.floor(phase.spell/2));
 assert.equal(turnOutcome({...phase,breach:true},'spell').damage,Math.floor(phase.spell*1.5));
 assert.equal(playTurn({...createBattle(advanced,1),turn:3},'guard').breach,false);
 
-const pilotCards = CARDS.filter(card => card.flux !== undefined);
-assert.equal(pilotCards.length,12);
-for(const type of ['Héros','Créature','Sort','Artefact']){
- const examples=pilotCards.filter(card=>card.type===type);
- assert.equal(examples.length,3);
- assert.ok(examples.every(card=>card.rarity==='rare'&&stats(card).flux===card.flux));
+assert.equal(CARDS.length,72);
+const effectiveStats = card => [
+ card.type==='Sort'?0:card.type==='Artefact'?Math.ceil(card.attack/3):card.attack,
+ card.health, card.flux,
+];
+for(const card of CARDS){
+ assert.ok([card.attack,card.health,card.flux].every(value=>Number.isInteger(value)&&value>0));
+ assert.equal(stats(card).flux,card.flux);
+ const values=effectiveStats(card);
+ const dominated=CARDS.some(other=>{
+  if(other.id===card.id||other.type!==card.type||other.rarity!==card.rarity)return false;
+  const rival=effectiveStats(other);
+  return rival.every((value,index)=>value>=values[index])&&rival.some((value,index)=>value>values[index]);
+ });
+ assert.equal(dominated,false,'Carte dominée à rareté égale : '+card.id);
 }
+assert.ok(enemies.every((enemy,index)=>index===0||enemy.hp>enemies[index-1].hp));
 const teams=[[13,18,17,42],[37,41,40,66],[16,63,64,39]];
 const profiles=teams.map(ids=>{
  const battle=createBattle(ids.map(id=>CARDS.find(card=>card.id===id)));

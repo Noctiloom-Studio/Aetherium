@@ -1,26 +1,34 @@
 export const powerRanks = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
 const tiers = [
-  { label: 'Initiation', playable: true, hp: 16, hpStep: 5, attack: 2, attackStep: 0.6, names: [
+  { label: 'Initiation', playable: true, names: [
     'Éclat errant', 'Veilleur fêlé', 'Lucioles de silice', 'Traqueur des arches',
     'Sentinelle de verre', 'Porte-bouclier de quartz', 'Mante des vitraux',
     'Gardien du seuil', 'Chevalier des tessons', 'Vigile du premier pont',
   ] },
-  { label: 'Aventure', playable: true, hp: 68, hpStep: 9, attack: 8, attackStep: 1.15, names: [
+  { label: 'Aventure', playable: true, names: [
     'Rôdeur des corniches', 'Harponneur de cristal', 'Gardien des reflets',
     'Sculptrice de mirages', 'Chimère des passerelles', 'Templier de l’iris',
     'Siphonneur de prismes', 'Chasseur du défilé', 'Dueliste des galeries', 'Surveillante du grand vitrail',
   ] },
-  { label: 'Maîtrise', playable: true, hp: 152, hpStep: 14, attack: 19, attackStep: 1.65, names: [
+  { label: 'Maîtrise', playable: true, names: [
     'Colosse prismatique', 'Hydre de la faille', 'Juge des miroirs', 'Archiviste du vide',
     'Cavalier des fractures', 'Sibylle du quartz noir', 'Léviathan de silice',
     'Gardienne de l’écliptique', 'Héraut de la réfraction', 'Souverain des Marches',
   ] },
-  { label: 'Ascension', playable: false, hp: 285, hpStep: 22, attack: 35, attackStep: 2.5, names: [
+  { label: 'Ascension', playable: false, names: [
     'Arpenteur de l’horizon', 'Vigie de l’Anneau', 'Miroir sans visage', 'Écho du zénith',
     'Oracle du vide clair', 'Dragon de l’aube brisée', 'Sentinelle de l’antipode',
     'Sculpteur de constellations', 'Monarque du ciel creux', 'Cœur de la voûte',
   ] },
+];
+
+// Garde et attaque par rang, dans l’ordre des adversaires de chaque difficulté.
+const enemyScores = [
+  [[8,1], [9,1], [19,3], [26,4], [31,5], [38,6], [47,7], [54,8], [61,9], [63,8]],
+  [[78,10], [88,11], [96,12], [105,13], [115,15], [128,16], [137,17], [147,18], [160,20], [177,23]],
+  [[188,20], [197,22], [210,25], [228,25], [241,25], [269,29], [293,33], [312,35], [338,37], [397,41]],
+  [[410,39], [426,40], [442,41], [459,43], [477,45], [496,46], [517,48], [539,49], [563,51], [590,53]],
 ];
 
 const openingPatterns = [
@@ -50,16 +58,17 @@ const patterns = [
   ['attaque', 'garde', 'charge', 'siphon'],
 ];
 
-export const enemies = tiers.flatMap(({ label, playable, hp, hpStep, attack, attackStep, names }, tier) =>
+export const enemies = tiers.flatMap(({ label, playable, names }, tier) =>
   names.map((name, rank) => {
     const changingShield = tier === 2 && rank === powerRanks.length - 1;
     const isAdventureFinal = tier === 1 && rank === 9;
     const isMasteryMidpoint = tier === 2 && rank === 4;
+    const [hp, attack] = enemyScores[tier][rank];
     return {
       name, difficulty: label, power: powerRanks[rank], playable,
-      hp: tier === 0 && rank < 2 ? 8 + rank : hp + rank * hpStep + (changingShield ? 105 : 0),
-      attack: tier === 0 && rank < 2 ? 1 : Math.round(attack + rank * attackStep) + (changingShield ? 5 : isMasteryMidpoint || isAdventureFinal ? 4 : 0),
-      pattern: isAdventureFinal ? adventureFinal
+      hp, attack,
+      pattern: tier === 1 && rank === 0 ? ['garde', 'attaque', 'garde', 'siphon']
+        : isAdventureFinal ? adventureFinal
         : isMasteryMidpoint ? masteryMidpoint
         : tier === 0 && rank < 2 ? openingPatterns[rank]
         : tier === 2 && rank >= 7 ? masteryPatterns[rank - 7]

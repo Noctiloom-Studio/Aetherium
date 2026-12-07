@@ -1,21 +1,21 @@
 /* AETHERIUM — Published collections. The Origines data and RNG remain intact.
    New Reflets cards are sourced from the approved, fully illustrated catalogue. */
-import {CARDS as ORIGINES_CARDS,drawPackFromPool} from './data.js?v=booster-variety-1';
+import {CARDS as ORIGINES_CARDS,drawPackFromPool,seasonOneCardStats} from './data.js?v=booster-variety-1';
 import {REFLETS_BRISES_DRAFT} from './reflets-brises-catalog.js';
 import {AU_DELA_DU_VERRE_DRAFT} from './au-dela-du-verre-catalog.js';
 import {SEASONS} from './seasons.js?v=seasons-09';
 
-export const REFLETS_CARDS=Object.freeze(REFLETS_BRISES_DRAFT.map((card,i)=>Object.freeze({
+export const REFLETS_CARDS=Object.freeze(REFLETS_BRISES_DRAFT.map(card=>Object.freeze({
   id:card.id,name:card.name,type:card.type,rarity:card.rarity,lore:card.lore,
-  attack:3+Math.floor(i*1.4),health:5+Math.floor(i*1.2),
+  ...seasonOneCardStats(card.id),
   series:'Les Reflets brisés'
 })));
 // The finale contains 23 pack cards and one story-only Signature (ID 72).
 // Keep the full 24-card Codex visible, but explicitly exclude the Signature
 // from the RNG pool, crafting and general booster purchases.
-export const AU_DELA_CARDS=Object.freeze(AU_DELA_DU_VERRE_DRAFT.map((card,i)=>Object.freeze({
+export const AU_DELA_CARDS=Object.freeze(AU_DELA_DU_VERRE_DRAFT.map(card=>Object.freeze({
   id:card.id,name:card.name,type:card.type,rarity:card.rarity,lore:card.lore,
-  attack:3+Math.floor(i*1.4),health:5+Math.floor(i*1.2),
+  ...seasonOneCardStats(card.id),
   series:'Au-delà du Verre',signature:card.signature,
   boosterEligible:card.boosterEligible
 })));
@@ -37,23 +37,7 @@ export function buildPublishedCatalog(seasons,groups){
   }
   return Object.freeze(cards);
 }
-// Saison 1 : douze cartes rares aux profils Éclat, Garde ou Flux.
-const pilotStats = {
-  // Héros
-  13: [29, 19, 8], 37: [21, 29, 10], 16: [21, 21, 17],
-  // Créatures
-  18: [30, 20, 9], 41: [22, 31, 10], 63: [23, 22, 17],
-  // Sorts
-  17: [25, 16, 21], 40: [25, 29, 13], 64: [25, 24, 17],
-  // Artefacts
-  42: [30, 20, 10], 66: [22, 31, 10], 39: [21, 22, 17],
-};
-export const CARDS = Object.freeze(buildPublishedCatalog(SEASONS, CARD_GROUPS).map(card => {
-  const values = pilotStats[card.id];
-  if (!values) return card;
-  const [attack, health, flux] = values;
-  return Object.freeze({ ...card, attack, health, flux });
-}));
+export const CARDS=buildPublishedCatalog(SEASONS,CARD_GROUPS);
 export const CARD_BY_ID=new Map(CARDS.map(card=>[card.id,card]));
 
 // Published collections are the only source of booster pools. Keep the

@@ -25,7 +25,40 @@ const definitions=[
 ['Vyrath, Fléau Céleste','Créature','legendary','Un dragon dont le rugissement ébranle les étoiles.'],
 ['Dernière Étoile','Sort','legendary','La lumière interdite à tous les dieux.']
 ];
-export const CARDS=definitions.map(([name,type,rarity,lore],i)=>({id:i+1,name,type,rarity,lore,attack:3+Math.floor(i*1.4),health:5+Math.floor(i*1.2),series:'Origines'}));
+// Éclat, Garde, Flux par identifiant de carte de la Saison 1.
+const seasonOneStats = [
+  // Cartes 1 à 24
+  [3,8,2], [5,4,4], [5,9,2], [7,8,4],
+  [8,9,4], [8,5,4], [10,12,14], [11,19,7],
+  [13,13,12], [18,12,8], [14,14,12], [13,21,6],
+  [29,19,8], [27,23,14], [25,26,13], [21,21,17],
+  [25,16,21], [30,20,9], [31,22,25], [31,29,17],
+  [33,27,19], [38,27,20], [40,31,16], [36,25,30],
+  // Cartes 25 à 48
+  [12,5,4], [7,5,2], [6,6,6], [7,6,6],
+  [6,12,3], [9,6,2], [17,12,8], [10,23,5],
+  [12,16,13], [14,20,8], [13,15,12], [17,11,8],
+  [21,29,10], [25,20,16], [21,22,17], [25,29,13],
+  [22,31,10], [30,20,10], [27,38,13], [31,30,21],
+  [24,29,24], [27,42,18], [29,45,16], [36,36,24],
+  // Cartes 49 à 72
+  [4,7,3], [4,12,3], [6,8,7], [7,10,3],
+  [5,7,6], [9,7,6], [15,11,13], [11,18,11],
+  [15,20,7], [14,16,11], [15,13,11], [12,21,6],
+  [25,24,12], [24,27,12], [23,22,17], [25,24,17],
+  [25,26,15], [22,31,10], [24,30,24], [25,38,16],
+  [31,35,18], [30,32,27], [32,33,26], [39,34,21],
+];
+
+export function seasonOneCardStats(id) {
+  const [attack, health, flux] = seasonOneStats[id - 1];
+  return { attack, health, flux };
+}
+
+export const CARDS = definitions.map(([name,type,rarity,lore],index) => {
+  const id = index + 1;
+  return { id,name,type,rarity,lore,...seasonOneCardStats(id),series:'Origines' };
+});
 export const PACK_PRICE=100;
 export const CHROMATIC_RATE=0.03;
 export const HOLOGRAPHIC_RATE=0.02;
