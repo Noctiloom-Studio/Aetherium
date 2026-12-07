@@ -31,21 +31,51 @@ const enemyScores = [
   [[410,39], [426,40], [442,41], [459,43], [477,45], [496,46], [517,48], [539,49], [563,51], [590,53]],
 ];
 
-const openingPatterns = [
-  ['garde', 'attaque', 'garde'],
-  ['attaque', 'garde', 'charge', 'garde'],
-];
-const masteryPatterns = [
-  ['riposte', 'charge', 'garde', 'siphon'],
-  ['garde', 'riposte', 'attaque', 'riposte'],
-  ['riposte', 'garde', 'charge', 'riposte'],
+// Saison 1 : cycles individuels, dans l’ordre exact des rangs.
+// Les protections et phases propres à chaque adversaire seront traitées séparément.
+const seasonOnePatterns = [
+  [ // Initiation
+    ['garde', 'attaque', 'garde'], // Éclat errant
+    ['attaque', 'garde', 'charge', 'garde'], // Veilleur fêlé
+    ['attaque', 'attaque', 'siphon'], // Lucioles de silice
+    ['charge', 'attaque', 'garde'], // Traqueur des arches
+    ['garde', 'garde', 'attaque'], // Sentinelle de verre
+    ['garde', 'garde', 'charge', 'garde', 'attaque'], // Porte-bouclier de quartz
+    ['siphon', 'attaque', 'siphon', 'garde'], // Mante des vitraux
+    ['garde', 'attaque', 'charge', 'attaque'], // Gardien du seuil
+    ['attaque', 'riposte', 'garde', 'attaque'], // Chevalier des tessons
+    ['attaque', 'garde', 'attaque', 'charge'], // Vigile du premier pont
+  ],
+  [ // Aventure
+    ['garde', 'attaque', 'garde', 'siphon'], // Rôdeur des corniches
+    ['charge', 'attaque', 'charge', 'garde'], // Harponneur de cristal
+    ['garde', 'garde', 'attaque', 'riposte'], // Gardien des reflets
+    ['garde', 'attaque', 'riposte', 'siphon'], // Sculptrice de mirages
+    ['attaque', 'charge', 'siphon', 'attaque'], // Chimère des passerelles
+    ['garde', 'riposte', 'garde', 'charge'], // Templier de l’iris
+    ['siphon', 'siphon', 'attaque', 'garde'], // Siphonneur de prismes
+    ['attaque', 'attaque', 'charge', 'attaque', 'garde'], // Chasseur du défilé
+    ['riposte', 'attaque', 'riposte', 'charge'], // Duelliste des galeries
+    ['garde', 'riposte', 'siphon', 'charge'], // Surveillante du grand vitrail
+  ],
+  [ // Maîtrise
+    ['attaque', 'garde', 'garde', 'riposte', 'charge'], // Colosse prismatique
+    ['attaque', 'charge', 'attaque', 'charge', 'siphon'], // Hydre de la faille
+    ['riposte', 'garde', 'riposte', 'attaque'], // Juge des miroirs
+    ['siphon', 'attaque', 'siphon', 'riposte', 'siphon'], // Archiviste du vide
+    ['charge', 'attaque', 'attaque', 'siphon'], // Cavalier des fractures
+    ['siphon', 'garde', 'siphon', 'charge', 'riposte'], // Sibylle du quartz noir
+    ['garde', 'charge', 'attaque', 'garde', 'charge'], // Léviathan de silice
+    ['riposte', 'charge', 'garde', 'siphon'], // Gardienne de l’écliptique
+    ['garde', 'riposte', 'attaque', 'riposte'], // Héraut de la réfraction
+    ['riposte', 'garde', 'charge', 'riposte'], // Souverain des Marches
+  ],
 ];
 
-const adventureFinal = ['garde', 'riposte', 'siphon', 'charge'];
-const masteryMidpoint = ['charge', 'attaque', 'attaque', 'siphon'];
 const sovereignFinal = ['riposte', 'charge', 'siphon'];
 
-const patterns = [
+// Ascension : comportement historique conservé, difficulté indisponible.
+const ascensionPatterns = [
   ['attaque', 'garde', 'attaque'],
   ['attaque', 'charge', 'garde'],
   ['garde', 'attaque', 'siphon'],
@@ -61,18 +91,11 @@ const patterns = [
 export const enemies = tiers.flatMap(({ label, playable, names }, tier) =>
   names.map((name, rank) => {
     const changingShield = tier === 2 && rank === powerRanks.length - 1;
-    const isAdventureFinal = tier === 1 && rank === 9;
-    const isMasteryMidpoint = tier === 2 && rank === 4;
     const [hp, attack] = enemyScores[tier][rank];
     return {
       name, difficulty: label, power: powerRanks[rank], playable,
       hp, attack,
-      pattern: tier === 1 && rank === 0 ? ['garde', 'attaque', 'garde', 'siphon']
-        : isAdventureFinal ? adventureFinal
-        : isMasteryMidpoint ? masteryMidpoint
-        : tier === 0 && rank < 2 ? openingPatterns[rank]
-        : tier === 2 && rank >= 7 ? masteryPatterns[rank - 7]
-        : patterns[(rank + tier * 3) % patterns.length],
+      pattern: tier < 3 ? seasonOnePatterns[tier][rank] : ascensionPatterns[(rank + tier * 3) % ascensionPatterns.length],
       usesBreach: playable && tier > 0,
       changingShield,
       enrages: rank === powerRanks.length - 1,
