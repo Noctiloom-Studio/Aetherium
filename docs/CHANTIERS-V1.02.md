@@ -103,3 +103,7 @@ Cadre exact du prototype validé, recto Full Art à partir des illustrations du 
 ### Chantier 06 — recette renforcée
 
 Rituel d'acquisition (élévation, anneau et révélation puis éveil), signature sonore originale liée aux réglages existants, quatre manifestations distinctes et réduction des animations. Contrôle Chromium dédié de la consécration et du plein écran à quatre résolutions, et des 72 illustrations (dimensions, source HD, ratio, textes, statistiques) ; audit JSON joint aux captures de CI. Cadrage centré par défaut, Dragon de Cristal à 58 % conformément à la démo ; contrôle artistique individuel à confirmer sur les captures. Aucun aperçu avant possession. Coût provisoire maintenu. Recette CI à confirmer.
+
+### Correctif graphique — orbite Aethérique
+
+Retour de recette joueur : une ellipse SVG non remplie explicitement adoptait le remplissage noir par défaut et occultait l'illustration. Remplissage transparent explicite, protection CSS ciblée et contrôles Chromium des trajectoires sur les 72 rectos, avec capture après l'éveil complet. Cadre, illustration, statistiques et autres finitions inchangés.

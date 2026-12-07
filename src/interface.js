@@ -1,5 +1,5 @@
 import {AETHERIC_COST,aethericOffer,consecrateAetheric} from './aetheric.js';
-import {createAethericFront} from './aetheric-front.js';
+import {createAethericFront} from './aetheric-front.js?v=3';
 import {seedDevSandbox} from './dev-sandbox.js';
 import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,DEV_SANDBOX,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
 import {createSaveSession,parseStoredSave} from './save-session.js';

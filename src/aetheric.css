@@ -63,3 +63,7 @@
 @keyframes ae-reveal-frame{0%,25%{opacity:0}100%{opacity:1}}
 @keyframes ae-altar{0%{opacity:.1;transform:scale(.6) rotate(-20deg)}50%{opacity:1}100%{opacity:0;transform:scale(1.18) rotate(25deg)}}
 @media(prefers-reduced-motion:reduce){.ae-ritual,.ae-card *{animation:none!important;transition:none!important}.ae-awake .ae-family,.ae-awake .ae-artifact path{opacity:.6}}
+
+/* Les trajectoires sont des traits lumineux, jamais des surfaces opaques. */
+:is(#stage,#dialog) .ae-card .ae-orbit ellipse { fill:none !important; }
+:is(#stage,#dialog) .ae-card :is(.ae-sigil,.ae-constellation,.ae-family) :is(ellipse,circle,path) { fill:none; }
