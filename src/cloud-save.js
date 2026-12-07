@@ -14,13 +14,16 @@ function stable(value){
   return JSON.stringify(value);
 }
 export async function stateHash(state,cryptoApi=globalThis.crypto){
-  const bytes=new TextEncoder().encode(stable(state));
+  // A migrated empty progress block is equivalent to an old save without it.
+  const p=state?.confrontations;
+  const canonical=p&&p.vestiges===0&&p.earned===0&&p.spent===0&&Object.keys(p.opponents).length===0?Object.fromEntries(Object.entries(state).filter(([k])=>k!=='confrontations')):state;
+  const bytes=new TextEncoder().encode(stable(canonical));
   const digest=await cryptoApi.subtle.digest('SHA-256',bytes);
   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
 }
 // Une partie « vierge » : aucune victoire, aucun booster ouvert, aucune carte.
 export function isPristine(state){
-  return !state||(!state.wins&&!state.opened&&!state.earned&&Object.keys(state.owned||{}).length===0);
+  return !state||(!state.wins&&!state.opened&&!state.earned&&!state.confrontations?.earned&&!Object.keys(state.confrontations?.opponents||{}).length&&Object.keys(state.owned||{}).length===0);
 }
 
 /* Décision pure, testée à part. Renvoie l'une de ces actions :
@@ -56,7 +59,7 @@ export function createCloudSave({compte,storage,getState,cardIds,createBackup,de
     lastSent=stable(state);info.last=res.maj;info.pending=null;held=false;
     return res;
   }
-  const summary=async(state,date)=>({cards:Object.keys(state.owned).length,chromatic:Object.keys(state.shiny||{}).length,crowns:state.coins,shards:state.dust,opened:state.opened,date});
+  const summary=async(state,date)=>({cards:Object.keys(state.owned).length,chromatic:Object.keys(state.shiny||{}).length,crowns:state.coins,shards:state.dust,opened:state.opened,vestiges:state.confrontations?.vestiges??0,date});
   async function check(){
     if(busy)return info;
     if(!connected()){clearTimeout(timer);info.pending=null;set('off');return info}
