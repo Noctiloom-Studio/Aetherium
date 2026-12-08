@@ -88,8 +88,8 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 - [x] 06 Aethérique (validation concepteur et recette 47932270395)
 - [x] 07 Titres et reliquaires (recette validée par le concepteur ; CI 48007275662 verte)
 - [x] 08 Archives (recette GitHub Actions réussie, run 48012733163)
-- [ ] 09 Équilibrage (implémenté, CI 48016879238 verte ; validation concepteur à confirmer)
-- [ ] 10 Illustrations des adversaires (cadrage officiel ; production non commencée)
+- [x] 09 Équilibrage (CI 48016879238 verte ; validé par le concepteur le 8 décembre 2026)
+- [ ] 10 Illustrations des adversaires (DA et 30 fiches proposées ; validation artistique avant pilotes)
 - [ ] 11 Recette et release globale
 
 Le plan décrit des cibles, pas des fonctionnalités déjà publiées. Aucun asset ni tarif définitif n'est validé par ce fichier.
@@ -199,3 +199,59 @@ Utiliser un registre d'assets indexé par identifiant d'adversaire et une strat�
 - [ ] Tests de non-régression des combats, récompenses et sauvegardes ; CI dev verte ; validation explicite du concepteur.
 
 **Livrables :** référentiel des 30 fiches, trois pilotes inclus dans les séries finales, trente illustrations optimisées, registre des assets, intégration et tests, rapport de recette. Le chantier 11 reste responsable du nettoyage global, retrait du sandbox, validation finale de l'ensemble v1.01/v1.02 et publication sur main uniquement après accord. Aucun asset ni code de jeu n'est modifié par la présente fiche.
+
+
+### Chantier 10.1–10.3 — Proposition de charte et fiches individuelles (8 décembre 2026)
+
+**Audit de l'existant :** les 30 noms, rangs et cycles ci-dessous ont été extraits et vérifiés contre `src/confrontation-engine.js`, sans modifier le moteur. Identifiants conformes à `src/confrontation-progress.js`. Les galeries de cartes utilisent du WebP HD et des miniatures 350 × 525 (2:3), et le panneau d'arène actuel est un SVG générique 640 × 224. Le panneau de sélection peut descendre à 42 px et celui de combat à 48 px sur petits écrans. Ne pas recadrer brutalement un portrait 2:3 sur ce bandeau panoramique.
+
+**Charte proposée :** source portrait 2:3, export HD cible 1024 × 1536 WebP et miniature 350 × 525 ; budget indicatif par paire 350 Ko + 70 Ko (12,6 Mo maximum pour les 30 paires à ces cibles, à ajuster sans sacrifier les pixels). Ces dimensions et poids sont des choix de conception à valider sur les pilotes, non des mesures des fichiers existants. Pixels nets, clusters et ombres travaillés, pas de filtre pixel uniforme appliqué à une peinture lisse. Décor cohérent, perspective et lumière dirigées, silhouette lisible à 64 px ; palette par palier sans uniformiser tous les sujets. Aucun cadre, texte ni symbole d'interface incrusté. Sujet et attribut distinctif au centre, marges de sécurité de 10 %. Pour les bandeaux étroits, intégrer le portrait en proportion conservée avec décor d'arène réutilisé et texte dans une zone séparée ; possibilité d'un aperçu plein écran à valider, aucun nouvel écran obligatoire. Charger la miniature de l'adversaire courant seulement (préchargement limité des voisins si utile) et le HD à l'inspection ; pas de chargement initial des 30 HD. Référence artistique : illustrations du catalogue Origines, Reflets brisés, Au-delà du Verre ; le contrôle des pixels et de la composition par comparaison visuelle reste à faire lors des pilotes. Ne pas associer visuellement un adversaire à une carte précise au point de les confondre. Les propositions de matières, décors et apparences ne constituent pas de nouveaux événements canoniques.
+
+**Références de fichiers proposées :** `assets/confrontations/marches-de-verre/{palier}-{rang-deux-chiffres}.webp` et variante `-thumb.webp`. Registre explicite par identifiant stable, sans dépendance au nom affiché. Aucune création d'asset ni modification de l'interface à cette étape. Les fiches ci-dessous sont soumises à validation avant génération ; les cycles et phases sont des faits du moteur, les autres colonnes des concepts visuels proposés.
+
+#### Initiation
+
+| Adversaire | ID stable | Silhouette / archétype | Palette, matière et décor | Signe distinctif | Cadrage | Cycle réel |
+|---|---|---|---|---|---|---|
+| I · Éclat errant | `marches-de-verre/initiation/1` | Petit cristal autonome, trois lamelles tournant autour d’un noyau | Verre pâle, aqua et ivoire ; sentier de galets | Lamelles rapprochées en coquille protectrice | Plan rapproché, silhouette flottante | garde → attaque → garde |
+| II · Veilleur fêlé | `marches-de-verre/initiation/2` | Automate de guet mince, visage de pierre fissuré | Gris perle, cuivre patiné, lueur ambre ; niche de garde | Fissure verticale, bras replié puis prêt à charger | Mi-corps en trois quarts | attaque → garde → charge → garde |
+| III · Lucioles de silice | `marches-de-verre/initiation/3` | Essaim en spirale autour d’une luciole centrale | Silice dorée, vert menthe ; herbes cristallines | Courant de particules convergeant vers le noyau, siphon | Plan large de l’essaim | attaque → attaque → siphon |
+| IV · Traqueur des arches | `marches-de-verre/initiation/4` | Quadrupède de pierre et de verre, pattes longues | Ardoise, turquoise, poussière sable ; arcade ruinée | Silhouette basse prête à bondir | Trois quarts latéral | charge → attaque → garde |
+| V · Sentinelle de verre | `marches-de-verre/initiation/5` | Gardien trapu, plaques transparentes superposées | Cyan clair, argent, gris bleu ; mur de verre | Deux avant-bras formant rempart | Mi-corps frontal | garde → garde → attaque |
+| VI · Porte-bouclier de quartz | `marches-de-verre/initiation/6` | Protecteur massif muni d’un bouclier de quartz brut | Quartz laiteux, cuivre, lilas ; escalier taillé | Bouclier asymétrique en pointe, posture d’ancrage | Trois quarts avec bouclier entier | garde → garde → charge → garde → attaque |
+| VII · Mante des vitraux | `marches-de-verre/initiation/7` | Insecte élancé aux ailes multicolores et pattes faucilles | Émeraude, rubis, ambre ; chapelle ouverte | Faisceaux attirés vers ses antennes | Plan en pied, ailes repliées | siphon → attaque → siphon → garde |
+| VIII · Gardien du seuil | `marches-de-verre/initiation/8` | Statue humanoïde articulée autour d’un linteau runique | Grès clair, bleu opale, or mat ; porte isolée | Épaule de pierre et main tendue devant le passage | Mi-corps avec linteau | garde → attaque → charge → attaque |
+| IX · Chevalier des tessons | `marches-de-verre/initiation/9` | Duelliste en armure de fragments superposés | Acier bleuté, rouge sombre, nacre ; cour pavée | Lame oblique de verre et posture de riposte | Mi-corps dynamique | attaque → riposte → garde → attaque |
+| X · Vigile du premier pont | `marches-de-verre/initiation/10` | Grand gardien de passerelle, cape minérale et lance | Or pâle, turquoise intense, pierre blanche ; premier pont suspendu | Lance et halo de garde, fissures annonçant Assaut | Plan héroïque en légère contre-plongée | attaque → garde → attaque → charge ; phases Initiale / Assaut |
+
+#### Aventure
+
+| Adversaire | ID stable | Silhouette / archétype | Palette, matière et décor | Signe distinctif | Cadrage | Cycle réel |
+|---|---|---|---|---|---|---|
+| I · Rôdeur des corniches | `marches-de-verre/aventure/1` | Prédateur félin à crête de verre et longue queue | Indigo, jade, argent ; corniche au-dessus du vide | Queue recourbée captant un filament lumineux | Trois quarts latéral | garde → attaque → garde → siphon |
+| II · Harponneur de cristal | `marches-de-verre/aventure/2` | Humanoïde élancé portant un long harpon facetté | Bleu glacier, cuivre, mauve ; quais minéraux | Harpon tendu et tension lumineuse du bras | Mi-corps diagonal | charge → attaque → charge → garde |
+| III · Gardien des reflets | `marches-de-verre/aventure/3` | Automate à bouclier-miroir concave | Argent, cyan, violet ; galerie de miroirs | Reflet dévié sur un grand disque protecteur | Frontal avec disque entier | garde → garde → attaque → riposte |
+| IV · Sculptrice de mirages | `marches-de-verre/aventure/4` | Magicienne aux mains entourées de facettes flottantes | Rose opale, turquoise, violet ; atelier de lumière | Deux formes de protection complémentaires, silhouette sans double identique | Mi-corps, mains visibles | garde → attaque → riposte → siphon |
+| V · Chimère des passerelles | `marches-de-verre/aventure/5` | Créature composite quadrupède, ailes de verre courtes et cornes | Grenat, ambre, bleu pétrole ; passerelles fracturées | Crête lumineuse et corps tendu annonçant Frénésie | Plan large trois quarts | attaque → charge → siphon → attaque ; phases Initiale / Frénésie |
+| VI · Templier de l’iris | `marches-de-verre/aventure/6` | Chevalier cérémoniel à visière irisée et grand pavois | Or antique, violet, bleu roi ; nef prismatique | Rosace optique au centre du pavois, posture de contre | Mi-corps vertical | garde → riposte → garde → charge |
+| VII · Siphonneur de prismes | `marches-de-verre/aventure/7` | Entité suspendue faite de prismes reliés à un noyau creux | Violet profond, magenta, cyan ; chambre réfractive | Courants convergents nettement distincts d'un essaim | Plan rapproché du noyau | siphon → siphon → attaque → garde |
+| VIII · Chasseur du défilé | `marches-de-verre/aventure/8` | Créature bipède élancée à armure naturelle et griffes | Ocre, bleu sombre, orange ; ravin de verre | Silhouette de course, épaules projetées vers l’avant | Plan en pied dynamique | attaque → attaque → charge → attaque → garde |
+| IX · Dueliste des galeries | `marches-de-verre/aventure/9` | Escrimeur masqué au manteau de plaques fines | Ivoire, bordeaux, argent ; galerie étroite | Rapière cristalline et main libre en contre-garde | Mi-corps de profil trois quarts | riposte → attaque → riposte → charge |
+| X · Surveillante du grand vitrail | `marches-de-verre/aventure/10` | Gardienne monumentale entourée d’une rosace brisée | Bleu royal, grenat, or ; nef du grand vitrail | Grande aile de vitrail asymétrique, fissures annonçant la seconde phase | Mi-corps majestueux et rosace | garde → riposte → siphon → charge ; phases Initiale / Vitrail brisé |
+
+#### Maîtrise
+
+| Adversaire | ID stable | Silhouette / archétype | Palette, matière et décor | Signe distinctif | Cadrage | Cycle réel |
+|---|---|---|---|---|---|---|
+| I · Colosse prismatique | `marches-de-verre/maitrise/1` | Golem colossal de blocs facettés imbriqués | Ardoise, blanc prismatique, violet ; carrière suspendue | Plaques épaisses et poings en rempart physique | Plan large en contre-plongée | attaque → garde → garde → riposte → charge |
+| II · Hydre de la faille | `marches-de-verre/maitrise/2` | Créature serpentine à trois têtes visibles et corps ancré | Obsidienne, rouge corail, bleu froid ; faille lumineuse | Trois cous en mouvement et fissures de Frénésie | Plan large, têtes regroupées | attaque → charge → attaque → charge → siphon ; phases Initiale / Frénésie |
+| III · Juge des miroirs | `marches-de-verre/maitrise/3` | Figure judiciaire masquée, robe minérale et lames-miroirs | Ivoire froid, noir, argent ; salle de jugement | Deux miroirs disposés comme une balance visuelle | Mi-corps symétrique | attaque → riposte → charge → attaque |
+| IV · Archiviste du vide | `marches-de-verre/maitrise/4` | Silhouette encapuchonnée, feuillets de verre en orbite | Encre, bleu nuit, cyan ; archive sans horizon | Pages absorbant leur propre lumière, siphon récurrent | Mi-corps, mains et pages visibles | siphon → attaque → siphon → riposte → siphon |
+| V · Cavalier des fractures | `marches-de-verre/maitrise/5` | Cavalier d’armure brisée sur monture minérale | Fer sombre, turquoise, rouge braise ; chaussée fendue | Monture cabrée et lance de fracture | Plan large diagonal | charge → attaque → attaque → siphon |
+| VI · Sibylle du quartz noir | `marches-de-verre/maitrise/6` | Oracle aux yeux voilés et quartz noirs en suspension | Noir quartz, améthyste, argent ; sanctuaire obscur | Couronne de pointes formant protection magique et vortex | Mi-corps frontal | siphon → garde → siphon → charge → riposte |
+| VII · Léviathan de silice | `marches-de-verre/maitrise/7` | Créature marine colossale à plaques de silice et nageoires | Bleu abyssal, ivoire, vert froid ; mer de verre | Tête massive, plaque protectrice entrouverte annonçant Assaut | Plan large, tête centrale | garde → charge → attaque → garde → charge ; phases Initiale / Assaut |
+| VIII · Gardienne de l’écliptique | `marches-de-verre/maitrise/8` | Figure ailée d’armure sombre et halo d’éclipse | Indigo, or solaire, blanc lunaire ; observatoire | Deux arcs distincts évoquant protections alternées | Mi-corps axial | riposte → charge → attaque → siphon |
+| IX · Héraut de la réfraction | `marches-de-verre/maitrise/9` | Émissaire à manteau en facettes et grand sceptre prisme | Turquoise intense, violet, or ; terrasse de lumière | Rayons déviés en plusieurs directions, protections changeantes | Mi-corps en trois quarts | garde → riposte → charge → attaque |
+| X · Souverain des Marches | `marches-de-verre/maitrise/10` | Figure souveraine monumentale, armure de verre fracturé et couronne | Obsidienne, or pâle, blanc spectral ; salle des Marches | Trois motifs intégrés : plaques Bastion, couronne Réfraction, fissures Fracture | Portrait axial majestueux, couronne entière | riposte → garde → charge → riposte ; phases Bastion / Réfraction / Fracture |
+
+**Pilotes proposés :** Initiation I Éclat errant (petite entité translucide et garde) ; Aventure IV Sculptrice de mirages (humanoïde et protection alternée) ; Maîtrise X Souverain des Marches (boss et phases multiples). Trois silhouettes, trois échelles et trois compositions distinctes ; vérifier comparaison avec cartes existantes, lisibilité dans le bandeau, portrait plein écran et poids avant séries. Les pilotes comptent dans les 30 visuels finaux. Validation explicite requise avant leur génération en série et avant toute intégration.
