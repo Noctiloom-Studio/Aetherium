@@ -29,7 +29,8 @@ Les travaux v1.01 et v1.02 restent réunis sur dev. Aucune publication interméd
 | 07 | Titres et reliquaires | Titres de profil, récompenses des collections accessibles, conditions | Aucun contournement de progression secrète |
 | 08 | Archives | Victoires/défaites, records, progression par difficulté, Vestiges gagnés/dépensés, succès | Cohérence des compteurs et intégration profil |
 | 09 | Économie finale | Simulations gains/heure et temps d'acquisition, comparaison rangs, anti-farming, ajustement tarifs | Progression gratifiante sans grind excessif |
-| 10 | Recette et release | Tests unitaires, Chromium, anciennes sauvegardes, nettoyage, README sans spoiler, publication après accord | Tous les contrôles requis verts |
+| 10 | Illustrations des adversaires | Direction artistique, 30 fiches conceptuelles, 30 illustrations originales validées, intégration sélection/combat/archives, contrôle visuel | 30 visuels distincts et cohérents, aucun débordement ni spoiler, tests verts |
+| 11 | Recette et release | Tests unitaires, Chromium, anciennes sauvegardes, nettoyage, README sans spoiler, publication après accord | Tous les contrôles requis verts |
 
 ## Grille économique historique du chantier 02 (remplacée au chantier 09)
 
@@ -87,14 +88,15 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 - [x] 06 Aethérique (validation concepteur et recette 47932270395)
 - [x] 07 Titres et reliquaires (recette validée par le concepteur ; CI 48007275662 verte)
 - [x] 08 Archives (recette GitHub Actions réussie, run 48012733163)
-- [ ] 09 Équilibrage (implémenté, recette en attente)
-- [ ] 10 Recette et release
+- [ ] 09 Équilibrage (implémenté, CI 48016879238 verte ; validation concepteur à confirmer)
+- [ ] 10 Illustrations des adversaires (cadrage officiel ; production non commencée)
+- [ ] 11 Recette et release globale
 
 Le plan décrit des cibles, pas des fonctionnalités déjà publiées. Aucun asset ni tarif définitif n'est validé par ce fichier.
 
 ## Outil de recette temporaire (DEV uniquement)
 
-Lien de test : https://raw.githack.com/Noctiloom-Studio/Aetherium/dev/index.html?sandbox=1 . Sauvegarde distincte de DEV standard et de production, export distinct. Les 72 cartes sont disponibles en Normale ; aucune finition spéciale offerte. Les trois soldes sont portés à 999 999 minimum à chaque rechargement (dans les limites du format), sans annuler les achats ou la progression de la session de test. Débits réels pour permettre la recette économique. Aucun profil Noctiloom. À retirer au chantier 10 avant fusion globale sur main.
+Lien de test : https://raw.githack.com/Noctiloom-Studio/Aetherium/dev/index.html?sandbox=1 . Sauvegarde distincte de DEV standard et de production, export distinct. Les 72 cartes sont disponibles en Normale ; aucune finition spéciale offerte. Les trois soldes sont portés à 999 999 minimum à chaque rechargement (dans les limites du format), sans annuler les achats ou la progression de la session de test. Débits réels pour permettre la recette économique. Aucun profil Noctiloom. À retirer au chantier 11 avant fusion globale sur main.
 
 ### Chantier 06 — première intégration sur dev
 
@@ -146,3 +148,54 @@ Audit reproductible : scripts/audit-vestiges.mjs, 120 000 combats (quatre groupe
 | Mixte | 476 | 1 068 | 1 550 |
 
 Les tarifs restent inchangés après simulation : dos 1 150 au total, titres 1 400, reliquaires 350 (catalogue 2 900), une consécration Aethérique 1 000, 72 consécrations 72 000. Tous les achats coûtent 74 900 ; après un premier passage complet il reste 73 838 à gagner. À 1 810–3 074 Vestiges/h modélisés, cela représente environ 24–41 h de répétition après progression complète, sans compter la constitution de la collection, les premiers combats et autres activités. Une consécration seule environ 20–33 min aux mêmes rendements, si la condition de Maîtrise X est satisfaite. Aucune contrainte temporelle artificielle. Les estimations restent à confronter à la recette joueur ; aucune modification de main.
+
+
+### Chantier 10 — Illustrations officielles des adversaires
+
+**Statut :** cadrage officiel demandé le 8 décembre 2026 ; conception et production à réaliser sur dev. Ce chantier est inséré avant la recette globale, désormais chantier 11. Il ne constitue pas une release indépendante.
+
+**Objectif :** donner une identité visuelle individuelle aux 30 adversaires jouables de la saison I, Les Marches de Verre, en cohérence avec les illustrations du catalogue et leurs identités stratégiques existantes. Les dix adversaires d'Ascension restent hors périmètre, verrouillés et sans révélation prématurée.
+
+**Périmètre et invariants :** 10 Initiation, 10 Aventure, 10 Maîtrise. Respect des noms, rangs, identifiants, lore et comportements du moteur de combat existant. Aucun changement de statistiques, difficulté, économie, récompenses, sauvegarde ou autres modes. Pas de nouveau portrait générique réutilisé pour plusieurs adversaires. La version publique 1.0 demeure inchangée.
+
+#### 10.1 — Direction artistique commune
+
+Pixel art HD fantasy arcanique, détails et lumière au niveau des cartes de la saison I, silhouettes reconnaissables, matériaux de verre, silice, prismes, reflets et fractures, ruines et magie lumineuse lorsque justifiés par le lore. Éviter les rendus lissés, photoréalistes, cartoon ou simples pictogrammes. Une composition portrait de référence est proposée : buste ou mi-corps pour les humanoïdes, cadrage adapté aux grandes créatures, décor narratif intégré mais non envahissant. Prévoir des zones de sécurité pour les cadrages des panneaux horizontaux, sans écraser ni étirer les sujets. Dimensions exactes, formats d'export et budget de poids à fixer après audit des ressources existantes et validation des trois pilotes. Aucun texte, chiffre, cadre d'interface ni statistique incrustés dans les illustrations.
+
+#### 10.2 — Hiérarchie artistique des difficultés
+
+| Palier | Intention visuelle |
+|---|---|
+| Initiation | Créatures et gardiens de seuil, découverte, verre clair, silice, fragments et halos légers. |
+| Aventure | Entités plus spécialisées, architectures prismatiques, reflets complexes, contrastes et couleurs plus intenses. |
+| Maîtrise | Silhouettes imposantes, majesté et danger, verre sombre, lumière froide et phénomènes arcaniques puissants. |
+
+Le rang X de chaque palier doit se distinguer par sa composition et sa présence. La diversité des sujets prime sur la répétition d'un même archétype recoloré. Ces indications sont des orientations artistiques, pas des descriptions canoniques ajoutées au lore.
+
+#### 10.3 — Fiches conceptuelles
+
+Extraire du dépôt la liste exacte des 30 adversaires jouables. Une fiche par identifiant stable : nom, difficulté, rang, archétype, silhouette/échelle, matériaux, palette, élément distinctif, ambiance/décor, lien au lore et au comportement de combat, cadrage et contraintes UI. Ne pas inventer de noms ni modifier les données du jeu. Faire valider les concepts avant la production des séries.
+
+#### 10.4 — Production et validation artistique
+
+1. Trois pilotes : un adversaire par difficulté, choisis à partir des fiches ; valider le style, les cadrages et la lisibilité en situation réelle.
+2. Série Initiation : compléter les dix illustrations (pilote compris), soumettre les dix à validation.
+3. Série Aventure : même procédure pour dix illustrations distinctes.
+4. Série Maîtrise : même procédure pour dix illustrations distinctes.
+
+Total attendu : 30 illustrations finales, pas 33. Chaque visuel doit être montré au concepteur avant intégration ; toute variante refusée doit être corrigée. Conserver la correspondance explicite identifiant/nom/fichier et n'intégrer que les versions approuvées. Les concepts et fichiers de travail non nécessaires restent hors de l'artefact public.
+
+#### 10.5 — Intégration dans le jeu
+
+Utiliser un registre d'assets indexé par identifiant d'adversaire et une stratégie de chargement adaptée au mobile. Remplacer l'illustration générique du panneau de combat par celle de l'adversaire actif ; afficher aussi l'illustration correspondant à la sélection actuelle lors de la composition d'alliance, puis dans le détail/aperçu des Archives selon les règles de découverte existantes. Réutiliser le visuel en résultat si la composition le permet. Ne jamais montrer d'illustration d'Ascension verrouillée. Préserver les commandes, les informations tactiques, le HUD, les quatre onglets globaux et l'ergonomie existante. Pas de nouveau défilement obligatoire ; images non déformées ; textes et boutons toujours lisibles. Un éventuel aperçu dédié doit être validé avant ajout d'un nouvel écran. Prévoir un visuel de secours existant si un asset ne se charge pas, sans masquer les erreurs pendant les tests.
+
+#### 10.6 — Recette et critères de sortie
+
+- [ ] 30 fiches conceptuelles identifiées et approuvées ; trois pilotes validés.
+- [ ] 30 fichiers finaux originaux, approuvés, distincts et associés aux bons adversaires ; dix par difficulté.
+- [ ] Contrôle des dimensions, formats, poids, décodage, chemins, absence de doublons et de références manquantes ; aucun fichier d'Ascension révélé.
+- [ ] Vérification visuelle de chaque adversaire en sélection, combat et détail d'archives applicable ; contrôle du changement de sélection et de l'absence de flash d'un ancien portrait.
+- [ ] Recette Chromium au minimum 360 × 740, 390 × 844, 768 × 1024 et 1440 × 900 : pas de débordement, de déformation, de commande masquée ou d'image cassée. Captures représentatives des trois difficultés et des rangs X ; revue artistique manuelle des 30 visuels.
+- [ ] Tests de non-régression des combats, récompenses et sauvegardes ; CI dev verte ; validation explicite du concepteur.
+
+**Livrables :** référentiel des 30 fiches, trois pilotes inclus dans les séries finales, trente illustrations optimisées, registre des assets, intégration et tests, rapport de recette. Le chantier 11 reste responsable du nettoyage global, retrait du sandbox, validation finale de l'ensemble v1.01/v1.02 et publication sur main uniquement après accord. Aucun asset ni code de jeu n'est modifié par la présente fiche.
