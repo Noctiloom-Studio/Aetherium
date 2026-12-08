@@ -5,7 +5,7 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 ## En cours
 | Depuis | Qui | Travail | Fichiers concernés |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| 08/12/2026 | ChatGPT | Limiter les Confrontations au contenu ouvert | Moteur, interface, archives et tests |
 
 ## Erreurs remontées
 | Date | Signalé par | Problème | État |
