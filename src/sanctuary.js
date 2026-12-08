@@ -1,4 +1,5 @@
 // Sanctuaire : catalogue de récompenses persistantes. Les dos sont purement cosmétiques.
+import {RELEASED_CONFRONTATION_COUNT} from './confrontation-engine.js';
 export const SANCTUARY_TABS=Object.freeze([['rewards','Récompenses'],['astral','Aethérique'],['titles','Titres'],['archives','Archives']].map(Object.freeze));
 export const SANCTUARY_CATALOG=Object.freeze([
  {id:'dos-01',group:'backs',name:'Sceau des Vestiges',cost:100,enabled:true,minWins:0,art:'aetherium-back-vestiges.webp'},
@@ -32,6 +33,7 @@ export function sanctuaryOffer(progress,id,catalog=SANCTUARY_CATALOG,{sandbox=fa
  if(!item||!ids.has(id))return {status:'unknown',item:null};
  if(Object.hasOwn(progress.unlocks??{},id))return {status:'owned',item};
  if(!item.enabled||!Number.isSafeInteger(item.cost)||item.cost<1)return {status:'locked',item};
+ if(!sandbox&&item.minWins>RELEASED_CONFRONTATION_COUNT)return {status:'locked',item};
  if(!sandbox&&sanctuaryStats(progress).defeated<item.minWins)return {status:'condition',item};
  if(progress.vestiges<item.cost)return {status:'funds',item};
  return {status:'available',item};

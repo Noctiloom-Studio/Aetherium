@@ -513,18 +513,17 @@ function achievementProgress(id){
  default:return null;
  }
 }
-const achievementReached=a=>earnedAchievements().has(a.id);
-const visibleAchievementPreviews=()=>achievementPreviews.filter(a=>{
+const visibleAchievementPreviews=(earned=earnedAchievements())=>achievementPreviews.filter(a=>{
  const arena=CONFRONTATION_ACHIEVEMENTS.find(x=>x.id===a.id);
- return !arena||((arena.group===undefined||arena.group*10<RELEASED_CONFRONTATION_COUNT)&&(arena.metric!=='defeated'||arena.target<=RELEASED_CONFRONTATION_COUNT))||achievementReached(a);
+ return !arena||((arena.group===undefined||arena.group*10<RELEASED_CONFRONTATION_COUNT)&&(arena.metric!=='defeated'||arena.target<=RELEASED_CONFRONTATION_COUNT))||earned.has(a.id);
 });
 function renderAchievements(){
- const visible=visibleAchievementPreviews();
- const reached=visible.filter(achievementReached).length;
+ const earned=earnedAchievements(),visible=visibleAchievementPreviews(earned);
+ const reached=visible.filter(a=>earned.has(a.id)).length;
  const list=visible.filter(a=>achievementFilter==='all'||achievementGroups[achievementFilter]?.includes(a.id));
  const pages=Math.max(1,Math.ceil(list.length/5));achievementPage=Math.max(0,Math.min(achievementPage,pages-1));
  const rows=list.slice(achievementPage*5,achievementPage*5+5).map(a=>{
-  const p=achievementProgress(a.id),done=achievementReached(a),name=a.secret&&!done?'Succès secret':a.titre;
+  const p=achievementProgress(a.id),done=earned.has(a.id),name=a.secret&&!done?'Succès secret':a.titre;
   return '<button class="achievement-entry" data-go="achievement:'+safe(a.id)+'" data-status="'+(done?'reached':'pending')+'">'+
   uiIcon(done?'succes':a.secret?'verrou':'etoile','achievement-icon')+
   '<span class="achievement-copy"><strong>'+safe(name)+'</strong><small>'+safe(a.description)+'</small></span>'+
@@ -536,8 +535,8 @@ function renderAchievements(){
  '<p class="preview-note">'+(DEV_PREVIEW?'Succès DEV isolés · aucun envoi à la plateforme.':'Succès locaux · profil Noctiloom compatible.')+'</p>';
 }
 function showAchievement(id){
- const a=visibleAchievementPreviews().find(a=>a.id===id);if(!a)return;
- const p=achievementProgress(id),done=achievementReached(a);
+ const earned=earnedAchievements(),a=visibleAchievementPreviews(earned).find(a=>a.id===id);if(!a)return;
+ const p=achievementProgress(id),done=earned.has(a.id);
  modal(a.secret&&!done?'Succès secret':a.titre,'<div class="profile-medal">'+uiIcon(done?'succes':a.secret?'verrou':'etoile')+'</div><p>'+safe(a.description)+'</p><p>'+safe(done?'Objectif atteint dans la session de démonstration.':p?'Progression : '+p.current+' / '+p.target:'Condition secrète.')+'</p>'+button('Fermer','close','secondary'));
 }
 function renderProfile(){
@@ -909,7 +908,7 @@ function renderSanctuary(){
  const sanctuaryArts={rewards:root+'sanctuary/sanctuaire-des-vestiges.png',backs:root+'sanctuary/sanctuaire-dos-de-cartes.png',astral:root+'sanctuary/sanctuaire-aetherique.png',titles:root+'sanctuary/sanctuaire-titres.png',archives:root+'sanctuary/sanctuaire-archives.png'};
  const head=heading('Sanctuaire',true)+'<div class="adventure-hero sanctuary-hero"><img src="'+(sanctuaryArts[sanctuaryTab]||mini+'confrontations-arena.svg')+'" alt=""><h2>Sanctuaire des Vestiges</h2></div>'+switcher(SANCTUARY_TABS,sanctuaryTab,'sanctuaryTab');
  const categories=[['backs','Dos de cartes','Personnalisation de la collection'],['astral','Finition Aethérique','Consécration des cartes'],['titles','Titres','Distinctions honorifiques'],['reliquaries','Reliquaires','Récompenses arcaniques']];
- const statusNames={unknown:'Indisponible',owned:'Obtenu',locked:'À venir',condition:'Condition non remplie',funds:'Vestiges insuffisants',available:'Obtenir'};
+ const statusNames={unknown:'Indisponible',owned:'Obtenu',locked:'Verrouillé',condition:'Condition non remplie',funds:'Vestiges insuffisants',available:'Obtenir'};
  const row=item=>{
   const original=item.id==='original',offer=original?{status:'owned'}:sanctuaryOffer(confrontationProgress,item.id),equipped=cardBack(confrontationProgress).id===item.id,owned=offer.status==='owned';
   return '<div class="sanctuary-offer panel" data-back="'+safe(item.id)+'" data-equipped="'+equipped+'">'+backThumbnail(item)+'<span><strong>'+safe(item.name)+'</strong><small>'+(original?'Gratuit':item.cost+' Vestiges')+(owned?' · Possédé':'')+'</small></span><button class="secondary" data-go="'+(owned?'sanctuaryEquip:':'sanctuaryBuy:')+safe(item.id)+'" '+(equipped||!owned&&offer.status!=='available'?'disabled':'')+'>'+(equipped?'Équipé':owned?'Équiper':offer.status==='funds'?'Solde insuffisant':safe(statusNames[offer.status]))+'</button></div>';
@@ -922,8 +921,8 @@ function renderSanctuary(){
   const eligible=CARDS.filter(c=>state.owned.has(c.id)&&!finishQuantity(sessionInventory.finishCounts,'aetheric',c.id));
   if(!eligible.some(c=>c.id===aethericSelected))aethericSelected=eligible[0]?.id??0;
   const snapshot={...sessionInventory,confrontations:confrontationProgress},status=aethericOffer(snapshot,aethericSelected,saveCardIds,{sandbox:DEV_SANDBOX});
-  const unlocked=DEV_SANDBOX||!!confrontationProgress.opponents[confrontationId(29)]?.wins;
-  const labels={locked:'Vaincre le dernier adversaire de Maîtrise.',missing:'Aucune carte à consacrer.',funds:'Vestiges insuffisants.',limit:'Inventaire plein.',available:'La carte originale sera conservée.'};
+  const unlocked=DEV_SANDBOX||(isConfrontationAvailable(29)&&!!confrontationProgress.opponents[confrontationId(29)]?.wins);
+  const labels={locked:isConfrontationAvailable(29)?'Vaincre le dernier adversaire requis.':'Disponible lors d’une prochaine saison.',missing:'Aucune carte à consacrer.',funds:'Vestiges insuffisants.',limit:'Inventaire plein.',available:'La carte originale sera conservée.'};
   body='<div class="panel sanctuary-empty aetheric-altar"><strong>Consécration Aethérique</strong><small>'+CARDS.filter(c=>finishQuantity(sessionInventory.finishCounts,'aetheric',c.id)>0).length+' / '+CARDS.length+' cartes consacrées</small><p>'+safe(unlocked?(labels[status]||'Sélectionne une carte.'):labels.locked)+'</p>'+(unlocked&&eligible.length?'<select class="select" id="aetheric-card" aria-label="Carte à consacrer">'+eligible.map(c=>'<option value="'+c.id+'" '+(c.id===aethericSelected?'selected':'')+'>'+safe(c.name)+'</option>').join('')+'</select><button class="btn" data-go="aethericPurchase" '+(status==='available'?'':'disabled')+'>Consacrer · '+AETHERIC_COST+' Vestiges</button>':'')+'</div>';
  }
  else if(['titles','reliquaries'].includes(sanctuaryTab)){
@@ -1165,7 +1164,10 @@ for(const [id,label,amount] of [['coins','Couronnes',state.coins],['dust','Écla
  holder.title=label+' : '+amount;
  holder.setAttribute('aria-label',holder.title);
 }
+if(nav.dataset.activeTab!==state.tab||!nav.children.length){
+nav.dataset.activeTab=state.tab;
 nav.innerHTML=tabs.map(([k,t],i)=>'<button data-go="tab:'+k+'" '+(state.tab===k?'aria-current="page"':'')+'><img class="navIcon" src="./assets/ui-v2/hd/icons/'+['jouer','boosters','collection','succes'][i]+'.png" alt="">'+t+'</button>').join('');
+}
 if(state.screen==='profile'){stage.innerHTML=renderProfile();stage.scrollTop=0;return}
 let s='';
 if(state.tab==='play'){

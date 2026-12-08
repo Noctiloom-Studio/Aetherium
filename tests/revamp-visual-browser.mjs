@@ -267,6 +267,8 @@ try{
   }
   for(const tab of ['astral','titles','archives','rewards','backs']){
    await click('sanctuaryTab:'+tab);assert.ok(await sanctuaryTabsFit(),'Onglets alignés : '+tab);await snapshot('sanctuaire-'+tab,w,h);
+   if(tab==='titles')assert.ok(await evalPage("['title-03','title-04'].every(id=>{const b=document.querySelector('[data-go=\"sanctuaryBuy:'+id+'\"]');return b.disabled&&b.textContent==='Verrouillé'})"));
+   if(tab==='astral')assert.ok(await evalPage("!document.querySelector('[data-go=aethericPurchase]')&&document.querySelector('.aetheric-altar').textContent.includes('prochaine saison')"));
    if(tab==='archives'){
     assert.equal(await evalPage("document.querySelector('.archive-overview').dataset.defeated"),arenaWon?'1':'0');
     assert.equal(await evalPage("document.querySelectorAll('.archive-difficulty').length"),1);

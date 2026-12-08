@@ -393,7 +393,7 @@ import {BOOSTER_REGISTRY} from '../src/collection-data.js';
  const fresh={...emptyConfrontationProgress(),vestiges:2000,earned:2000};
  let p=fresh;
  for(const t of SANCTUARY_CATALOG.filter(x=>x.group==='titles')){
-  assert.equal(purchaseSanctuaryReward(p,t.id).reason,'condition');
+  assert.equal(purchaseSanctuaryReward(p,t.id).reason,t.minWins>RELEASED_CONFRONTATION_COUNT?'locked':'condition');
   const r=purchaseSanctuaryReward(p,t.id,SANCTUARY_CATALOG,{sandbox:true});assert.equal(r.ok,true);
   p=r.progress;p=equipSanctuaryTitle(p,t.id);assert.equal(sanctuaryTitle(p).id,t.id);
   assert.equal(restoreConfrontationProgress(p).activeTitle,t.id);
@@ -447,6 +447,8 @@ import {confrontationArchives,releasedConfrontationArchives,CONFRONTATION_ACHIEV
  for(let i=1;i<30;i++)p=recordConfrontationResult(p,confrontationId(i),'active','win',{turns:i+1,hp:60,maxHealth:100});
  const a=confrontationArchives(p);
  assert.equal(a.defeated,30);assert.equal(a.remaining,0);assert.equal(a.highest,29);assert.equal(a.wins,33);assert.equal(a.losses,1);
+  assert.equal(sanctuaryOffer(p,'title-03').status,'locked');
+  assert.equal(sanctuaryOffer(p,'title-04').status,'locked');
   const published=releasedConfrontationArchives(p);
   assert.equal(published.groups.length,1);assert.equal(published.defeated,10);assert.equal(published.remaining,0);assert.equal(published.highest,9);assert.equal(published.balance,a.balance);
  assert.ok(a.groups.every(g=>g.defeated===10));
