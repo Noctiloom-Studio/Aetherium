@@ -433,3 +433,20 @@ dialog.reveal-dialog[open] { display:flex; flex-direction:column; }
 .reliquary-results img {width:100%;aspect-ratio:2/3;object-fit:cover}
 .reliquary-results strong {font:600 11px system-ui;overflow-wrap:anywhere}
 .reliquary-results small {font:10px system-ui}
+
+/* Sanctuaire : quatre libellés complets sur une seule ligne, cadre HD conservé. */
+.stage > .tabs:has(> button[data-go^="sanctuaryTab:"]) {
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,.75fr) minmax(0,.9fr);
+  gap:3px; flex:none; width:100%;
+}
+.stage > .tabs button[data-go^="sanctuaryTab:"] {
+  white-space:nowrap; overflow-wrap:normal; word-break:normal;
+  padding-inline:2px; border-inline-width:5px; border-image-width:10px 10px;
+  font-size:11px; letter-spacing:-.15px;
+}
+@media(max-width:390px) {
+  .stage > .tabs button[data-go^="sanctuaryTab:"] {
+    font-size:10px; padding-inline:1px; letter-spacing:-.2px;
+    border-inline-width:4px; border-image-width:10px 8px;
+  }
+}
