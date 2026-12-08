@@ -6,11 +6,11 @@ const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const counter=x=>Number.isSafeInteger(x)&&x>=0&&x<=LIMIT;
 const allowed=(x,keys)=>record(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const seasonOneIds=new Set(['initiation','aventure','maitrise'].flatMap(d=>Array.from({length:10},(_,i)=>'marches-de-verre/'+d+'/'+(i+1))));
-// Grille provisoire de saison I : ordre identique aux identifiants stables.
+// Chantier 09 : progression du rendement par difficulté, sans quotas ni pénalité de répétition.
 const rewardById=new Map([...seasonOneIds].map((id,i)=>[id,[
- 1,1,1,2,2,2,3,3,3,5,
- 3,3,4,4,5,5,6,6,7,15,
- 7,8,9,10,11,12,13,14,15,30
+ 1,1,1,1,1,2,2,2,2,3,
+ 4,5,5,6,6,7,8,8,9,12,
+ 15,16,18,20,22,25,27,30,35,60
 ][i]]));
 export const FIRST_VICTORY_MULTIPLIER=3;
 export const emptyConfrontationProgress=()=>({vestiges:0,earned:0,spent:0,opponents:{}});

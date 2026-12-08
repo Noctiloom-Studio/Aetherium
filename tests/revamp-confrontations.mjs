@@ -271,7 +271,7 @@ console.log('Fondations Vestiges : sauvegardes, migration et transitions vérifi
 
  // Chantier 02 — distribution des Vestiges, 30 rangs et sauvegarde atomique.
  {
- const grid=[1,1,1,2,2,2,3,3,3,5,3,3,4,4,5,5,6,6,7,15,7,8,9,10,11,12,13,14,15,30];
+ const grid=[1,1,1,1,1,2,2,2,2,3,4,5,5,6,6,7,8,8,9,12,15,16,18,20,22,25,27,30,35,60];
  let progress=emptyConfrontationProgress();
  assert.equal(FIRST_VICTORY_MULTIPLIER,3);
  for(let rank=0;rank<30;rank++){
@@ -289,7 +289,7 @@ console.log('Fondations Vestiges : sauvegardes, migration et transitions vérifi
   assert.equal(recordConfrontationResult(progress,id,'win','loss'),progress);
   assert.deepEqual(confrontationReward(progress,id),{base,firstVictory:false,total:base,bonus:0});
  }
- assert.equal(progress.vestiges,630);
+ assert.equal(progress.vestiges,1062);
  for(let rank=0;rank<30;rank++){
   const id=confrontationId(rank),before=progress.vestiges;
   progress=recordConfrontationResult(progress,id,'active','loss');
@@ -301,8 +301,8 @@ console.log('Fondations Vestiges : sauvegardes, migration et transitions vérifi
   assert.equal(progress.vestiges-before,grid[rank]);
   assert.equal(progress.opponents[id].wins,2);
  }
- assert.equal(progress.vestiges,840);
- assert.equal(progress.earned,840);
+ assert.equal(progress.vestiges,1416);
+ assert.equal(progress.earned,1416);
  assert.equal(progress.spent,0);
  assert.throws(()=>confrontationReward(progress,'marches-de-verre/ascension/1'));
  const capped={...emptyConfrontationProgress(),vestiges:999999997,earned:999999997};
@@ -312,14 +312,14 @@ console.log('Fondations Vestiges : sauvegardes, migration et transitions vérifi
  assert.equal(last.earned,999999998);
  assert.equal(recordConfrontationResult(last,id,'active','win').vestiges,999999998);
  const paid={coins:300,dust:0,wins:0,earned:0,opened:0,owned:{1:1},shiny:{},confrontations:progress};
- assert.equal(validateSaveState(paid,[1]).vestiges,840);
+ assert.equal(validateSaveState(paid,[1]).vestiges,1416);
  const exported=await createBackup(paid,[1],webcrypto);
  const decoded=(await decodeBackup(exported,[1],webcrypto)).state;
  assert.deepEqual(decoded,paid);
- assert.equal(confrontationReward(decoded.confrontations,confrontationId(29)).total,30);
+ assert.equal(confrontationReward(decoded.confrontations,confrontationId(29)).total,60);
  assert.equal(decoded.coins,300);
  assert.equal(decoded.dust,0);
- console.log('Économie Vestiges : 30 rangs, 630 premières victoires, 210 répétitions, sauvegarde vérifiés');
+ console.log('Économie Vestiges : 30 rangs, 1062 premières victoires, 354 répétitions, sauvegarde vérifiés');
  }
 
 // Chantier 04 : aucun achat réel avant disponibilité des récompenses.

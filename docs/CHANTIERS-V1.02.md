@@ -31,7 +31,7 @@ Les travaux v1.01 et v1.02 restent réunis sur dev. Aucune publication interméd
 | 09 | Économie finale | Simulations gains/heure et temps d'acquisition, comparaison rangs, anti-farming, ajustement tarifs | Progression gratifiante sans grind excessif |
 | 10 | Recette et release | Tests unitaires, Chromium, anciennes sauvegardes, nettoyage, README sans spoiler, publication après accord | Tous les contrôles requis verts |
 
-## Grille économique provisoire (à simuler avant activation)
+## Grille économique historique du chantier 02 (remplacée au chantier 09)
 
 | Rang | Initiation | Aventure | Maîtrise |
 |---|---:|---:|---:|
@@ -86,8 +86,8 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 - [x] 05 Dos (visuels validés et recette intégrée)
 - [x] 06 Aethérique (validation concepteur et recette 47932270395)
 - [x] 07 Titres et reliquaires (recette validée par le concepteur ; CI 48007275662 verte)
-- [ ] 08 Archives (implémentées, recette en attente)
-- [ ] 09 Équilibrage
+- [x] 08 Archives (recette GitHub Actions réussie, run 48012733163)
+- [ ] 09 Équilibrage (implémenté, recette en attente)
 - [ ] 10 Recette et release
 
 Le plan décrit des cibles, pas des fonctionnalités déjà publiées. Aucun asset ni tarif définitif n'est validé par ce fichier.
@@ -115,3 +115,34 @@ Quatre titres uniques : Gardien du Seuil (5 adversaires distincts / 150 Vestiges
 ### Chantier 08 — Archives des Confrontations
 
 Vue globale et détail des trois difficultés jouables (deux pages de cinq adversaires), taux de réussite sur combats terminés, victoires/défaites, adversaires distincts et plus haut rang vaincu, Vestiges obtenus/dépensés. Ascension reste verrouillée et exclue du dénominateur. Records indépendants : meilleur nombre de tours et meilleur pourcentage de garde à la victoire, par adversaire. Les anciennes victoires restent valides, sans records inventés. L'abandon ne compte pas comme défaite. Accès depuis le profil. Six nouveaux succès sans récompense monétaire, calculés depuis l'historique, catégorie Confrontations. Identifiants : confrontation-premiere-victoire, confrontation-cinq-adversaires, confrontation-initiation, confrontation-aventure, confrontation-maitrise, confrontation-saison-1. L'inscription au catalogue de la bibliothèque Noctiloom doit être coordonnée avant publication ; pas de modification de la bibliothèque dans ce chantier. Aucun changement de tarifs. Recette sur dev avant validation.
+
+### Chantier 09 — Équilibrage des Vestiges
+
+Grille active en dev (gain par victoire répétée ; première victoire ×3) :
+
+| Rang | Initiation | Aventure | Maîtrise |
+|---|---:|---:|---:|
+| I | 1 | 4 | 15 |
+| II | 1 | 5 | 16 |
+| III | 1 | 5 | 18 |
+| IV | 1 | 6 | 20 |
+| V | 1 | 6 | 22 |
+| VI | 2 | 7 | 25 |
+| VII | 2 | 8 | 27 |
+| VIII | 2 | 8 | 30 |
+| IX | 2 | 9 | 35 |
+| X | 3 | 12 | 60 |
+| Total | 16 | 70 | 268 |
+
+Premières victoires : 48 / 210 / 804, soit 1 062 Vestiges. Série répétée : 354. La progression vers Aventure puis Maîtrise est encouragée par les rendements plutôt que par une limite journalière, une pénalité de répétition, un délai ou un coût d'entrée. Les combats, bonus x3, conditions des acquisitions, statistiques des cartes, anciennes acquisitions et soldes restent inchangés. Aucun recalcul rétroactif.
+
+Audit reproductible : scripts/audit-vestiges.mjs, 120 000 combats (quatre groupes de 1 000 alliances distinctes à quatre cartes, Signature exclue, chacun contre 30 adversaires). Politique tactique heuristique, maximum 60 actions par tentative, défaites incluses. Hypothèse de référence : 15 s de navigation par tentative, 5 s par action, hors autres activités. Ce sont des estimations, pas des mesures de temps de jeu humain. Meilleur rendement par palier en Vestiges/h (arrondi) :
+
+| Alliance | Initiation | Aventure | Maîtrise |
+|---|---:|---:|---:|
+| Commune / peu commune | 366 | 649 | 554 |
+| Peu commune / rare | 471 | 1 100 | 1 810 |
+| Rare / épique / légendaire | 540 | 1 330 | 3 074 |
+| Mixte | 476 | 1 068 | 1 550 |
+
+Les tarifs restent inchangés après simulation : dos 1 150 au total, titres 1 400, reliquaires 350 (catalogue 2 900), une consécration Aethérique 1 000, 72 consécrations 72 000. Tous les achats coûtent 74 900 ; après un premier passage complet il reste 73 838 à gagner. À 1 810–3 074 Vestiges/h modélisés, cela représente environ 24–41 h de répétition après progression complète, sans compter la constitution de la collection, les premiers combats et autres activités. Une consécration seule environ 20–33 min aux mêmes rendements, si la condition de Maîtrise X est satisfaite. Aucune contrainte temporelle artificielle. Les estimations restent à confronter à la recette joueur ; aucune modification de main.
