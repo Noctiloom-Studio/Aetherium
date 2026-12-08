@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Chroniques des Arcanes</strong><br>
-  <strong>Version 1.01 · Saison I</strong><br>
+  <strong>Saison I · Les Marches de Verre</strong><br>
   Sortie officielle initiale : 7 décembre 2026
 </p>
 <p align="center"><em>Chaque carte est une histoire. Chaque découverte, un fragment de légende.</em></p>
@@ -70,20 +70,20 @@ Chaque carte porte un morceau de cette histoire. Rassemble-les, et les fragments
 
 ### Démarrer
 
-Au lancement, appuie sur **Jouer**. Le menu Options permet de régler la musique, les bruitages et l'ambiance. Une fois dans le jeu, la navigation du bas te donne accès aux quatre espaces principaux. Tes ressources y sont toujours visibles : les **Couronnes** et les **Éclats**.
+Au lancement, appuie sur **Jouer**. Le menu Options permet de régler la musique, les bruitages et l'ambiance. Une fois dans le jeu, la navigation du bas te donne accès aux quatre espaces principaux. Tes ressources y sont toujours visibles : les **Couronnes**, les **Éclats** et les **Vestiges**.
 
 | Espace | À quoi il sert |
 |---|---|
-| **Épreuves** | Cinq mini-jeux, Expéditions, Circuits et Confrontations. |
+| **Jouer** | Cinq mini-jeux, Expéditions, Circuits et Confrontations. |
 | **Boosters** | Desceller un paquet de cartes avec tes Couronnes, au choix selon la collection. |
-| **Codex** | Ta collection, les archives et la Forge pour employer tes Éclats. |
+| **Collection** | Tes cartes, le Codex et la Forge pour employer tes Éclats. |
 | **Succès** | Tes objectifs, tes récompenses et ta progression. |
 
-Le **Profil** donne accès à tes titres et à tes sauvegardes.
+Le **Profil** donne accès à tes titres, à tes archives de Confrontations et à tes sauvegardes.
 
 ### Un premier tour de jeu
 
-1. **Lance une épreuve** depuis l'onglet *Épreuves*. Choisis un mini-jeu et une difficulté : *Initiation* pour s'échauffer, *Aventure* pour les règles classiques, *Maîtrise* pour relever le défi.
+1. **Lance une épreuve** depuis l'onglet *Jouer*. Choisis un mini-jeu et une difficulté : *Initiation* pour s'échauffer, *Aventure* pour les règles classiques, *Maîtrise* pour relever le défi.
 2. **Gagne des Couronnes.** Chaque victoire en rapporte, et les difficultés plus élevées récompensent davantage.
 3. **Ouvre un booster.** Un paquet coûte **100 Couronnes** et contient **5 cartes** de la collection choisie.
 4. **Consulte ton Codex.** Les cartes découvertes s'y affichent ; les autres restent à trouver.
@@ -94,8 +94,9 @@ Les règles de chaque épreuve sont accessibles depuis sa fiche. Explore le Code
 ### Aller plus loin
 
 - **Les finitions** — certaines cartes existent en versions Calligraphique, Chromatique ou Holographique. Les effets se découvrent en jeu.
-- **Les Expéditions** — depuis les Épreuves, des parcours en plusieurs étapes, pour aller plus loin dans les Marches.
-- **Les Confrontations** — compose une alliance avec tes cartes et affronte des adversaires aux comportements variés. La version 1.01 améliore l'équilibrage, les protections et les phases de combat, ainsi que la lisibilité des intentions adverses. Aucune carte n'est perdue lors d'une défaite.
+- **Les Expéditions** — depuis Jouer, des parcours en plusieurs étapes, pour aller plus loin dans les Marches.
+- **Les Confrontations** — compose une alliance avec tes cartes et affronte des adversaires aux comportements variés. Dix adversaires sont disponibles en Initiation. Observe leurs intentions, adapte ta stratégie et remporte des Vestiges. Aucune carte n'est perdue lors d'une défaite.
+- **Le Sanctuaire des Vestiges** — utilise tes Vestiges pour obtenir des récompenses, dont des dos de cartes, des titres et des reliquaires. Certaines récompenses restent verrouillées jusqu'aux prochaines saisons. Les archives conservent tes victoires et tes records.
 - **Les Chroniques** — succès, titres honorifiques et fragments de l'histoire, qui se révèlent selon ta progression.
 - **L'Atelier** — plusieurs façons de transformer tes Éclats en nouvelles possibilités.
 
@@ -137,7 +138,7 @@ Pour signaler un problème technique en attendant, tu peux utiliser les [issues 
 
 AETHERIUM est développé par **Noctiloom Studio**. Le jeu est **entièrement gratuit** et ne propose aucun achat en argent réel.
 
-Le projet est encore en développement : les illustrations, l'interface, les contenus et les saisons continueront d'évoluer. Les retours des joueurs nous aident à améliorer l'expérience, tout en gardant intact le plaisir de découvrir.
+Le jeu est disponible dans sa première saison complète : les illustrations, l'interface, les contenus et les saisons continueront d'évoluer. Les retours des joueurs nous aident à améliorer l'expérience, tout en gardant intact le plaisir de découvrir.
 
 Tu apprécies cet univers ? Découvre également [Last Signal](https://github.com/Noctiloom-Studio/Last-Signal), une autre création du studio.
 

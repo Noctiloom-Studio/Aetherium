@@ -17,6 +17,7 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 - Publier sur main uniquement sur ordre du propriétaire et après validation des tests.
 
 ## Journal
+- 08/12/2026 : limitation du cache d’illustrations décodées (12 grandes images et 24 vignettes), sans modification des originaux ; vérification de la stabilité de la navigation et des conditions saisonnières de consécration. README actualisé sans numéro de release imposé. Recette DEV requise avant publication.
 - 08/12/2026 : recette du verrouillage des rangs réussie. Verrouillage des récompenses dont les conditions dépendent de rangs non publiés ; tarifs, gains, acquisitions historiques et bac à sable de recette conservés. Première optimisation : calcul unique des succès par écran et conservation de la navigation entre actions sur le même onglet. Recette de régression à vérifier avant publication.
 - 08/12/2026 : limitation des Confrontations aux dix premiers adversaires ouverts, verrouillage des autres rangs à la sélection et au lancement, archives et objectifs visibles adaptés. Catalogue, illustrations, sauvegardes et simulations historiques préservés. Tests de régression ajoutés ; CI à vérifier avant publication.
 - 07/12/2026 : ambiance sonore, réglages déplacés dans Options, suppression du bouton flottant. Validation utilisateur.

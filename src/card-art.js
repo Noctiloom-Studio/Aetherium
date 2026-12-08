@@ -56,15 +56,22 @@ export function preloadCardIllustrations(cards,size='full'){
     const approved=CARD_ART[card.id];
     if(!approved)continue;
     const src=size==='full'?approved.full+'?v='+approved.version:approved.thumbnail;
-    if(preloaded.has(src))continue;
+    if(preloaded.has(src)){
+      // Rafraîchit l'ordre de réutilisation sans relancer le chargement.
+      const existing=preloaded.get(src);preloaded.delete(src);preloaded.set(src,existing);continue;
+    }
     const img=new Image();
     img.decoding='async';
     img.src=src;
     preloaded.set(src,img);
     if(typeof img.decode==='function')img.decode().catch(()=>{});
   }
-  // Borne la mémoire : on ne garde que les 60 dernières illustrations.
-  while(preloaded.size>60)preloaded.delete(preloaded.keys().next().value);
+  // Les grandes illustrations décodées coûtent beaucoup plus de mémoire.
+  // Garder les dernières utilisées, sans modifier la qualité des images visibles.
+  for(const [kind,limit] of [['full',12],['thumbnail',24]]){
+    const keys=[...preloaded.keys()].filter(src=>(src.includes('?v=')?'full':'thumbnail')===kind);
+    for(const src of keys.slice(0,Math.max(0,keys.length-limit)))preloaded.delete(src);
+  }
 }
 
 /** Apply the same art consistently in the collection, inspector and booster. */

@@ -226,7 +226,8 @@ try{
   assert.equal(await evalPage("document.querySelectorAll('.reveal-grid .recto-lab-card').length"),5,'La croix revient au bilan sans perdre les cartes');
   await click('close');
   assert.equal(await evalPage("document.querySelectorAll('#dialog .recto-lab-card').length"),0,'Les rectos sont démontés à la fermeture du bilan');
-  await click('tab:play');await click('confrontations');await snapshot('confrontations-alliance',w,h);
+  await click('tab:play');await evalPage("window.__arenaNavNode=document.querySelector('#nav button');true");await click('confrontations');await snapshot('confrontations-alliance',w,h);
+  assert.ok(await evalPage("window.__arenaNavNode===document.querySelector('#nav button')"),'La navigation conserve ses éléments sur le même onglet');
   assert.deepEqual(await evalPage("Array.from(document.querySelectorAll('#arena-rank option'),o=>Number(o.value))"),Array.from({length:10},(_,i)=>i));
   assert.deepEqual(await evalPage("Array.from(document.querySelectorAll('#arena-rank optgroup'),g=>g.label)"),['Initiation']);
   assert.equal(await evalPage("document.querySelector('[data-go=arenaStart]').disabled"),true);

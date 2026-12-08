@@ -91,8 +91,10 @@ import {restoreFinishCounts,finishQuantity} from '../src/finishes.js';
  validateSaveState(s,ids);
  assert.deepEqual((await decodeBackup(await createBackup(s,ids,webcrypto),ids,webcrypto)).state,s);
  const legitimate={...fresh,confrontations:{...fresh.confrontations,opponents:{'marches-de-verre/maitrise/10':{wins:1,losses:0}}}};
- assert.equal(consecrateAetheric(legitimate,15,ids).ok,true);
+ assert.equal(consecrateAetheric(legitimate,15,ids).reason,'locked');
+ assert.equal(consecrateAetheric(legitimate,15,ids,{sandbox:true}).ok,true);
  const poor={...legitimate,confrontations:{...legitimate.confrontations,vestiges:999,earned:999}};
- assert.equal(consecrateAetheric(poor,15,ids).reason,'funds');
+ assert.equal(consecrateAetheric(poor,15,ids).reason,'locked');
+ assert.equal(consecrateAetheric(poor,15,ids,{sandbox:true}).reason,'funds');
  console.log('72 consécrations, conservation des normales, débit exact, export et conditions vérifiés');
 }
