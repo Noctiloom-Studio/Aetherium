@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/scenery/readme-banner.png" alt="AETHERIUM — les horizons crépusculaires des Marches de Verre" width="860">
+  <img src="assets/scenery/sanctuaire-promotion.png" alt="AETHERIUM — le Sanctuaire des Vestiges" width="860">
 </p>
 
 <h1 align="center">✦ AETHERIUM ✦</h1>
