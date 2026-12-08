@@ -1,4 +1,5 @@
 /* Références publiques de main (6efc1e953e750e2e3ccd024566ea9f0f72da6eca) : docs/SUCCES.md et src/trial-titles.js. Aucun déblocage, aucune synchronisation, aucune sauvegarde. */
+import {CONFRONTATION_ACHIEVEMENTS} from './confrontation-archives.js';
 export const achievementPreviews = [
   {
     "id": "premiers-pas",
@@ -168,6 +169,7 @@ export const achievementPreviews = [
     "description": "Un secret des Marches attend d'être révélé.",
     "secret": true
   }
+,...CONFRONTATION_ACHIEVEMENTS
 ];
 export const titlePreviews = [
   {

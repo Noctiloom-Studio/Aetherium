@@ -9,6 +9,8 @@ import {collectionMilestoneStatus} from './collection-milestones.js';
 import {sanitizeExpedition,FINALE_ID,FINALE_PREREQUISITES,canStartFinale} from './expeditions.js';
 import {sanitizeAlchemyKnown} from './alchemy-rituals.js';
 
+import {CONFRONTATION_ACHIEVEMENTS,confrontationAchievementProgress} from './confrontation-archives.js';
+
 export function succesAcquis(cards,state={}){
  const owned=cards.filter(c=>Number.isSafeInteger(state.owned?.[c.id])&&state.owned[c.id]>0);
  const ids=new Set(owned.map(c=>c.id));
@@ -49,6 +51,7 @@ export function succesAcquis(cards,state={}){
   ["quatre-fragments","Mémoire retrouvée",fragments>=4],
   ["vingt-recettes","Grimoire arcanique",sanitizeAlchemyKnown(state.alchemyKnown).length>=20],
   ["serment-secret","Le serment silencieux",ids.has(72)&&finishQuantity(counts,'chromatic',72)>0&&routes.includes(FINALE_ID)&&canStartFinale(expedition)]
+ ,...CONFRONTATION_ACHIEVEMENTS.map(a=>[a.id,a.titre,confrontationAchievementProgress(a.id,state.confrontations).current===a.target])
  ].filter(([, ,ok])=>ok).map(([id,titre])=>({id,titre}));
 }
 

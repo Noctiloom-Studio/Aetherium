@@ -412,3 +412,42 @@ import {BOOSTER_REGISTRY} from '../src/collection-data.js';
  assert.deepEqual((await decodeBackup(await createBackup(s,ids,webcrypto),ids,webcrypto)).state,s);
  console.log('Chantier 07 : titres, reliquaires, conditions, protection Signature, sauvegarde vérifiés');
 }
+
+import {confrontationArchives,CONFRONTATION_ACHIEVEMENTS,confrontationAchievementProgress} from '../src/confrontation-archives.js';
+
+{
+ const id=confrontationId(0),fresh=emptyConfrontationProgress();
+ assert.equal(confrontationArchives(fresh).rate,null);
+ assert.equal(confrontationArchives(fresh).highest,null);
+ assert.equal(confrontationArchives(fresh).remaining,30);
+ let p=recordConfrontationResult(fresh,id,'active','win');
+ assert.equal(confrontationArchives(p).groups[0].opponents[0].bestTurns,null);
+ p=recordConfrontationResult(p,id,'active','win',{turns:6,hp:50,maxHealth:100});
+ p=recordConfrontationResult(p,id,'active','win',{turns:3,hp:25,maxHealth:100});
+ p=recordConfrontationResult(p,id,'active','win',{turns:5,hp:99,maxHealth:100});
+ p=recordConfrontationResult(p,id,'active','loss');
+ assert.equal(p.opponents[id].bestTurns,3);
+ assert.equal(p.opponents[id].bestGuard,99);
+ assert.equal(confrontationArchives(p).rate,80);
+ assert.equal(confrontationArchives(p).groups[0].remaining,9);
+ assert.equal(confrontationArchives(p).groups[1].rate,null);
+ assert.equal(confrontationArchives(p).highest,0);
+ assert.equal(recordConfrontationResult(p,id,'win','win',{turns:1,hp:100,maxHealth:100}),p);
+ assert.equal(recordConfrontationResult(p,id,'active','abandon'),p);
+ assert.throws(()=>recordConfrontationResult(p,id,'active','win',{turns:0,hp:100,maxHealth:100}));
+ assert.throws(()=>restoreConfrontationProgress({...p,opponents:{[id]:{wins:0,losses:1,bestTurns:1,bestGuard:100}}}));
+ assert.throws(()=>restoreConfrontationProgress({...p,opponents:{[id]:{wins:1,losses:0,bestTurns:0,bestGuard:100}}}));
+ assert.throws(()=>restoreConfrontationProgress({...p,opponents:{[id]:{wins:1,losses:0,bestTurns:1,bestGuard:101}}}));
+ assert.throws(()=>restoreConfrontationProgress({...p,opponents:{[id]:{wins:1,losses:0,bestTurns:1}}}));
+ for(let i=1;i<30;i++)p=recordConfrontationResult(p,confrontationId(i),'active','win',{turns:i+1,hp:60,maxHealth:100});
+ const a=confrontationArchives(p);
+ assert.equal(a.defeated,30);assert.equal(a.remaining,0);assert.equal(a.highest,29);assert.equal(a.wins,33);assert.equal(a.losses,1);
+ assert.ok(a.groups.every(g=>g.defeated===10));
+ assert.equal(a.earned,p.earned);assert.equal(a.balance,p.vestiges);
+ for(const achievement of CONFRONTATION_ACHIEVEMENTS)assert.equal(confrontationAchievementProgress(achievement.id,p).current,achievement.target);
+
+ const save={coins:300,dust:0,wins:0,earned:0,opened:0,owned:{1:1},shiny:{},confrontations:p};
+ const restored=(await decodeBackup(await createBackup(save,[1],webcrypto),[1],webcrypto)).state;
+ assert.deepEqual(restored,save);assert.deepEqual(confrontationArchives(restored.confrontations),a);
+ console.log('Chantier 08 : archives, records historiques, taux et six succès vérifiés');
+}

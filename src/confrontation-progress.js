@@ -19,7 +19,7 @@ export function validateConfrontationProgress(p){
  if(Object.hasOwn(p,'unlocks'))validateSanctuaryUnlocks(p.unlocks,p.spent);
  validateActiveBack(p);validateActiveTitle(p);
  for(const [id,v] of Object.entries(p.opponents)){
-  if(!seasonOneIds.has(id)||!allowed(v,['wins','losses'])||!counter(v.wins)||!counter(v.losses)||v.wins+v.losses===0)throw Error('Historique des Confrontations invalide.');
+  if(!seasonOneIds.has(id)||!allowed(v,['wins','losses',...(Object.hasOwn(v??{},'bestTurns')?['bestTurns','bestGuard']:[])])||!counter(v.wins)||!counter(v.losses)||v.wins+v.losses===0||(Object.hasOwn(v,'bestTurns')&&(!v.wins||!counter(v.bestTurns)||v.bestTurns<1||!Number.isInteger(v.bestGuard)||v.bestGuard<0||v.bestGuard>100)))throw Error('Historique des Confrontations invalide.');
  }
  return p;
 }
@@ -44,7 +44,7 @@ export function confrontationReward(progress,id){
 }
 // Une transition active -> résultat définitif seulement. Le moteur de combat
 // conserve l'état terminal : les clics répétés et les abandons n'ajoutent rien.
-export function recordConfrontationResult(progress,id,before,after){
+export function recordConfrontationResult(progress,id,before,after,details){
  validateConfrontationProgress(progress);
  if(!seasonOneIds.has(id))throw Error('Adversaire inconnu.');
  if(before!=='active'||!['win','loss'].includes(after))return progress;
@@ -52,7 +52,15 @@ export function recordConfrontationResult(progress,id,before,after){
  const key=after==='win'?'wins':'losses';
  if(previous[key]===LIMIT)return progress;
  const reward=after==='win'?confrontationReward(progress,id).total:0;
+ const result={...previous,[key]:previous[key]+1};
+ if(after==='win'&&details!==undefined){
+  const {turns,hp,maxHealth}=details;
+  if(!counter(turns)||turns<1||!Number.isSafeInteger(hp)||!Number.isSafeInteger(maxHealth)||hp<1||hp>maxHealth)throw Error('Record de confrontation invalide.');
+  result.bestTurns=Math.min(previous.bestTurns??turns,turns);
+  const guard=Math.floor(hp/maxHealth*100);
+  result.bestGuard=Math.max(previous.bestGuard??guard,guard);
+ }
  // Historique et monnaie sont mis à jour dans le même instantané de sauvegarde.
  return {...progress,vestiges:progress.vestiges+reward,earned:progress.earned+reward,
-  opponents:{...progress.opponents,[id]:{...previous,[key]:previous[key]+1}}};
+  opponents:{...progress.opponents,[id]:result}};
 }

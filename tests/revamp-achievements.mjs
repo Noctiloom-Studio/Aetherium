@@ -29,5 +29,13 @@ for(const threshold of [6,12,18,24]){
 assert.equal(claimCollectionMilestone({seasonId:'marches-de-verre',collectionId:'origines',threshold:6,cards:CARDS.filter(c=>c.id<=24),owned,claims}).ok,false);
 for(let i=1;i<5;i++){trialStats=recordTrialWin(trialStats,i,'maitrise',100);trialRecords=recordPersonalBest(trialRecords,i,'maitrise',100,[{}, {moves:8},{attempts:0},{hints:0},{errors:0}][i]);}
 const complete={...fresh,owned,shiny:{1:true,72:true},finishCounts:counts,wins:100,earned:1000,opened:50,trialStats,trialRecords,collectionMilestones:claims,alchemyKnown:Array.from({length:20},(_,i)=>i),expedition:{route:null,step:0,mode:null,armed:false,completedRoutes:['verriers','veilleurs','traversee-reflets','dernier-accord']}};
-assert.deepEqual(new Set(succesAcquis(CARDS,complete).map(a=>a.id)),new Set(achievementPreviews.map(a=>a.id)));
-console.log('28 succès, titres et fragments vérifiés');
+import {emptyConfrontationProgress,confrontationId,recordConfrontationResult} from '../src/confrontation-progress.js';
+import {CONFRONTATION_ACHIEVEMENTS} from '../src/confrontation-archives.js';
+assert.deepEqual(new Set(succesAcquis(CARDS,complete).map(a=>a.id)),new Set(achievementPreviews.filter(a=>!a.id.startsWith('confrontation-')).map(a=>a.id)));
+let arena=emptyConfrontationProgress();
+arena=recordConfrontationResult(arena,confrontationId(0),'active','loss');
+assert.deepEqual(succesAcquis(CARDS,{...fresh,confrontations:arena}),[]);
+for(let i=0;i<30;i++)arena=recordConfrontationResult(arena,confrontationId(i),'active','win');
+assert.deepEqual(new Set(succesAcquis(CARDS,{...fresh,confrontations:arena}).map(a=>a.id)),new Set(CONFRONTATION_ACHIEVEMENTS.map(a=>a.id)));
+assert.deepEqual(new Set(succesAcquis(CARDS,{...complete,confrontations:arena}).map(a=>a.id)),new Set(achievementPreviews.map(a=>a.id)));
+console.log('34 succès, titres et fragments vérifiés');
