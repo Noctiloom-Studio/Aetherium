@@ -5,6 +5,8 @@ export const confrontationArtworks=Object.freeze({
   "marches-de-verre/initiation/2": "confrontations/marches-de-verre/initiation-02.png",
   "marches-de-verre/initiation/3": "confrontations/marches-de-verre/initiation-03.png",
   "marches-de-verre/initiation/4": "confrontations/marches-de-verre/initiation-04.png",
+  "marches-de-verre/initiation/5": "confrontations/marches-de-verre/initiation-05.png",
+  "marches-de-verre/initiation/6": "confrontations/marches-de-verre/initiation-06.png",
   "marches-de-verre/aventure/4": "confrontations/marches-de-verre/aventure-04.png",
   "marches-de-verre/maitrise/10": "confrontations/marches-de-verre/maitrise-10.png"
 });
