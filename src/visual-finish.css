@@ -471,7 +471,7 @@ dialog.reveal-dialog[open] { display:flex; flex-direction:column; }
 .profile-archive-link {border:0;background:none;color:var(--ui-or-clair);font:600 11px/1.2 system-ui;text-decoration:underline;padding:2px 6px}
 @media(max-height:740px){.archive-metrics{padding:4px 6px;gap:3px 6px}.archive-difficulty{padding:3px 6px}.archive-metrics small{font-size:9px}.profile-hero{gap:3px}}
 
-/* Chantier 10 : pilotes 3:2, visibles sans déformation ni recadrage. */
-.arena-hero img[data-confrontation-art],.arena-battle-hero img[data-confrontation-art] { object-fit:contain; object-position:center; }
+/* Chantier 10 : illustrations 3:2, bandeaux pleins sans déformation ; cadrage centré sur le tiers supérieur. */
+.arena-hero img[data-confrontation-art],.arena-battle-hero img[data-confrontation-art] { object-fit:cover; object-position:center 35%; }
 .archive-opponent:has(.archive-enemy-art) { position:relative; padding-right:76px; }
 .archive-enemy-art { position:absolute; right:7px; top:50%; transform:translateY(-50%); width:60px; height:40px; object-fit:contain; border-radius:4px; }
