@@ -457,8 +457,8 @@ import {confrontationArtworkPath as pilotArtworkPath,confrontationArtworks as pi
 import {readFileSync as readPilotArtwork} from 'node:fs';
 import {createHash as createPilotHash} from 'node:crypto';
 {
- const expected=[[0,"confrontations/marches-de-verre/initiation-01.png","997f6523971728c2580857b61ad0939f1591d271"],[1,"confrontations/marches-de-verre/initiation-02.png","1d2f6cef14636366c89a269518c75fd2f2cc434d"],[2,"confrontations/marches-de-verre/initiation-03.png","b1e32a8592f1157cf902c82ef0aa34d21db70271"],[3,"confrontations/marches-de-verre/initiation-04.png","e931e9c3e76a8d9220e39837769288eaf6f26cb7"],[4,"confrontations/marches-de-verre/initiation-05.png","8b4c211ea3ff35b45ba567b667e5a5a222086c21"],[5,"confrontations/marches-de-verre/initiation-06.png","fcc9a60c84693fcf9d9968b230dd0e6357b5f134"],[6,"confrontations/marches-de-verre/initiation-07.png","3682ae96d02c3db3fecb6025536a4f044fb339c2"],[7,"confrontations/marches-de-verre/initiation-08.png","f5220ca0846e47774c23df0500dec0936af632eb"],[8,"confrontations/marches-de-verre/initiation-09.png","bc0a0e4b33d7c45e0c5248db7e5c99441ad01f37"],[9,"confrontations/marches-de-verre/initiation-10.png","8136ba80b19d8f696f85ba7362546c597868b023"],[13,"confrontations/marches-de-verre/aventure-04.png","b8742e1c0d7574901706bf5d130367079ef34585"],[29,"confrontations/marches-de-verre/maitrise-10.png","9e5d08719cfa84225acc70065100618010d9b036"]];
- assert.equal(Object.keys(pilotArtworkRegistry).length,12);
+ const expected=[[0,"confrontations/marches-de-verre/initiation-01.png","997f6523971728c2580857b61ad0939f1591d271"],[1,"confrontations/marches-de-verre/initiation-02.png","1d2f6cef14636366c89a269518c75fd2f2cc434d"],[2,"confrontations/marches-de-verre/initiation-03.png","b1e32a8592f1157cf902c82ef0aa34d21db70271"],[3,"confrontations/marches-de-verre/initiation-04.png","e931e9c3e76a8d9220e39837769288eaf6f26cb7"],[4,"confrontations/marches-de-verre/initiation-05.png","8b4c211ea3ff35b45ba567b667e5a5a222086c21"],[5,"confrontations/marches-de-verre/initiation-06.png","fcc9a60c84693fcf9d9968b230dd0e6357b5f134"],[6,"confrontations/marches-de-verre/initiation-07.png","3682ae96d02c3db3fecb6025536a4f044fb339c2"],[7,"confrontations/marches-de-verre/initiation-08.png","f5220ca0846e47774c23df0500dec0936af632eb"],[8,"confrontations/marches-de-verre/initiation-09.png","bc0a0e4b33d7c45e0c5248db7e5c99441ad01f37"],[9,"confrontations/marches-de-verre/initiation-10.png","8136ba80b19d8f696f85ba7362546c597868b023"],[10,"confrontations/marches-de-verre/aventure-01.png","bec7d50d60627a4e4f5c6e2c1dba7ffeffc84b6e"],[13,"confrontations/marches-de-verre/aventure-04.png","b8742e1c0d7574901706bf5d130367079ef34585"],[29,"confrontations/marches-de-verre/maitrise-10.png","9e5d08719cfa84225acc70065100618010d9b036"]];
+ assert.equal(Object.keys(pilotArtworkRegistry).length,13);
  for(const [rank,file,sha] of expected){
   assert.equal(pilotArtworkPath(rank),file);
   const bytes=readPilotArtwork(new URL('../assets/'+file,import.meta.url));
@@ -467,7 +467,7 @@ import {createHash as createPilotHash} from 'node:crypto';
   assert.equal(bytes.readUInt32BE(20),1024);
   assert.equal(createPilotHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0','\0')).update(bytes).digest('hex'),sha);
  }
- for(let rank=0;rank<40;rank++)if(![0,1,2,3,4,5,6,7,8,9,13,29].includes(rank))assert.equal(pilotArtworkPath(rank),null);
+ for(let rank=0;rank<40;rank++)if(![0,1,2,3,4,5,6,7,8,9,10,13,29].includes(rank))assert.equal(pilotArtworkPath(rank),null);
  assert.equal(pilotArtworkPath(-1),null);
  assert.equal(pilotArtworkPath(1.5),null);
 }
