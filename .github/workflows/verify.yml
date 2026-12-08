@@ -34,6 +34,14 @@ jobs:
           done
           node tests/season-release-gate.mjs
           node tests/immersive-smoke.mjs
+          node tests/arcane-circuits-smoke.mjs
+          node tests/codex-performance-smoke.mjs
+          node tests/finish-crafting-smoke.mjs
+          node tests/journey-progress-smoke.mjs
+          node tests/lore-archive-smoke.mjs
+          node tests/signature-objectives-smoke.mjs
+          node tests/stability-holo-lifecycle-smoke.mjs
+          node tests/stability-odds-smoke.mjs
       - name: Economy audits
         run: |
           node scripts/audit-economy.mjs
