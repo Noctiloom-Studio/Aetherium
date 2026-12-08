@@ -2,6 +2,7 @@
 import {confrontationId} from './confrontation-progress.js';
 export const confrontationArtworks=Object.freeze({
   "marches-de-verre/initiation/1": "confrontations/marches-de-verre/initiation-01.png",
+  "marches-de-verre/initiation/3": "confrontations/marches-de-verre/initiation-03.png",
   "marches-de-verre/aventure/4": "confrontations/marches-de-verre/aventure-04.png",
   "marches-de-verre/maitrise/10": "confrontations/marches-de-verre/maitrise-10.png"
 });
