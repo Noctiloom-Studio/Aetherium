@@ -9,6 +9,8 @@ import {getCraftCost,craftCard,CRAFT_COSTS} from '../src/crafting.js';
 import {trialReward,DIFFICULTIES} from '../src/trial-progress.js';
 import {milestonesFor,claimCollectionMilestone} from '../src/collection-milestones.js';
 
+import {loadHistoricalState} from '../src/historical-state.js';
+
 const seasonId='marches-de-verre';
 const editions=[
  ['origines',ORIGINES,drawPack],
@@ -19,7 +21,7 @@ const source=readFileSync(new URL('../src/interface.js',import.meta.url),'utf8')
 const trialBlock=source.slice(source.indexOf('const trials=['),source.indexOf('const packs=['));
 const trials=[...trialBlock.matchAll(/\['([^']+)','[^']+','[^']*',(\d+)\]/g)].map(m=>({name:m[1],base:Number(m[2])}));
 assert.equal(trials.length,5);
-const startCoins=Number(readFileSync(new URL('../src/historical-state.js',import.meta.url),'utf8').match(/const fresh=\(\)=>\(\{coins:(\d+)/)?.[1]);
+const startCoins=loadHistoricalState({rawState:null,block(){throw Error('État initial illisible')}}).coins;
 assert.ok(Number.isSafeInteger(startCoins));
 const p=(a,n)=>a[Math.ceil(n*a.length)-1];
 const summary=values=>{

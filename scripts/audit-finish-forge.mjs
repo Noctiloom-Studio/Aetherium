@@ -6,6 +6,9 @@ import {REFLETS_CARDS,AU_DELA_BOOSTER_CARDS,drawRefletsPack,drawAuDelaPack} from
 import {duplicateDustReward} from '../src/duplicate-rewards.js';
 import {getFinishCraftCost} from '../src/finish-crafting.js';
 import {FINISH_KEYS} from '../src/finishes.js';
+// La consécration Aethérique utilise des Vestiges, pas les Éclats de la Forge.
+const forgeFinishes=FINISH_KEYS.filter(f=>f!=='aetheric');
+assert.ok(ORIGINES.every(c=>getFinishCraftCost(c,'aetheric')===null));
 function seeded(seed){let x=seed>>>0;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
 for(const [index,[label,pool,draw]] of [['origines',ORIGINES,drawPack],['reflets-brises',REFLETS_CARDS,drawRefletsPack],['au-dela-du-verre',AU_DELA_BOOSTER_CARDS,drawAuDelaPack]].entries()){
  const results=[];
@@ -20,7 +23,7 @@ for(const [index,[label,pool,draw]] of [['origines',ORIGINES,drawPack],['reflets
     seen.add(pull.id);variants.add(pull.id+':'+pull.finish);
    }
    // All still-missing finishes; a missing discovery can first be forged as Normal.
-   needed=pool.reduce((total,c)=>total+FINISH_KEYS.reduce((n,f)=>n+(variants.has(c.id+':'+f)?0:getFinishCraftCost(c,f)),0),0);
+   needed=pool.reduce((total,c)=>total+forgeFinishes.reduce((n,f)=>n+(variants.has(c.id+':'+f)?0:getFinishCraftCost(c,f)),0),0);
   }while(dust<needed);
   results.push(pack);
  }
