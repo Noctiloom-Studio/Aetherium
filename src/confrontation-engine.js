@@ -122,6 +122,15 @@ export const enemies = tiers.flatMap(({ label, playable, names }, tier) =>
   })
 );
 
+// Disponibilité publique indépendante du catalogue et des simulations internes.
+export const RELEASED_CONFRONTATION_COUNT = 10;
+export const isConfrontationAvailable = rank => Number.isInteger(rank) && rank >= 0 &&
+  rank < RELEASED_CONFRONTATION_COUNT && enemies[rank]?.playable === true;
+export function createReleasedBattle(team, rank = 0) {
+  if (!isConfrontationAvailable(rank)) throw Error('Rang indisponible');
+  return createBattle(team, rank);
+}
+
 export function stats(card) {
   return { attack: card.attack, health: card.health, flux: card.flux ?? Math.max(1, Math.round((card.attack + card.health) / 4)) };
 }

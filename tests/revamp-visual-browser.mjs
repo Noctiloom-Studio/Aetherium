@@ -227,6 +227,8 @@ try{
   await click('close');
   assert.equal(await evalPage("document.querySelectorAll('#dialog .recto-lab-card').length"),0,'Les rectos sont démontés à la fermeture du bilan');
   await click('tab:play');await click('confrontations');await snapshot('confrontations-alliance',w,h);
+  assert.deepEqual(await evalPage("Array.from(document.querySelectorAll('#arena-rank option'),o=>Number(o.value))"),Array.from({length:10},(_,i)=>i));
+  assert.deepEqual(await evalPage("Array.from(document.querySelectorAll('#arena-rank optgroup'),g=>g.label)"),['Initiation']);
   assert.equal(await evalPage("document.querySelector('[data-go=arenaStart]').disabled"),true);
   const pickRole=async role=>evalPage("(()=>{const s=document.querySelector('[data-arena-role=\""+role+"\"]');if(s.options.length>1){s.value=s.options[1].value;s.dispatchEvent(new Event('change',{bubbles:true}));}return true})()");
   for(let role=0;role<4;role++)await pickRole(role);
@@ -267,7 +269,7 @@ try{
    await click('sanctuaryTab:'+tab);assert.ok(await sanctuaryTabsFit(),'Onglets alignés : '+tab);await snapshot('sanctuaire-'+tab,w,h);
    if(tab==='archives'){
     assert.equal(await evalPage("document.querySelector('.archive-overview').dataset.defeated"),arenaWon?'1':'0');
-    assert.equal(await evalPage("document.querySelectorAll('.archive-difficulty').length"),3);
+    assert.equal(await evalPage("document.querySelectorAll('.archive-difficulty').length"),1);
     await click('archiveDetail:0-0');
     assert.equal(await evalPage("document.querySelectorAll('.archive-opponent').length"),5);
     assert.ok(await evalPage("(()=>{const row=document.querySelector('.archive-opponent');const p=JSON.parse(localStorage.getItem('aetherium-dev-save-v1')).confrontations.opponents['marches-de-verre/initiation/1'];return row.textContent.includes('Record : '+(p?.bestTurns??'—'))})()"));
@@ -347,7 +349,7 @@ try{
   assert.ok(await evalPage("!document.querySelector('#stage .heading')&&document.querySelector('#stage h1.screen-reader-heading').textContent==='Les Succès'"),'Succès sans en-tête décoratif');
   assert.equal(await evalPage("document.querySelector('[data-go=\"achievement:premiers-pas\"]').dataset.status"),'reached');
   assert.equal(await evalPage("document.querySelector('[data-go=\"achievement:curieux\"]').dataset.status"),'reached');
-  await click('profile');await snapshot('profil',w,h);await click('archiveOverview');assert.equal(await evalPage("document.querySelectorAll('#dialog .archive-difficulty').length"),3);await click('close');await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
+  await click('profile');await snapshot('profil',w,h);await click('archiveOverview');assert.equal(await evalPage("document.querySelectorAll('#dialog .archive-difficulty').length"),1);await click('close');await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
   assert.equal(await evalPage("document.querySelector('#stage h1').textContent"),'Les Succès');
   // Vérifier la vraie persistance et l'absence de champs propres à l'interface.
   const saved=await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-save-v1'))");

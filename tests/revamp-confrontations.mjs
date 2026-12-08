@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import {CARDS} from '../src/collection-data.js';
-import {enemies,stats,createBattle,enemyPhase,enemyShield,intent,playTurn,turnOutcome} from '../src/confrontation-engine.js';
+import {enemies,stats,createBattle,createReleasedBattle,isConfrontationAvailable,RELEASED_CONFRONTATION_COUNT,enemyPhase,enemyShield,intent,playTurn,turnOutcome} from '../src/confrontation-engine.js';
 const hero={type:'Héros',attack:20,health:25},spell={type:'Sort',attack:12,health:12};
 assert.equal(enemies.length,40);
+assert.equal(RELEASED_CONFRONTATION_COUNT,10);
+assert.deepEqual(enemies.flatMap((e,i)=>isConfrontationAvailable(i)?[i]:[]),Array.from({length:10},(_,i)=>i));
+for(let rank=0;rank<10;rank++)assert.equal(createReleasedBattle([hero],rank).enemy,enemies[rank]);
+for(let rank=10;rank<40;rank++)assert.throws(()=>createReleasedBattle([hero],rank),/Rang indisponible/);
+for(const rank of [-1,1.5,NaN,'0',40])assert.equal(isConfrontationAvailable(rank),false);
 assert.equal(new Set(enemies.map(enemy=>enemy.name)).size,40);
 assert.equal(enemies.filter(enemy=>enemy.playable).length,30);
 for(let tier=0;tier<4;tier++){
@@ -413,7 +418,7 @@ import {BOOSTER_REGISTRY} from '../src/collection-data.js';
  console.log('Chantier 07 : titres, reliquaires, conditions, protection Signature, sauvegarde vérifiés');
 }
 
-import {confrontationArchives,CONFRONTATION_ACHIEVEMENTS,confrontationAchievementProgress} from '../src/confrontation-archives.js';
+import {confrontationArchives,releasedConfrontationArchives,CONFRONTATION_ACHIEVEMENTS,confrontationAchievementProgress} from '../src/confrontation-archives.js';
 
 {
  const id=confrontationId(0),fresh=emptyConfrontationProgress();
@@ -442,6 +447,8 @@ import {confrontationArchives,CONFRONTATION_ACHIEVEMENTS,confrontationAchievemen
  for(let i=1;i<30;i++)p=recordConfrontationResult(p,confrontationId(i),'active','win',{turns:i+1,hp:60,maxHealth:100});
  const a=confrontationArchives(p);
  assert.equal(a.defeated,30);assert.equal(a.remaining,0);assert.equal(a.highest,29);assert.equal(a.wins,33);assert.equal(a.losses,1);
+  const published=releasedConfrontationArchives(p);
+  assert.equal(published.groups.length,1);assert.equal(published.defeated,10);assert.equal(published.remaining,0);assert.equal(published.highest,9);assert.equal(published.balance,a.balance);
  assert.ok(a.groups.every(g=>g.defeated===10));
  assert.equal(a.earned,p.earned);assert.equal(a.balance,p.vestiges);
  for(const achievement of CONFRONTATION_ACHIEVEMENTS)assert.equal(confrontationAchievementProgress(achievement.id,p).current,achievement.target);

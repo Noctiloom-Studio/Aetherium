@@ -5,7 +5,7 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 ## En cours
 | Depuis | Qui | Travail | Fichiers concernés |
 | --- | --- | --- | --- |
-| 08/12/2026 | ChatGPT | Limiter les Confrontations au contenu ouvert | Moteur, interface, archives et tests |
+|  |  |  |  |
 
 ## Erreurs remontées
 | Date | Signalé par | Problème | État |
@@ -17,6 +17,7 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 - Publier sur main uniquement sur ordre du propriétaire et après validation des tests.
 
 ## Journal
+- 08/12/2026 : limitation des Confrontations aux dix premiers adversaires ouverts, verrouillage des autres rangs à la sélection et au lancement, archives et objectifs visibles adaptés. Catalogue, illustrations, sauvegardes et simulations historiques préservés. Tests de régression ajoutés ; CI à vérifier avant publication.
 - 07/12/2026 : ambiance sonore, réglages déplacés dans Options, suppression du bouton flottant. Validation utilisateur.
 - 07/12/2026 : retrait des documents de conception et audits détaillés du dépôt courant ; sources, graphismes, sauvegardes et tests conservés. Aucun changement de logique de jeu. Dépendances documentaires des tests contrôlées ; recette graphique CI réussie.
 
