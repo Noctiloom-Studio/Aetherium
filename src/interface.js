@@ -860,7 +860,7 @@ function renderConfrontations(){
 function renderSanctuary(){
  const summary=sanctuaryStats(confrontationProgress);
  const head=heading('Sanctuaire',true)+'<div class="adventure-hero sanctuary-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>Sanctuaire des Vestiges</h2></div>'+switcher(SANCTUARY_TABS,sanctuaryTab,'sanctuaryTab');
- const categories=[['backs','Dos de cartes','Personnalisation de la collection'],['astral','Finition Aethérique','Consécration des cartes possédées'],['titles','Titres','Distinctions honorifiques'],['reliquaries','Reliquaires','Récompenses arcaniques']];
+ const categories=[['backs','Dos de cartes','Personnalisation de la collection'],['astral','Finition Aethérique','Consécration des cartes'],['titles','Titres','Distinctions honorifiques'],['reliquaries','Reliquaires','Récompenses arcaniques']];
  const statusNames={unknown:'Indisponible',owned:'Obtenu',locked:'À venir',condition:'Condition non remplie',funds:'Vestiges insuffisants',available:'Obtenir'};
  const row=item=>{
   const original=item.id==='original',offer=original?{status:'owned'}:sanctuaryOffer(confrontationProgress,item.id),equipped=cardBack(confrontationProgress).id===item.id,owned=offer.status==='owned';

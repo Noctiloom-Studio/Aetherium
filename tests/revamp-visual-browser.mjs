@@ -254,6 +254,7 @@ try{
   assert.equal(await evalPage("document.querySelector('.arena-reward').dataset.first"),arenaWon?'false':'true');
   assert.equal(await evalPage("document.querySelector('.arena-reward').dataset.reward"),arenaWon?'1':'3');
   await click('sanctuary');await snapshot('sanctuaire-recompenses',w,h);
+  assert.ok(await evalPage("(()=>{const tiles=[...document.querySelectorAll('.sanctuary-category')];const buttons=tiles.map(t=>t.querySelector('button').getBoundingClientRect());return tiles.length===4&&tiles[1].querySelector('small').textContent==='Consécration des cartes'&&Math.abs(buttons[0].top-buttons[1].top)<2&&Math.abs(buttons[2].top-buttons[3].top)<2})()"),'Les boutons du Sanctuaire sont alignés par rangée, même si les descriptions occupent plusieurs lignes');
   assert.equal(await evalPage("document.querySelectorAll('#stage > .tabs button').length"),4);
   for(const tab of ['astral','titles','archives','rewards','backs']){
    await click('sanctuaryTab:'+tab);await snapshot('sanctuaire-'+tab,w,h);

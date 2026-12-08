@@ -403,7 +403,7 @@ dialog.reveal-dialog[open] { display:flex; flex-direction:column; }
 .sanctuary-category,.sanctuary-empty { display:flex; flex-direction:column; gap:4px; min-width:0; text-align:center; }
 .sanctuary-category strong,.sanctuary-empty strong,.sanctuary-offer strong { color:var(--ui-or-clair); font-size:13px; }
 .sanctuary-category small,.sanctuary-empty small,.sanctuary-offer small { font:10px/1.2 system-ui; color:var(--ui-secondaire); }
-.sanctuary-category .secondary { min-height:32px!important; font-size:11px; }
+.sanctuary-category .secondary { min-height:32px!important; font-size:11px; margin-top:auto; }
 .sanctuary-offers { display:grid; gap:4px; flex:none; }
 .sanctuary-offer { display:flex; align-items:center; justify-content:space-between; gap:4px; padding:4px 6px; }
 .sanctuary-offer > span { display:flex; flex-direction:column; min-width:0; }
