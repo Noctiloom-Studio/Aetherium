@@ -30,7 +30,7 @@ export function journeyProgress(cards,state={}){
   const finishTotal=finishStats.reduce((n,f)=>n+f.total,0);
   const finishCount=finishStats.reduce((n,f)=>n+f.unique,0);
   collection.push(track(prefix+'-cards','Archives · '+season.title,'Cartes différentes découvertes dans cette saison.',discovered,[12,24,48,seasonCards.length].filter(n=>n<=seasonCards.length),'collection'));
-  collection.push(track(prefix+'-finishes','Les quatre finitions · '+season.title,'Versions différentes obtenues ; la Signature compte uniquement en Chromatique.',finishCount,[25,75,150,finishTotal].filter(n=>n<=finishTotal),'collection'));
+  collection.push(track(prefix+'-finishes','Les cinq finitions · '+season.title,'Versions différentes obtenues ; la Signature compte en Chromatique et en Aethérique.',finishCount,[25,75,150,finishTotal].filter(n=>n<=finishTotal),'collection'));
  }
  const stats=sanitizedTrialStats(state.trialStats),records=sanitizedTrialRecords(state.trialRecords);
  const medals=stats.reduce((n,row,index)=>n+trialChallengesFor(index,row,records[index]).filter(m=>m.earned).length,0);
