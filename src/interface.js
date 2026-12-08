@@ -251,7 +251,7 @@ function renderCircuitDetail(){
  button(v.finished?'Autres circuits':'Quitter le circuit','routeLeave:circuits','secondary')+'<p class="preview-note">Aucun bonus de circuit · gains normaux des épreuves.</p>';
 }
 const hero=(title,img)=>'<div class="hero"><img src="'+img+'" alt=""><h2>'+safe(title)+'</h2></div>';
-const switcher=(options,value,action)=>'<div class="tabs">'+options.map(([k,t])=>'<button data-go="'+action+':'+k+'" aria-pressed="'+(value===k)+'">'+safe(t)+'</button>').join('')+'</div>';
+const switcher=(options,value,action)=>'<div class="tabs'+(action==='sanctuaryTab'?' sanctuary-tabs':'')+'">'+options.map(([k,t])=>'<button data-go="'+action+':'+k+'" aria-pressed="'+(value===k)+'">'+safe(t)+'</button>').join('')+'</div>';
 // Les cartes utilisent les illustrations officielles ; aucun cadre de concept ne remplace le recto canonique.
 let collectionFinish='all',collectionType='all',collectionRarity='all',collectionQuery='';
 function visibleCollection(){
