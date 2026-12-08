@@ -265,6 +265,18 @@ try{
   }
   for(const tab of ['astral','titles','archives','rewards','backs']){
    await click('sanctuaryTab:'+tab);assert.ok(await sanctuaryTabsFit(),'Onglets alignés : '+tab);await snapshot('sanctuaire-'+tab,w,h);
+   if(tab==='archives'){
+    assert.equal(await evalPage("document.querySelector('.archive-overview').dataset.defeated"),arenaWon?'1':'0');
+    assert.equal(await evalPage("document.querySelectorAll('.archive-difficulty').length"),3);
+    await click('archiveDetail:0-0');
+    assert.equal(await evalPage("document.querySelectorAll('.archive-opponent').length"),5);
+    assert.ok(await evalPage("(()=>{const row=document.querySelector('.archive-opponent');const p=JSON.parse(localStorage.getItem('aetherium-dev-save-v1')).confrontations.opponents['marches-de-verre/initiation/1'];return row.textContent.includes('Record : '+(p?.bestTurns??'—'))})()"));
+    await snapshot('archives-initiation-1',w,h);
+    await click('archiveDetail:0-1');assert.equal(await evalPage("document.querySelectorAll('.archive-opponent').length"),5);
+    await snapshot('archives-initiation-2',w,h);
+    await click('archiveOverview');
+    assert.equal(await evalPage("document.querySelector('dialog').open"),false);
+   }
   }
   assert.equal(await evalPage("document.querySelectorAll('[data-go^=sanctuaryBuy]:disabled').length"),4);
   assert.equal(await evalPage("document.querySelectorAll('.sanctuary-back-preview img').length"),5);
@@ -335,7 +347,7 @@ try{
   assert.ok(await evalPage("!document.querySelector('#stage .heading')&&document.querySelector('#stage h1.screen-reader-heading').textContent==='Les Succès'"),'Succès sans en-tête décoratif');
   assert.equal(await evalPage("document.querySelector('[data-go=\"achievement:premiers-pas\"]').dataset.status"),'reached');
   assert.equal(await evalPage("document.querySelector('[data-go=\"achievement:curieux\"]').dataset.status"),'reached');
-  await click('profile');await snapshot('profil',w,h);await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
+  await click('profile');await snapshot('profil',w,h);await click('archiveOverview');assert.equal(await evalPage("document.querySelectorAll('#dialog .archive-difficulty').length"),3);await click('close');await click('profileTitles');await snapshot('titres',w,h);await click('close');await click('profileBack');
   assert.equal(await evalPage("document.querySelector('#stage h1').textContent"),'Les Succès');
   // Vérifier la vraie persistance et l'absence de champs propres à l'interface.
   const saved=await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-save-v1'))");

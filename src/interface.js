@@ -28,6 +28,7 @@ import {nextMemoryRitual,buildMemoryDeck} from './memory-rituals.js';
 import {nextRuneRitual,runeExpectedAt} from './rune-rituals.js';
 import {trialRules,trialObjective,trialScore,trialReward,emptyTrialStats,recordTrialWin,masteryLevel} from './trial-progress.js';
 import {achievementPreviews} from './achievement-preview-data.js';
+import {confrontationArchives,CONFRONTATION_ACHIEVEMENTS,confrontationAchievementProgress} from './confrontation-archives.js';
 import {SEASONS,cardsForCollection} from './seasons.js?v=seasons-09';
 import {getCraftCost} from './crafting.js';
 import {getFinishCraftCost,canCraftFinish} from './finish-crafting.js';
@@ -468,11 +469,13 @@ const achievementGroups={
  collection:['collectionneur','archiviste','chasseur-de-legendes','premiere-carte','origines-complete','reflets-brises-complet','au-dela-du-verre-complet','marches-de-verre-completes','eclat-rare','premiere-holographique','premiere-calligraphique','quatre-finitions'],
  boosters:['curieux','dix-boosters','cinquante-boosters'],
  trials:['premiers-pas','explorateur','archeologue','cent-victoires','maitre-polyvalent','medaille-or','cinq-medailles-or'],
- adventures:['premiere-expedition','quatre-expeditions','quatre-fragments','vingt-recettes','pactole','serment-secret']
+ adventures:['premiere-expedition','quatre-expeditions','quatre-fragments','vingt-recettes','pactole','serment-secret'],
+ confrontations:CONFRONTATION_ACHIEVEMENTS.map(a=>a.id)
 };
-function achievementState(){return {...sessionInventory,wins:sessionWins,earned:sessionEarned,opened:state.opened,trialStats,trialRecords,expedition:expeditionState,collectionMilestones:milestoneClaims,alchemyKnown};}
+function achievementState(){return {...sessionInventory,wins:sessionWins,earned:sessionEarned,opened:state.opened,trialStats,trialRecords,expedition:expeditionState,collectionMilestones:milestoneClaims,alchemyKnown,confrontations:confrontationProgress};}
 function earnedAchievements(){return new Set(succesAcquis(CARDS,achievementState()).map(a=>a.id));}
 function achievementProgress(id){
+ const arena=confrontationAchievementProgress(id,confrontationProgress);if(arena)return arena;
  const count=(current,target)=>({current:Math.min(current,target),target});
  const range=(first,last)=>count(CARDS.filter(c=>c.id>=first&&c.id<=last&&state.owned.has(c.id)).length,last-first+1);
  const gold=trialStats.filter((s,i)=>trialChallengesFor(i,s,trialRecords[i]).some(m=>m.id==='or'&&m.earned)).length;
@@ -522,7 +525,7 @@ function renderAchievements(){
   '<span class="achievement-status">'+(done?'Atteint':p?p.current+' / '+p.target:'Secret')+'</span></button>';
  }).join('');
  return accessibleHeading('Les Succès')+'<div class="achievement-summary">'+uiIcon('succes')+'<div><strong>'+reached+' / '+achievementPreviews.length+'</strong><small>Objectifs atteints dans cet aperçu</small><div class="progress" role="progressbar" aria-label="Objectifs atteints" aria-valuemin="0" aria-valuemax="'+achievementPreviews.length+'" aria-valuenow="'+reached+'"><i style="width:'+reached/achievementPreviews.length*100+'%"></i></div></div></div>'+
- '<select class="select" id="achievement-filter" aria-label="Catégorie de succès">'+[['all','Tous les succès'],['collection','Collection et finitions'],['boosters','Boosters'],['trials','Épreuves'],['adventures','Aventures et autres']].map(([id,label])=>'<option value="'+id+'" '+(achievementFilter===id?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
+ '<select class="select" id="achievement-filter" aria-label="Catégorie de succès">'+[['all','Tous les succès'],['collection','Collection et finitions'],['boosters','Boosters'],['trials','Épreuves'],['adventures','Aventures et autres'],['confrontations','Confrontations']].map(([id,label])=>'<option value="'+id+'" '+(achievementFilter===id?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
  '<div class="achievement-list">'+rows+'</div><div class="pager"><button data-go="achievementPage:-1" '+(achievementPage===0?'disabled':'')+' aria-label="Page précédente">‹ Préc.</button><span>Page '+(achievementPage+1)+' / '+pages+'</span><button data-go="achievementPage:1" '+(achievementPage>=pages-1?'disabled':'')+' aria-label="Page suivante">Suiv. ›</button></div>'+
  '<p class="preview-note">'+(DEV_PREVIEW?'Succès DEV isolés · aucun envoi à la plateforme.':'Succès locaux · profil Noctiloom compatible.')+'</p>';
 }
@@ -535,7 +538,7 @@ function renderProfile(){
  const reached=earnedAchievements().size,titles=earnedTrialTitles(trialStats,trialRecords),extraTitles=SANCTUARY_CATALOG.filter(t=>t.group==='titles'),equipped=sanctuaryTitle(confrontationProgress)||titles.find(t=>t.id===equippedTitle&&t.earned);
  const studioProfile=!DEV_PREVIEW?globalThis.NoctiloomProfil?.obtenir():null;
  const stats=[['collection','Cartes découvertes',state.owned.size+' / '+CARDS.length],['boosters','Boosters ouverts',state.opened],['couronne','Couronnes',state.coins],['eclat','Éclats',state.dust],['jouer','Victoires',sessionWins],['etoile','Couronnes gagnées',sessionEarned]];
- return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>'+safe(studioProfile?.pseudo||equipped?.name||(DEV_PREVIEW?'Profil de développement':'Voyageur des Marches'))+'</strong><small>'+safe(equipped?.name||(DEV_PREVIEW?'Développement · sauvegarde isolée':'Sauvegarde locale'))+'</small></div>'+
+ return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>'+safe(studioProfile?.pseudo||equipped?.name||(DEV_PREVIEW?'Profil de développement':'Voyageur des Marches'))+'</strong><small>'+safe(equipped?.name||(DEV_PREVIEW?'Développement · sauvegarde isolée':'Sauvegarde locale'))+'</small><button class="profile-archive-link" data-go="archiveOverview">Confrontations · '+confrontationArchives(confrontationProgress).defeated+' / 30</button></div>'+
  '<div class="profile-stats">'+stats.map(([icon,label,value])=>'<div class="profile-stat">'+uiIcon(icon)+'<span><small>'+label+'</small><strong>'+value+'</strong></span></div>').join('')+'</div>'+
  '<div class="profile-links"><button class="adventure-card" data-go="tab:ach">'+uiIcon('succes','adventure-icon')+'<span class="adventure-copy"><strong>Succès</strong><small>'+reached+' objectifs atteints dans cette session</small></span>'+uiIcon('suivant','adventure-arrow')+'</button>'+
  '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+(titles.filter(t=>t.earned).length+extraTitles.filter(t=>Object.hasOwn(confrontationProgress.unlocks??{},t.id)).length)+' / '+(titles.length+extraTitles.length)+' titres</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
@@ -857,8 +860,31 @@ function renderConfrontations(){
  '<p class="hint arena-summary">'+(valid?team.length+' / 4 cartes · Garde '+team.reduce((s,c)=>s+c.health,0)+' · Adversaire '+enemies[battleRank].hp:'Une carte par catégorie · Héros ou Créature obligatoire')+'</p>'+
  '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note arena-reward" data-first="'+reward.firstVictory+'" data-reward="'+reward.total+'"><img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png?v=tablette-3" alt=""><strong>+'+reward.total+' Vestiges</strong><span>'+(reward.firstVictory?'1re victoire ×3':'Déjà vaincu')+'</span></p>'+sanctuaryLink();
 }
+function archiveRate(rate){return rate===null?'—':rate+' %';}
+function renderArchiveOverview(){
+ const a=confrontationArchives(confrontationProgress);
+ const number=n=>n.toLocaleString('fr-FR');
+ const metrics=[['Adversaires',a.defeated+' / 30'],['Réussite',archiveRate(a.rate)],['Victoires',number(a.wins)],['Défaites',number(a.losses)],['Vestiges obtenus',number(a.earned)],['Vestiges dépensés',number(a.spent)]];
+ return '<div class="archive-overview" data-defeated="'+a.defeated+'" data-wins="'+a.wins+'" data-losses="'+a.losses+'"><div class="panel archive-metrics">'+metrics.map(([label,value])=>'<div><small>'+safe(label)+'</small><strong>'+safe(value)+'</strong></div>').join('')+'</div>'+
+ '<div class="archive-difficulties">'+a.groups.map(g=>'<button class="panel archive-difficulty" data-go="archiveDetail:'+g.index+'-0"><span><strong>'+safe(g.name)+'</strong><small>'+number(g.wins)+' V · '+number(g.losses)+' D · '+archiveRate(g.rate)+'</small></span><span class="archive-completion"><strong>'+g.defeated+' / 10</strong><span class="progress" role="progressbar" aria-label="'+safe(g.name)+' : adversaires vaincus" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+g.defeated+'"><i style="width:'+g.defeated*10+'%"></i></span></span></button>').join('')+'</div>'+
+ '<p class="archive-footnote">'+(a.highest===null?'Aucun adversaire vaincu.':'Plus haut rang vaincu : '+safe(enemies[a.highest].difficulty+' '+enemies[a.highest].power))+' · Ascension à venir</p></div>';
+}
+function showArchiveDetail(value){
+ if(state.screen!=='profile'&&!(state.screen==='sanctuary'&&sanctuaryTab==='archives'))return;
+ if(!/^[0-2]-[01]$/.test(value))return;
+ const [tier,page]=value.split('-').map(Number),g=confrontationArchives(confrontationProgress).groups[tier];
+ const rows=g.opponents.slice(page*5,page*5+5).map(r=>{
+  const enemy=enemies[r.rank];
+  return '<div class="archive-opponent panel" data-rank="'+r.rank+'"><strong>'+safe(enemy.power+' · '+enemy.name)+'</strong><small>'+(r.wins?'Vaincu':r.losses?'Tenté':'À découvrir')+' · '+r.wins+' V / '+r.losses+' D</small><small>Record : '+(r.bestTurns===null?'—':r.bestTurns+' tour(s)')+' · Garde : '+(r.bestGuard===null?'—':r.bestGuard+' %')+'</small></div>';
+ }).join('');
+ modal('Archives · '+g.name,'<div class="archive-detail"><p class="hint">'+g.defeated+' vaincus · '+g.remaining+' restants · '+archiveRate(g.rate)+'</p>'+rows+
+ '<div class="archive-pager">'+button('I – V','archiveDetail:'+tier+'-0','secondary')+button('VI – X','archiveDetail:'+tier+'-1','secondary')+'</div><p class="archive-footnote">Records de victoire depuis leur activation. — : aucun record disponible.</p>'+button('Retour','archiveOverview','secondary')+'</div>');
+}
+function showArchiveOverview(){
+ if(state.screen==='profile')modal('Archives des Confrontations',renderArchiveOverview()+button('Fermer','close','secondary'));
+ else if(state.screen==='sanctuary'&&sanctuaryTab==='archives'&&dialog.open)dialog.close();
+}
 function renderSanctuary(){
- const summary=sanctuaryStats(confrontationProgress);
  const head=heading('Sanctuaire',true)+'<div class="adventure-hero sanctuary-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>Sanctuaire des Vestiges</h2></div>'+switcher(SANCTUARY_TABS,sanctuaryTab,'sanctuaryTab');
  const categories=[['backs','Dos de cartes','Personnalisation de la collection'],['astral','Finition Aethérique','Consécration des cartes'],['titles','Titres','Distinctions honorifiques'],['reliquaries','Reliquaires','Récompenses arcaniques']];
  const statusNames={unknown:'Indisponible',owned:'Obtenu',locked:'À venir',condition:'Condition non remplie',funds:'Vestiges insuffisants',available:'Obtenir'};
@@ -869,7 +895,7 @@ function renderSanctuary(){
  let body='';
  if(sanctuaryTab==='rewards')body='<div class="sanctuary-categories">'+categories.map(([id,name,desc])=>'<div class="sanctuary-category panel"><strong>'+safe(name)+'</strong><small>'+safe(desc)+'</small>'+(id==='backs'?'<button class="secondary" data-go="sanctuaryTab:backs">Consulter</button>':'<button class="secondary" data-go="sanctuaryTab:'+id+'">Consulter</button>')+'</div>').join('')+'</div>';
  else if(sanctuaryTab==='backs')body='<div class="sanctuary-offers">'+[ORIGINAL_BACK,...SANCTUARY_CATALOG.filter(i=>i.group==='backs')].map(row).join('')+'</div>'+button('Retour aux récompenses','sanctuaryTab:rewards','secondary');
- else if(sanctuaryTab==='archives')body='<div class="sanctuary-records panel">'+[['Adversaires vaincus',summary.defeated+' / 30'],['Victoires',summary.wins],['Défaites',summary.losses],['Vestiges obtenus',summary.earned],['Vestiges dépensés',summary.spent]].map(([label,value])=>'<div><span>'+safe(label)+'</span><strong>'+value+'</strong></div>').join('')+'</div>';
+ else if(sanctuaryTab==='archives')body=renderArchiveOverview();
  else if(sanctuaryTab==='astral'){
   const eligible=CARDS.filter(c=>state.owned.has(c.id)&&!finishQuantity(sessionInventory.finishCounts,'aetheric',c.id));
   if(!eligible.some(c=>c.id===aethericSelected))aethericSelected=eligible[0]?.id??0;
@@ -983,7 +1009,7 @@ function arenaTurn(action){
  const next=playTurn(arenaBattle,action);
  const id=confrontationId(battleRank);
  const reward=before==='active'&&next.status==='win'?confrontationReward(confrontationProgress,id):null;
- const progress=recordConfrontationResult(confrontationProgress,id,before,next.status);
+ const progress=recordConfrontationResult(confrontationProgress,id,before,next.status,reward?{turns:arenaBattle.turn,hp:next.hp,maxHealth:next.maxHealth}:undefined);
  confrontationProgress=progress;
  arenaBattle=reward?{...next,vestigesReward:progress.vestiges-previousVestiges,vestigesBonus:Math.min(reward.bonus,progress.vestiges-previousVestiges),firstVictory:reward.firstVictory}:next;
  render();
@@ -1241,6 +1267,8 @@ if(a==='trialMedals'){showTrialMedals(Number(v));return}
 if(a==='journalOpen'){showJournal();return}
 if(a==='journalPart'){if(journalParts.includes(v)){journalPart=v;showJournal()}return}
 if(a==='journalEntry'){openJournalEntry(Number(v));return}
+if(a==='archiveOverview'){showArchiveOverview();return}
+if(a==='archiveDetail'){showArchiveDetail(v);return}
 if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
 if(a==='back'){if(state.screen==='sanctuary'){sanctuaryPending=null;state.screen='confrontations';render();return}if(state.screen==='arenaBattle'){arenaBattle=null;state.screen='confrontations';render();return}if(routeContext&&['runeRun','memoryRun','lockRun','excavationRun','alchemyRun'].includes(state.screen)){routeReturn();return}if(state.screen==='expeditionDetail'||state.screen==='circuitDetail'){state.screen=state.screen==='expeditionDetail'?'expeditions':'circuits';render();return}if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}

@@ -449,3 +449,24 @@ dialog.reveal-dialog[open] { display:flex; flex-direction:column; }
 @media(min-width:421px) {
  #stage > .sanctuary-tabs > button { font-size:11px; }
 }
+
+/* Ch08 : archives compactes, détail paginé pour conserver le portrait. */
+.archive-overview,.archive-detail {display:grid;gap:4px;flex:none;min-width:0}
+.archive-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding:5px 8px}
+.archive-metrics > div {display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0}
+.archive-metrics small,.archive-difficulty small,.archive-opponent small {font:10px/1.15 system-ui;color:var(--ui-secondaire)}
+.archive-metrics strong,.archive-completion strong {font:600 11px/1.15 system-ui;color:var(--ui-or-clair)}
+.archive-difficulties {display:grid;gap:3px}
+.archive-difficulty {display:grid;grid-template-columns:1fr minmax(64px,31%);gap:7px;align-items:center;text-align:left;padding:4px 8px;color:var(--ui-texte);min-width:0}
+.archive-difficulty > span,.archive-completion {display:grid;gap:2px;min-width:0}
+.archive-difficulty > span > strong {font-size:12px}
+.archive-completion {text-align:right}
+.archive-completion .progress {display:block;height:6px;overflow:hidden}
+.archive-completion .progress i {display:block;height:100%}
+.archive-footnote {font:10px/1.2 system-ui;color:var(--ui-secondaire);text-align:center;margin:0}
+.archive-opponent {display:grid;gap:2px;padding:4px 7px}
+.archive-opponent strong {color:var(--ui-or-clair);font:600 12px/1.2 Georgia,serif}
+.archive-detail .hint {margin:0;text-align:center}
+.archive-pager {display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.profile-archive-link {border:0;background:none;color:var(--ui-or-clair);font:600 11px/1.2 system-ui;text-decoration:underline;padding:2px 6px}
+@media(max-height:740px){.archive-metrics{padding:4px 6px;gap:3px 6px}.archive-difficulty{padding:3px 6px}.archive-metrics small{font-size:9px}.profile-hero{gap:3px}}

@@ -85,8 +85,8 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 - [x] 04 Sanctuaire (validation concepteur et recette 47913997024 ; illustration dédiée à traiter ultérieurement)
 - [x] 05 Dos (visuels validés et recette intégrée)
 - [x] 06 Aethérique (validation concepteur et recette 47932270395)
-- [ ] 07 Titres et reliquaires (implémentés ; recette en cours)
-- [ ] 08 Archives
+- [x] 07 Titres et reliquaires (recette validée par le concepteur ; CI 48007275662 verte)
+- [ ] 08 Archives (implémentées, recette en attente)
 - [ ] 09 Équilibrage
 - [ ] 10 Recette et release
 
@@ -111,3 +111,7 @@ Retour de recette joueur : une ellipse SVG non remplie explicitement adoptait le
 ### Chantier 07 — Titres et reliquaires
 
 Quatre titres uniques : Gardien du Seuil (5 adversaires distincts / 150 Vestiges), Briseur de Reflets (10 / 250), Héritier du Verre (20 / 400), Vainqueur des Marches (30 / 600). Équipement et retrait gratuits, un seul titre actif avec les titres historiques, visible au profil. Trois reliquaires à ouverture unique : Origines (1 victoire distincte / 50), Reflets (5 / 100), Verre (10 / 200). Chacun contient trois cartes normales distinctes de son pool de booster publié, avec priorité aux cartes manquantes, sinon doublons ; pas de Signature, de finition spéciale, de gain d'Éclats ni de booster comptabilisé. Aucun impact sur les statistiques de combat. Conditions ignorées uniquement en sandbox. Tarifs, quantité et conditions proposés pour la recette, à valider et équilibrer au chantier 09. Réemploi des icônes existantes. Achats et inventaire persistés ensemble ; contrôle des doubles achats et du titre actif. 
+
+### Chantier 08 — Archives des Confrontations
+
+Vue globale et détail des trois difficultés jouables (deux pages de cinq adversaires), taux de réussite sur combats terminés, victoires/défaites, adversaires distincts et plus haut rang vaincu, Vestiges obtenus/dépensés. Ascension reste verrouillée et exclue du dénominateur. Records indépendants : meilleur nombre de tours et meilleur pourcentage de garde à la victoire, par adversaire. Les anciennes victoires restent valides, sans records inventés. L'abandon ne compte pas comme défaite. Accès depuis le profil. Six nouveaux succès sans récompense monétaire, calculés depuis l'historique, catégorie Confrontations. Identifiants : confrontation-premiere-victoire, confrontation-cinq-adversaires, confrontation-initiation, confrontation-aventure, confrontation-maitrise, confrontation-saison-1. L'inscription au catalogue de la bibliothèque Noctiloom doit être coordonnée avant publication ; pas de modification de la bibliothèque dans ce chantier. Aucun changement de tarifs. Recette sur dev avant validation.
