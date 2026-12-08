@@ -256,8 +256,15 @@ try{
   await click('sanctuary');await snapshot('sanctuaire-recompenses',w,h);
   assert.ok(await evalPage("(()=>{const tiles=[...document.querySelectorAll('.sanctuary-category')];const buttons=tiles.map(t=>t.querySelector('button').getBoundingClientRect());return tiles.length===4&&tiles[1].querySelector('small').textContent==='Consécration des cartes'&&Math.abs(buttons[0].top-buttons[1].top)<2&&Math.abs(buttons[2].top-buttons[3].top)<2})()"),'Les boutons du Sanctuaire sont alignés par rangée, même si les descriptions occupent plusieurs lignes');
   assert.equal(await evalPage("document.querySelectorAll('#stage > .tabs button').length"),4);
+  const sanctuaryTabsFit=async()=>evalPage("(()=>{const tabs=[...document.querySelectorAll('#stage > .tabs button[data-go^=sanctuaryTab]')];return tabs.length===4&&tabs.every(b=>{const s=getComputedStyle(b),r=b.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(b);const rects=[...range.getClientRects()].filter(t=>t.width>0);return s.whiteSpace==='nowrap'&&rects.length===1&&rects[0].left>=r.left+2&&rects[0].right<=r.right-2&&Math.abs((rects[0].left+rects[0].right-r.left-r.right)/2)<2})})()");
+  assert.ok(await sanctuaryTabsFit(),'Les quatre onglets du Sanctuaire tiennent sur une seule ligne et restent centrés');
+  if(w===360){
+   await cmd('Emulation.setDeviceMetricsOverride',{width:320,height:h,deviceScaleFactor:1,mobile:true});
+   assert.ok(await sanctuaryTabsFit(),'Les onglets du Sanctuaire restent lisibles à 320 px');
+   await cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:true});
+  }
   for(const tab of ['astral','titles','archives','rewards','backs']){
-   await click('sanctuaryTab:'+tab);await snapshot('sanctuaire-'+tab,w,h);
+   await click('sanctuaryTab:'+tab);assert.ok(await sanctuaryTabsFit(),'Onglets alignés : '+tab);await snapshot('sanctuaire-'+tab,w,h);
   }
   assert.equal(await evalPage("document.querySelectorAll('[data-go^=sanctuaryBuy]:disabled').length"),4);
   assert.equal(await evalPage("document.querySelectorAll('.sanctuary-back-preview img').length"),5);
