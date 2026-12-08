@@ -451,3 +451,23 @@ import {confrontationArchives,CONFRONTATION_ACHIEVEMENTS,confrontationAchievemen
  assert.deepEqual(restored,save);assert.deepEqual(confrontationArchives(restored.confrontations),a);
  console.log('Chantier 08 : archives, records historiques, taux et six succès vérifiés');
 }
+
+// Chantier 10 : trois pilotes validés, intègres et réservés aux rangs jouables.
+import {confrontationArtworkPath as pilotArtworkPath,confrontationArtworks as pilotArtworkRegistry} from '../src/confrontation-art.js';
+import {readFileSync as readPilotArtwork} from 'node:fs';
+import {createHash as createPilotHash} from 'node:crypto';
+{
+ const expected=[[0,"confrontations/marches-de-verre/initiation-01.png","997f6523971728c2580857b61ad0939f1591d271"],[13,"confrontations/marches-de-verre/aventure-04.png","b8742e1c0d7574901706bf5d130367079ef34585"],[29,"confrontations/marches-de-verre/maitrise-10.png","9e5d08719cfa84225acc70065100618010d9b036"]];
+ assert.equal(Object.keys(pilotArtworkRegistry).length,3);
+ for(const [rank,file,sha] of expected){
+  assert.equal(pilotArtworkPath(rank),file);
+  const bytes=readPilotArtwork(new URL('../assets/'+file,import.meta.url));
+  assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(bytes.readUInt32BE(16),1536);
+  assert.equal(bytes.readUInt32BE(20),1024);
+  assert.equal(createPilotHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0','\0')).update(bytes).digest('hex'),sha);
+ }
+ for(let rank=0;rank<40;rank++)if(![0,13,29].includes(rank))assert.equal(pilotArtworkPath(rank),null);
+ assert.equal(pilotArtworkPath(-1),null);
+ assert.equal(pilotArtworkPath(1.5),null);
+}

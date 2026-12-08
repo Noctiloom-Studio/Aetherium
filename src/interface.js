@@ -5,6 +5,7 @@ import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,DEV_SANDBOX,MAX_BACKUP_SIZE,
 import {createSaveSession,parseStoredSave} from './save-session.js';
 import {SANCTUARY_TABS,SANCTUARY_CATALOG,sanctuaryStats,sanctuaryOffer,purchaseSanctuaryReward,ORIGINAL_BACK,cardBack,equipCardBack,sanctuaryTitle,equipSanctuaryTitle,openSanctuaryReliquary} from './sanctuary.js';
 import {confrontationId,recordConfrontationResult,confrontationReward} from './confrontation-progress.js';
+import {confrontationArtworkPath} from './confrontation-art.js';
 import {createCloudSave} from './cloud-save.js';
 import {loadHistoricalState} from './historical-state.js';
 import {recordRecentFind} from './living-archives.js';
@@ -839,10 +840,24 @@ const sanctuaryIcon=()=>'<img class="vestige-small" src="./assets/ui-v2/hd/icons
 const sanctuaryLink=()=>'<button class="secondary sanctuary-link" data-go="sanctuary">'+sanctuaryIcon()+'<strong>Sanctuaire des Vestiges</strong><span aria-hidden="true">›</span></button>';
 function ownedAllianceCards(){return CARDS.filter(c=>state.owned.has(c.id)&&allianceRoles.includes(c.type));}
 function selectedAlliance(){return ownedAllianceCards().filter(c=>alliance[c.type]===c.id);}
+function confrontationArtwork(rank, extraClass=''){
+ const fallback=mini+'confrontations-arena.svg';
+ const artwork=confrontationArtworkPath(rank);
+ const cls=extraClass?' class="'+extraClass+'"':'';
+ return '<img'+cls+' src="'+(artwork?root+artwork:fallback)+'" alt="" decoding="async"'+(artwork?' data-confrontation-art="'+safe(fallback)+'"':'')+'>';
+}
+document.addEventListener('error',event=>{
+ const img=event.target;
+ if(img instanceof HTMLImageElement && img.dataset.confrontationArt){
+  const fallback=img.dataset.confrontationArt;
+  delete img.dataset.confrontationArt;
+  img.src=fallback;
+ }
+},true);
 function renderConfrontations(){
  const owned=ownedAllianceCards(),team=selectedAlliance(),valid=team.some(c=>['Héros','Créature'].includes(c.type));
  const eligible=owned.some(c=>['Héros','Créature'].includes(c.type));
- const title=heading('Confrontations',true)+'<div class="adventure-hero arena-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>Compose ton alliance</h2></div>';
+ const title=heading('Confrontations',true)+'<div class="adventure-hero arena-hero">'+confrontationArtwork(eligible?battleRank:-1)+'<h2>Compose ton alliance</h2></div>';
  if(!eligible)return title+'<div class="panel arena-empty"><strong>Une alliance reste à former</strong><p>Découvre au moins un Héros ou une Créature dans les boosters.</p></div>'+button('Découvrir les boosters','tab:packs')+'<p class="preview-note">Gagne des Vestiges en remportant des Confrontations.</p>'+sanctuaryLink();
  const slots=allianceRoles.map((role,i)=>{
   const choices=owned.filter(c=>c.type===role),selected=choices.find(c=>c.id===alliance[role]);
@@ -875,7 +890,7 @@ function showArchiveDetail(value){
  const [tier,page]=value.split('-').map(Number),g=confrontationArchives(confrontationProgress).groups[tier];
  const rows=g.opponents.slice(page*5,page*5+5).map(r=>{
   const enemy=enemies[r.rank];
-  return '<div class="archive-opponent panel" data-rank="'+r.rank+'"><strong>'+safe(enemy.power+' · '+enemy.name)+'</strong><small>'+(r.wins?'Vaincu':r.losses?'Tenté':'À découvrir')+' · '+r.wins+' V / '+r.losses+' D</small><small>Record : '+(r.bestTurns===null?'—':r.bestTurns+' tour(s)')+' · Garde : '+(r.bestGuard===null?'—':r.bestGuard+' %')+'</small></div>';
+  return '<div class="archive-opponent panel" data-rank="'+r.rank+'">'+((r.wins||r.losses)&&confrontationArtworkPath(r.rank)?confrontationArtwork(r.rank,'archive-enemy-art'):'')+'<strong>'+safe(enemy.power+' · '+enemy.name)+'</strong><small>'+(r.wins?'Vaincu':r.losses?'Tenté':'À découvrir')+' · '+r.wins+' V / '+r.losses+' D</small><small>Record : '+(r.bestTurns===null?'—':r.bestTurns+' tour(s)')+' · Garde : '+(r.bestGuard===null?'—':r.bestGuard+' %')+'</small></div>';
  }).join('');
  modal('Archives · '+g.name,'<div class="archive-detail"><p class="hint">'+g.defeated+' vaincus · '+g.remaining+' restants · '+archiveRate(g.rate)+'</p>'+rows+
  '<div class="archive-pager">'+button('I – V','archiveDetail:'+tier+'-0','secondary')+button('VI – X','archiveDetail:'+tier+'-1','secondary')+'</div><p class="archive-footnote">Records de victoire depuis leur activation. — : aucun record disponible.</p>'+button('Retour','archiveOverview','secondary')+'</div>');
@@ -1043,7 +1058,7 @@ function renderArenaBattle(){
   return [id,label,detail,notice];
  });
  const phaseTicks=b.enemy.phases.slice(1).map(p=>p.at);
- return heading('Confrontations',true)+'<div class="adventure-hero arena-battle-hero"><img src="'+mini+'confrontations-arena.svg" alt=""><h2>'+safe(b.enemy.difficulty+' '+b.enemy.power+' · '+b.enemy.name)+'</h2></div>'+
+ return heading('Confrontations',true)+'<div class="adventure-hero arena-battle-hero">'+confrontationArtwork(battleRank)+'<h2>'+safe(b.enemy.difficulty+' '+b.enemy.power+' · '+b.enemy.name)+'</h2></div>'+
  '<div class="panel arena-field" data-status="'+b.status+'"><div class="arena-turn"><strong>'+(active?'Tour '+b.turn:b.status==='win'?'Victoire !':'Défaite')+'</strong><span>Flux : '+b.energy+' / 5</span></div>'+
  arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp,phaseTicks)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<div class="arena-intent" data-intent="'+move+'"><span>'+arenaSymbol(move)+'<strong>'+safe(moveNames[move])+'</strong> · '+safe(moveHint)+'</span>'+(forecast?'<small>'+safe(forecast)+'</small>':'')+'</div>'+(statuses?'<div class="arena-statuses">'+statuses+'</div>':''):'')+'</div>'+
  '<p class="rune-play-status arena-log" role="status">'+safe(b.log)+'</p>'+
