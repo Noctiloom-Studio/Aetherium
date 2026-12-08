@@ -3,7 +3,7 @@ import {createAethericFront} from './aetheric-front.js?v=3';
 import {seedDevSandbox} from './dev-sandbox.js';
 import {GAME_SAVE_KEY,PREVIOUS_SAVE_KEY,DEV_PREVIEW,DEV_SANDBOX,MAX_BACKUP_SIZE,createBackup,decodeBackup,installImportedSave,restorePreviousSave,validateSaveState} from './save-backup.js';
 import {createSaveSession,parseStoredSave} from './save-session.js';
-import {SANCTUARY_TABS,SANCTUARY_CATALOG,sanctuaryStats,sanctuaryOffer,purchaseSanctuaryReward,ORIGINAL_BACK,cardBack,equipCardBack} from './sanctuary.js';
+import {SANCTUARY_TABS,SANCTUARY_CATALOG,sanctuaryStats,sanctuaryOffer,purchaseSanctuaryReward,ORIGINAL_BACK,cardBack,equipCardBack,sanctuaryTitle,equipSanctuaryTitle,openSanctuaryReliquary} from './sanctuary.js';
 import {confrontationId,recordConfrontationResult,confrontationReward} from './confrontation-progress.js';
 import {createCloudSave} from './cloud-save.js';
 import {loadHistoricalState} from './historical-state.js';
@@ -33,7 +33,7 @@ import {getCraftCost} from './crafting.js';
 import {getFinishCraftCost,canCraftFinish} from './finish-crafting.js';
 import {EXPEDITION_ROUTES,FINALE_ID,FINALE_VOWS,canStartFinale,emptyExpedition,startExpedition,abandonExpedition,expeditionSummary,armExpedition,expeditionVictory,chooseFinaleVow,awardFinaleCard} from './expeditions.js';
 import {ARCANE_CIRCUITS,createCircuitSession} from './arcane-circuits.js';
-import {CARDS,CARD_BY_ID,drawCollectionPack,boosterById} from './collection-data.js?v=seasons-09';
+import {CARDS,CARD_BY_ID,drawCollectionPack,boosterById,BOOSTER_REGISTRY} from './collection-data.js?v=seasons-09';
 import {CARD_ART,applyCardIllustration,preloadCardIllustrations} from './card-art.js';
 import {RARITIES,PACK_PRICE} from './data.js?v=booster-variety-1';
 const $=s=>document.querySelector(s),stage=$('#stage'),nav=$('#nav'),dialog=$('#dialog');
@@ -532,19 +532,21 @@ function showAchievement(id){
  modal(a.secret&&!done?'Succès secret':a.titre,'<div class="profile-medal">'+uiIcon(done?'succes':a.secret?'verrou':'etoile')+'</div><p>'+safe(a.description)+'</p><p>'+safe(done?'Objectif atteint dans la session de démonstration.':p?'Progression : '+p.current+' / '+p.target:'Condition secrète.')+'</p>'+button('Fermer','close','secondary'));
 }
 function renderProfile(){
- const reached=earnedAchievements().size,titles=earnedTrialTitles(trialStats,trialRecords),equipped=titles.find(t=>t.id===equippedTitle&&t.earned);
+ const reached=earnedAchievements().size,titles=earnedTrialTitles(trialStats,trialRecords),extraTitles=SANCTUARY_CATALOG.filter(t=>t.group==='titles'),equipped=sanctuaryTitle(confrontationProgress)||titles.find(t=>t.id===equippedTitle&&t.earned);
  const studioProfile=!DEV_PREVIEW?globalThis.NoctiloomProfil?.obtenir():null;
  const stats=[['collection','Cartes découvertes',state.owned.size+' / '+CARDS.length],['boosters','Boosters ouverts',state.opened],['couronne','Couronnes',state.coins],['eclat','Éclats',state.dust],['jouer','Victoires',sessionWins],['etoile','Couronnes gagnées',sessionEarned]];
- return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>'+safe(studioProfile?.pseudo||equipped?.name||(DEV_PREVIEW?'Profil de développement':'Voyageur des Marches'))+'</strong><small>'+safe(DEV_PREVIEW?'Développement · sauvegarde isolée':equipped?.name||'Sauvegarde locale')+'</small></div>'+
+ return heading('Profil',true)+'<div class="profile-hero">'+uiIcon('profil','profile-avatar')+'<strong>'+safe(studioProfile?.pseudo||equipped?.name||(DEV_PREVIEW?'Profil de développement':'Voyageur des Marches'))+'</strong><small>'+safe(equipped?.name||(DEV_PREVIEW?'Développement · sauvegarde isolée':'Sauvegarde locale'))+'</small></div>'+
  '<div class="profile-stats">'+stats.map(([icon,label,value])=>'<div class="profile-stat">'+uiIcon(icon)+'<span><small>'+label+'</small><strong>'+value+'</strong></span></div>').join('')+'</div>'+
  '<div class="profile-links"><button class="adventure-card" data-go="tab:ach">'+uiIcon('succes','adventure-icon')+'<span class="adventure-copy"><strong>Succès</strong><small>'+reached+' objectifs atteints dans cette session</small></span>'+uiIcon('suivant','adventure-arrow')+'</button>'+
- '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+titles.filter(t=>t.earned).length+' / '+titles.length+' titres</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
+ '<button class="adventure-card" data-go="profileTitles">'+uiIcon('etoile','adventure-icon')+'<span class="adventure-copy"><strong>Titres honorifiques</strong><small>'+(titles.filter(t=>t.earned).length+extraTitles.filter(t=>Object.hasOwn(confrontationProgress.unlocks??{},t.id)).length)+' / '+(titles.length+extraTitles.length)+' titres</small></span>'+uiIcon('suivant','adventure-arrow')+'</button></div>'+
  '<div class="profile-utility-actions">'+button('Sauvegardes','backupOpen','secondary')+installAction()+'<a id="kofi-support" class="text-button" href="https://ko-fi.com/noctiloomstudio" target="_blank" rel="noopener noreferrer">Soutenir le studio sur Ko-fi</a></div>'+
  '<details class="app-mode-help"><summary>Jouer sans barre de navigateur</summary><p>Android : ouvre le menu ⋮ du navigateur, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Lance ensuite Aetherium depuis son icône.</p><p>iPhone / iPad : dans Safari, utilise Partager puis « Sur l’écran d’accueil ». Lance ensuite le jeu depuis son icône.</p><p>Le plein écran direct dépend du navigateur. Il ne s’active jamais sans ton accord.</p></details>'+button('Retour','profileBack','secondary');
 }
-function showProfileTitles(){
+function showProfileTitles(group='trials'){
  const titles=earnedTrialTitles(trialStats,trialRecords);
- modal('Titres honorifiques','<p>Les titres se débloquent avec les médailles d’Or correspondantes.</p><div class="profile-title-list">'+titles.map(t=>'<button class="profile-title profile-title-choice" data-go="titleEquip:'+t.id+'" aria-pressed="'+(equippedTitle===t.id)+'" '+(!t.earned?'disabled':'')+'>'+uiIcon(t.earned?'succes':'verrou')+'<span><strong>'+safe(t.name)+'</strong><small>'+safe(t.trial)+' · '+(equippedTitle===t.id?'Équipé':t.earned?'Disponible':'Médaille d’Or')+'</small></span></button>').join('')+'</div>'+button('Fermer','close','secondary'));
+ const tabs=button('Épreuves','titleGroup:trials','secondary')+button('Sanctuaire','titleGroup:sanctuary','secondary');
+ if(group==='sanctuary'){modal('Titres du Sanctuaire','<div class="title-group-tabs">'+tabs+'</div><div class="profile-title-list">'+SANCTUARY_CATALOG.filter(t=>t.group==='titles').map(t=>{const owned=Object.hasOwn(confrontationProgress.unlocks??{},t.id),active=confrontationProgress.activeTitle===t.id;return '<button class="profile-title profile-title-choice" data-go="sanctuaryTitleEquip:'+t.id+'" aria-pressed="'+active+'" '+(!owned?'disabled':'')+'>'+uiIcon(owned?'succes':'verrou')+'<span><strong>'+safe(t.name)+'</strong><small>'+(active?'Équipé':owned?'Disponible':'À obtenir au Sanctuaire')+'</small></span></button>'}).join('')+'</div>'+button('Fermer','close','secondary'));return;}
+ modal('Titres honorifiques','<div class="title-group-tabs">'+tabs+'</div><p>Les titres se débloquent avec les médailles d’Or correspondantes.</p><div class="profile-title-list">'+titles.map(t=>'<button class="profile-title profile-title-choice" data-go="titleEquip:'+t.id+'" aria-pressed="'+(equippedTitle===t.id)+'" '+(!t.earned?'disabled':'')+'>'+uiIcon(t.earned?'succes':'verrou')+'<span><strong>'+safe(t.name)+'</strong><small>'+safe(t.trial)+' · '+(equippedTitle===t.id?'Équipé':t.earned?'Disponible':'Médaille d’Or')+'</small></span></button>').join('')+'</div>'+button('Fermer','close','secondary'));
 }
 function showTrialMedals(id){
  if(!Number.isInteger(id)||!trials[id])return;
@@ -865,7 +867,7 @@ function renderSanctuary(){
   return '<div class="sanctuary-offer panel" data-back="'+safe(item.id)+'" data-equipped="'+equipped+'">'+backThumbnail(item)+'<span><strong>'+safe(item.name)+'</strong><small>'+(original?'Gratuit':item.cost+' Vestiges')+(owned?' · Possédé':'')+'</small></span><button class="secondary" data-go="'+(owned?'sanctuaryEquip:':'sanctuaryBuy:')+safe(item.id)+'" '+(equipped||!owned&&offer.status!=='available'?'disabled':'')+'>'+(equipped?'Équipé':owned?'Équiper':offer.status==='funds'?'Solde insuffisant':safe(statusNames[offer.status]))+'</button></div>';
  };
  let body='';
- if(sanctuaryTab==='rewards')body='<div class="sanctuary-categories">'+categories.map(([id,name,desc])=>'<div class="sanctuary-category panel"><strong>'+safe(name)+'</strong><small>'+safe(desc)+'</small>'+(id==='backs'?'<button class="secondary" data-go="sanctuaryTab:backs">Consulter</button>':id==='reliquaries'?'<small>À venir</small>':'<button class="secondary" data-go="sanctuaryTab:'+id+'">Consulter</button>')+'</div>').join('')+'</div>';
+ if(sanctuaryTab==='rewards')body='<div class="sanctuary-categories">'+categories.map(([id,name,desc])=>'<div class="sanctuary-category panel"><strong>'+safe(name)+'</strong><small>'+safe(desc)+'</small>'+(id==='backs'?'<button class="secondary" data-go="sanctuaryTab:backs">Consulter</button>':'<button class="secondary" data-go="sanctuaryTab:'+id+'">Consulter</button>')+'</div>').join('')+'</div>';
  else if(sanctuaryTab==='backs')body='<div class="sanctuary-offers">'+[ORIGINAL_BACK,...SANCTUARY_CATALOG.filter(i=>i.group==='backs')].map(row).join('')+'</div>'+button('Retour aux récompenses','sanctuaryTab:rewards','secondary');
  else if(sanctuaryTab==='archives')body='<div class="sanctuary-records panel">'+[['Adversaires vaincus',summary.defeated+' / 30'],['Victoires',summary.wins],['Défaites',summary.losses],['Vestiges obtenus',summary.earned],['Vestiges dépensés',summary.spent]].map(([label,value])=>'<div><span>'+safe(label)+'</span><strong>'+value+'</strong></div>').join('')+'</div>';
  else if(sanctuaryTab==='astral'){
@@ -876,7 +878,15 @@ function renderSanctuary(){
   const labels={locked:'Vaincre le dernier adversaire de Maîtrise.',missing:'Aucune carte à consacrer.',funds:'Vestiges insuffisants.',limit:'Inventaire plein.',available:'La carte originale sera conservée.'};
   body='<div class="panel sanctuary-empty aetheric-altar"><strong>Consécration Aethérique</strong><small>'+CARDS.filter(c=>finishQuantity(sessionInventory.finishCounts,'aetheric',c.id)>0).length+' / '+CARDS.length+' cartes consacrées</small><p>'+safe(unlocked?(labels[status]||'Sélectionne une carte.'):labels.locked)+'</p>'+(unlocked&&eligible.length?'<select class="select" id="aetheric-card" aria-label="Carte à consacrer">'+eligible.map(c=>'<option value="'+c.id+'" '+(c.id===aethericSelected?'selected':'')+'>'+safe(c.name)+'</option>').join('')+'</select><button class="btn" data-go="aethericPurchase" '+(status==='available'?'':'disabled')+'>Consacrer · '+AETHERIC_COST+' Vestiges</button>':'')+'</div>';
  }
- else body='<div class="panel sanctuary-empty"><strong>Titres honorifiques</strong><p>Les distinctions du Sanctuaire seront disponibles après leur intégration.</p><small>Aucune dépense possible pour le moment.</small></div>';
+ else if(['titles','reliquaries'].includes(sanctuaryTab)){
+  const group=sanctuaryTab;
+  body='<div class="sanctuary-offers">'+SANCTUARY_CATALOG.filter(i=>i.group===group).map(item=>{
+   const offer=sanctuaryOffer(confrontationProgress,item.id,SANCTUARY_CATALOG,{sandbox:DEV_SANDBOX}),owned=offer.status==='owned',active=confrontationProgress.activeTitle===item.id;
+   const label=group==='titles'&&owned?(active?'Retirer':'Équiper'):owned?'Ouvert':offer.status==='available'?(group==='titles'?'Obtenir':'Ouvrir'):statusNames[offer.status];
+   return '<div class="sanctuary-offer panel sanctuary-prestige" data-reward="'+item.id+'">'+uiIcon(group==='titles'?'etoile':'coffre')+'<span><strong>'+safe(item.name)+'</strong><small>'+item.cost+' Vestiges · '+item.minWins+' adversaire(s) distinct(s)</small><small>'+(group==='titles'?(active?'Équipé':owned?'Possédé':'Titre de profil'):'3 cartes normales · unique')+'</small></span><button class="secondary" data-go="'+(group==='titles'&&owned?'sanctuaryTitleEquip:':'sanctuaryBuy:')+item.id+'" '+((owned&&group==='titles')||offer.status==='available'?'':'disabled')+'>'+safe(label)+'</button></div>';
+  }).join('')+'</div>'+ (group==='reliquaries'?button('Retour aux récompenses','sanctuaryTab:rewards','secondary'):'');
+ }
+ else body='';
  return head+'<div class="sanctuary-balance">'+sanctuaryIcon()+'<strong>'+confrontationProgress.vestiges+' Vestiges</strong></div>'+body;
 }
 function openAethericPurchase(){
@@ -909,10 +919,11 @@ function confirmAethericPurchase(){
 }
 function openSanctuaryPurchase(id){
  if(state.screen!=='sanctuary'||dialog.open)return;
- const offer=sanctuaryOffer(confrontationProgress,id);
- if(offer.status!=='available')return;
+ const offer=sanctuaryOffer(confrontationProgress,id,SANCTUARY_CATALOG,{sandbox:DEV_SANDBOX});
+ if(offer.status!=='available'||offer.item.group!==sanctuaryTab)return;
  sanctuaryPending=id;
- modal('Confirmer l’acquisition','<img class="sanctuary-preview-art" src="'+root+'cards/'+offer.item.art+'" alt=""><p>'+safe(offer.item.name)+' · '+offer.item.cost+' Vestiges</p>'+button('Confirmer','sanctuaryConfirm')+button('Annuler','close','secondary'));
+ const item=offer.item;
+ modal('Confirmer l’acquisition',(item.group==='backs'?'<img class="sanctuary-preview-art" src="'+root+'cards/'+item.art+'" alt="">':'')+'<p>'+safe(item.name)+' · '+item.cost+' Vestiges</p>'+(item.group==='reliquaries'?'<p>Trois cartes normales distinctes de cette collection, priorité aux cartes manquantes. Ouverture unique.</p>':'')+button('Confirmer','sanctuaryConfirm')+button('Annuler','close','secondary'));
 }
 function previewSanctuaryBack(id){
  if(state.screen!=='sanctuary'||sanctuaryTab!=='backs'||dialog.open)return;
@@ -929,13 +940,37 @@ function selectSanctuaryBack(id){
 function confirmSanctuaryPurchase(){
  if(state.screen!=='sanctuary'||!dialog.open||!sanctuaryPending||!dialog.querySelector('[data-go="sanctuaryConfirm"]'))return;
  const id=sanctuaryPending;sanctuaryPending=null;
- const result=purchaseSanctuaryReward(confrontationProgress,id);
+ const item=SANCTUARY_CATALOG.find(x=>x.id===id);
+ if(!item||item.group!==sanctuaryTab)return;
+ if(item.group==='reliquaries'){confirmReliquary(id);return;}
+ const result=purchaseSanctuaryReward(confrontationProgress,id,SANCTUARY_CATALOG,{sandbox:DEV_SANDBOX});
  if(!result.ok){dialog.close();render();return;}
  try{
   const snapshot={...persistentState(),confrontations:result.progress};
   validateSaveState(snapshot,saveCardIds);saveSession.write(snapshot);
   confrontationProgress=result.progress;dialog.close();render();
  }catch(error){modal('Acquisition annulée','<p>'+safe(error.message)+'</p>'+button('Fermer','close','secondary'))}
+}
+function confirmReliquary(id){
+ const result=openSanctuaryReliquary(persistentState(),id,BOOSTER_REGISTRY,{sandbox:DEV_SANDBOX});
+ if(!result.ok){dialog.close();render();return;}
+ try{
+  validateSaveState(result.state,saveCardIds);saveSession.write(result.state);
+  sessionInventory.owned=result.state.owned;sessionInventory.finishCounts=result.state.finishCounts;
+  for(const reward of result.cards){state.owned.add(reward.id);if(reward.isNew)recentFinds=recordRecentFind(recentFinds,reward.id,'new')}
+  forgeGoal=result.state.goalId;confrontationProgress=result.state.confrontations;dialog.close();render();
+  modal('Reliquaire ouvert','<div class="reliquary-results">'+result.cards.map(r=>'<div class="panel"><img src="'+CARD_ART[r.id].thumbnail+'" alt=""><strong>'+safe(CARD_BY_ID.get(r.id).name)+'</strong><small>Normale · '+(r.isNew?'Nouvelle':'Exemplaire supplémentaire')+'</small></div>').join('')+'</div>'+button('Récupérer','close'));
+ }catch(error){modal('Ouverture annulée','<p>'+safe(error.message)+'</p>'+button('Fermer','close','secondary'))}
+}
+function selectPrestigeTitle(id){
+ const fromProfile=state.screen==='profile'&&dialog.open;
+ if(!fromProfile&&!(state.screen==='sanctuary'&&sanctuaryTab==='titles'&&!dialog.open))return;
+ const next=equipSanctuaryTitle(confrontationProgress,id);
+ if(next===confrontationProgress)return;
+ try{
+  const snapshot={...persistentState(),confrontations:next,titleId:null};validateSaveState(snapshot,saveCardIds);saveSession.write(snapshot);
+  confrontationProgress=next;equippedTitle=null;render();if(fromProfile)showProfileTitles('sanctuary');
+ }catch(error){modal('Sélection annulée','<p>'+safe(error.message)+'</p>'+button('Fermer','close','secondary'))}
 }
 function startArena(){
  if(state.tab!=='play'||state.screen!=='confrontations')return;
@@ -1199,7 +1234,9 @@ if(a==='cloudCheck'){cloudMessage('Vérification…');cloud.check().then(i=>{if(
 if(a==='cloudAdopt'){const r=cloud.adoptCloud();if(r.ok)window.location.reload();else cloudMessage(r.message);return}
 if(a==='cloudKeep'){cloudMessage('Envoi en cours…');cloud.sendNow().then(r=>{if(r.ok)dialog.close();else cloudMessage(r.message)});return}
 if(a==='cloudLater'){cloud.hold();dialog.close();return}
-if(a==='titleEquip'){equippedTitle=toggleEquippedTitle(equippedTitle,Number(v),trialStats,trialRecords);render();showProfileTitles();return}
+if(a==='titleGroup'){if(state.screen==='profile'&&dialog.open)showProfileTitles(v==='sanctuary'?'sanctuary':'trials');return}
+if(a==='sanctuaryTitleEquip'){selectPrestigeTitle(v);return}
+if(a==='titleEquip'){if(!earnedTrialTitles(trialStats,trialRecords).some(t=>t.id===Number(v)&&t.earned))return;equippedTitle=toggleEquippedTitle(equippedTitle,Number(v),trialStats,trialRecords);confrontationProgress=equipSanctuaryTitle(confrontationProgress,null);render();showProfileTitles();return}
 if(a==='trialMedals'){showTrialMedals(Number(v));return}
 if(a==='journalOpen'){showJournal();return}
 if(a==='journalPart'){if(journalParts.includes(v)){journalPart=v;showJournal()}return}
@@ -1208,7 +1245,7 @@ if(a==='achievement'){showAchievement(v);return}
 if(a==='achievementPage'){achievementPage+=Number(v);render();return}
 if(a==='back'){if(state.screen==='sanctuary'){sanctuaryPending=null;state.screen='confrontations';render();return}if(state.screen==='arenaBattle'){arenaBattle=null;state.screen='confrontations';render();return}if(routeContext&&['runeRun','memoryRun','lockRun','excavationRun','alchemyRun'].includes(state.screen)){routeReturn();return}if(state.screen==='expeditionDetail'||state.screen==='circuitDetail'){state.screen=state.screen==='expeditionDetail'?'expeditions':'circuits';render();return}if(state.screen==='alchemyRun'){clearAlchemyRun();state.screen='trial';render();return}if(state.screen==='excavationRun'){excavationRun=null;state.screen='trial';render();return}if(state.screen==='lockRun'){lockRun=null;state.screen='trial';render();return}if(state.screen==='memoryRun'){clearMemoryRun();state.screen='trial';render();return}if(state.screen==='runeRun'){runeRun=null;state.screen='trial';render();return}if(state.screen==='profile'){state.screen=profileReturn;render();return}if(inspectedCard!==null){inspectedCard=null;render();return}state.screen=state.screen==='trial'?'trials':'home';render();return}
 if(a==='sanctuary'){if(state.tab==='play'&&state.screen==='confrontations'){sanctuaryTab='rewards';sanctuaryPending=null;state.screen='sanctuary';render()}return}
-if(a==='sanctuaryTab'){if(state.screen==='sanctuary'&&(SANCTUARY_TABS.some(([id])=>id===v)||v==='backs')){sanctuaryTab=v;sanctuaryPending=null;render()}return}
+if(a==='sanctuaryTab'){if(state.screen==='sanctuary'&&(SANCTUARY_TABS.some(([id])=>id===v)||v==='backs'||v==='reliquaries')){sanctuaryTab=v;sanctuaryPending=null;render()}return}
 if(a==='sanctuaryPreview'){previewSanctuaryBack(v);return}
 if(a==='sanctuaryEquip'){selectSanctuaryBack(v);return}
 if(a==='sanctuaryBuy'){openSanctuaryPurchase(v);return}

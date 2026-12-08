@@ -353,7 +353,17 @@ try{
   await cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
   await cmd('Storage.clearDataForOrigin',{origin:'http://127.0.0.1:8765',storageTypes:'local_storage'});
   await cmd('Page.navigate',{url:'http://127.0.0.1:8765/?sandbox=1'});await waitReady();await click('enter');
-  await click('confrontations');await click('sanctuary');await click('sanctuaryTab:astral');
+  await click('confrontations');await click('sanctuary');
+  await click('sanctuaryTab:titles');await snapshot('sanctuaire-titres-prestige',w,h);
+  await click('sanctuaryBuy:title-01');await click('sanctuaryConfirm');await click('sanctuaryTitleEquip:title-01');
+  assert.equal(await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-sandbox-v1')).confrontations.activeTitle"),'title-01');
+  await click('sanctuaryTitleEquip:title-01');
+  await click('sanctuaryTab:rewards');await click('sanctuaryTab:reliquaries');await snapshot('sanctuaire-reliquaires',w,h);
+  await click('sanctuaryBuy:relic-02');await click('sanctuaryConfirm');await snapshot('reliquaire-ouvert',w,h);
+  assert.equal(await evalPage("document.querySelectorAll('.reliquary-results .panel').length"),3);
+  await click('close');
+  assert.equal(await evalPage("document.querySelector('[data-go=\"sanctuaryBuy:relic-02\"]').disabled"),true);
+  await click('sanctuaryTab:astral');
   await snapshot('aetherique-autel',w,h);
   await evalPage("(()=>{const s=document.querySelector('#aetheric-card');s.value='15';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
   await click('aethericPurchase');
@@ -361,7 +371,7 @@ try{
   await click('aethericConfirm');
   await pause(2800);
   assert.ok(await evalPage("!!document.querySelector('#dialog .ae-card.ae-awake')"));
-  assert.equal(await evalPage("Number(document.querySelector('#vestiges').textContent)"),998999);
+  assert.equal(await evalPage("Number(document.querySelector('#vestiges').textContent)"),998749);
   await snapshot('aetherique-consecration',w,h);
   await click('close');
   await click('tab:collection');
@@ -378,7 +388,7 @@ try{
   await snapshot('aetherique-eveil',w,h);await click('close');
   const save=await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-sandbox-v1'))");
   assert.equal(save.finishCounts.aetheric[15],1);assert.equal(save.finishCounts.normal[15],1);assert.equal(save.owned[15],2);
-  assert.equal(save.confrontations.spent,1000);
+  assert.equal(save.confrontations.spent,1250);
   await cmd('Page.reload');await waitReady();
   assert.equal(await evalPage("JSON.parse(localStorage.getItem('aetherium-dev-sandbox-v1')).finishCounts.aetheric[15]"),1);
   if(w===390){

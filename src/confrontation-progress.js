@@ -1,6 +1,6 @@
 // v1.02 — économie persistante indépendante des Couronnes et Éclats.
 // Identifiants stables : saison/difficulté/rang ; ne jamais réutiliser un identifiant.
-import {validateSanctuaryUnlocks,validateActiveBack} from './sanctuary.js';
+import {validateSanctuaryUnlocks,validateActiveBack,validateActiveTitle} from './sanctuary.js';
 const LIMIT=999999998;
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const counter=x=>Number.isSafeInteger(x)&&x>=0&&x<=LIMIT;
@@ -15,9 +15,9 @@ const rewardById=new Map([...seasonOneIds].map((id,i)=>[id,[
 export const FIRST_VICTORY_MULTIPLIER=3;
 export const emptyConfrontationProgress=()=>({vestiges:0,earned:0,spent:0,opponents:{}});
 export function validateConfrontationProgress(p){
- if(!allowed(p,['vestiges','earned','spent','opponents',...(Object.hasOwn(p??{},'unlocks')?['unlocks']:[]),...(Object.hasOwn(p??{},'activeBack')?['activeBack']:[])])||!['vestiges','earned','spent'].every(k=>counter(p[k]))||p.earned-p.spent!==p.vestiges||!record(p.opponents))throw Error('Progression des Confrontations invalide.');
+ if(!allowed(p,['vestiges','earned','spent','opponents',...(Object.hasOwn(p??{},'unlocks')?['unlocks']:[]),...(Object.hasOwn(p??{},'activeBack')?['activeBack']:[]),...(Object.hasOwn(p??{},'activeTitle')?['activeTitle']:[])])||!['vestiges','earned','spent'].every(k=>counter(p[k]))||p.earned-p.spent!==p.vestiges||!record(p.opponents))throw Error('Progression des Confrontations invalide.');
  if(Object.hasOwn(p,'unlocks'))validateSanctuaryUnlocks(p.unlocks,p.spent);
- validateActiveBack(p);
+ validateActiveBack(p);validateActiveTitle(p);
  for(const [id,v] of Object.entries(p.opponents)){
   if(!seasonOneIds.has(id)||!allowed(v,['wins','losses'])||!counter(v.wins)||!counter(v.losses)||v.wins+v.losses===0)throw Error('Historique des Confrontations invalide.');
  }

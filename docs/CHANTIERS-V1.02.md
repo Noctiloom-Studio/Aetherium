@@ -83,9 +83,9 @@ HUD global ; sélection adverse ; résultat de combat ; accueil Sanctuaire ; cat
 - [x] 02 Économie (recette GitHub Actions réussie, run 47893787403)
 - [x] 03 Interface Vestiges (icône et rendu validés par le concepteur sur dev ; CI finale à confirmer)
 - [x] 04 Sanctuaire (validation concepteur et recette 47913997024 ; illustration dédiée à traiter ultérieurement)
-- [ ] 05 Dos (visuels validés, intégration et recette en cours)
-- [ ] 06 Aethérique
-- [ ] 07 Titres et reliquaires
+- [x] 05 Dos (visuels validés et recette intégrée)
+- [x] 06 Aethérique (validation concepteur et recette 47932270395)
+- [ ] 07 Titres et reliquaires (implémentés ; recette en cours)
 - [ ] 08 Archives
 - [ ] 09 Équilibrage
 - [ ] 10 Recette et release
@@ -107,3 +107,7 @@ Rituel d'acquisition (élévation, anneau et révélation puis éveil), signatur
 ### Correctif graphique — orbite Aethérique
 
 Retour de recette joueur : une ellipse SVG non remplie explicitement adoptait le remplissage noir par défaut et occultait l'illustration. Remplissage transparent explicite, protection CSS ciblée et contrôles Chromium des trajectoires sur les 72 rectos, avec capture après l'éveil complet. Cadre, illustration, statistiques et autres finitions inchangés.
+
+### Chantier 07 — Titres et reliquaires
+
+Quatre titres uniques : Gardien du Seuil (5 adversaires distincts / 150 Vestiges), Briseur de Reflets (10 / 250), Héritier du Verre (20 / 400), Vainqueur des Marches (30 / 600). Équipement et retrait gratuits, un seul titre actif avec les titres historiques, visible au profil. Trois reliquaires à ouverture unique : Origines (1 victoire distincte / 50), Reflets (5 / 100), Verre (10 / 200). Chacun contient trois cartes normales distinctes de son pool de booster publié, avec priorité aux cartes manquantes, sinon doublons ; pas de Signature, de finition spéciale, de gain d'Éclats ni de booster comptabilisé. Aucun impact sur les statistiques de combat. Conditions ignorées uniquement en sandbox. Tarifs, quantité et conditions proposés pour la recette, à valider et équilibrer au chantier 09. Réemploi des icônes existantes. Achats et inventaire persistés ensemble ; contrôle des doubles achats et du titre actif. 

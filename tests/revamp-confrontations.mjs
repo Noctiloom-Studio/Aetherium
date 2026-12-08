@@ -358,7 +358,7 @@ import {SANCTUARY_CATALOG,sanctuaryOffer,purchaseSanctuaryReward,sanctuaryStats,
  assert.equal(cardBack(fresh).id,'original');
  assert.equal(equipCardBack(fresh,'dos-01'),fresh);
  let p={...fresh,vestiges:1150,earned:1150};
- for(const item of SANCTUARY_CATALOG){
+ for(const item of SANCTUARY_CATALOG.filter(x=>x.group==='backs')){
   const before=p.vestiges,r=purchaseSanctuaryReward(p,item.id);
   assert.equal(r.ok,true);
   p=r.progress;
@@ -380,4 +380,35 @@ import {SANCTUARY_CATALOG,sanctuaryOffer,purchaseSanctuaryReward,sanctuaryStats,
  assert.equal(p.spent,1150);
  assert.equal(Object.keys(p.unlocks).length,4);
  console.log('Dos de cartes : acquisitions, sélection et sauvegardes vérifiées');
+}
+
+import {sanctuaryTitle,equipSanctuaryTitle,openSanctuaryReliquary} from '../src/sanctuary.js';
+import {BOOSTER_REGISTRY} from '../src/collection-data.js';
+{
+ const fresh={...emptyConfrontationProgress(),vestiges:2000,earned:2000};
+ let p=fresh;
+ for(const t of SANCTUARY_CATALOG.filter(x=>x.group==='titles')){
+  assert.equal(purchaseSanctuaryReward(p,t.id).reason,'condition');
+  const r=purchaseSanctuaryReward(p,t.id,SANCTUARY_CATALOG,{sandbox:true});assert.equal(r.ok,true);
+  p=r.progress;p=equipSanctuaryTitle(p,t.id);assert.equal(sanctuaryTitle(p).id,t.id);
+  assert.equal(restoreConfrontationProgress(p).activeTitle,t.id);
+  assert.equal(purchaseSanctuaryReward(p,t.id).reason,'owned');
+ }
+ assert.equal(p.spent,1400);assert.equal(equipSanctuaryTitle(fresh,'title-01'),fresh);
+ assert.throws(()=>restoreConfrontationProgress({...fresh,activeTitle:'title-01'}));
+ assert.equal(sanctuaryTitle(equipSanctuaryTitle(p,null)),null);
+ const state={coins:300,dust:0,wins:0,earned:0,opened:0,owned:{},shiny:{},finishCounts:{normal:{},chromatic:{},holographic:{},calligraphic:{},aetheric:{}},goalId:null,titleId:null,confrontations:p};
+ let s=state;
+ for(const item of SANCTUARY_CATALOG.filter(x=>x.group==='reliquaries')){
+  assert.equal(purchaseSanctuaryReward(s.confrontations,item.id).reason,'reliquary');
+  assert.equal(openSanctuaryReliquary(s,item.id,BOOSTER_REGISTRY).reason,'condition');
+  const result=openSanctuaryReliquary(s,item.id,BOOSTER_REGISTRY,{sandbox:true,rng:()=>0});
+  assert.equal(result.ok,true);assert.equal(result.cards.length,3);assert.equal(new Set(result.cards.map(x=>x.id)).size,3);
+  assert.ok(result.cards.every(x=>x.id!==72&&x.isNew&&BOOSTER_REGISTRY.get(item.collection).pool.some(c=>c.id===x.id)));
+  s=result.state;assert.equal(openSanctuaryReliquary(s,item.id,BOOSTER_REGISTRY,{sandbox:true}).reason,'owned');
+ }
+ assert.equal(Object.keys(s.owned).length,9);assert.equal(s.confrontations.spent,1750);assert.equal(s.coins,300);assert.equal(s.dust,0);
+ const ids=[...BOOSTER_REGISTRY.values()].flatMap(x=>x.pool.map(c=>c.id));
+ assert.deepEqual((await decodeBackup(await createBackup(s,ids,webcrypto),ids,webcrypto)).state,s);
+ console.log('Chantier 07 : titres, reliquaires, conditions, protection Signature, sauvegarde vérifiés');
 }

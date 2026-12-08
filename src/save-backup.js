@@ -80,6 +80,7 @@ export function validateSaveState(data,cardIds){
     throw new Error('Fragments de collection invalides.');
   if(data.expedition!==undefined&&!isRecord(data.expedition))
     throw new Error('Progression des expéditions invalide.');
+  if(data.confrontations?.activeTitle&&data.titleId!=null)throw new Error('Deux titres actifs.');
   if(data.titleId!==undefined&&data.titleId!==null&&
     (!Number.isInteger(data.titleId)||data.titleId<0||data.titleId>4))
     throw new Error('Titre honorifique inconnu.');

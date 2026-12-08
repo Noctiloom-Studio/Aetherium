@@ -422,3 +422,14 @@ dialog.reveal-dialog[open] { display:flex; flex-direction:column; }
 .sanctuary-offer button.secondary { font-size:10px; max-width:110px; }
 .sanctuary-preview-art { display:block;width:min(100%,240px);max-height:48dvh;object-fit:contain;margin:5px auto; }
 @media(max-height:740px){.sanctuary-back-preview {width:26px;height:39px}.sanctuary-offer {padding:2px 4px;}.sanctuary-offer strong{font-size:12px}.sanctuary-offers{gap:3px}}
+
+/* Titres et reliquaires : réemploi des icônes et panneaux existants. */
+.sanctuary-prestige > img {width:27px;height:27px;object-fit:contain;flex:none}
+.sanctuary-prestige small {line-height:1.15}
+.sanctuary-prestige button {max-width:100px}
+.title-group-tabs {display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:none}
+.reliquary-results {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.reliquary-results .panel {display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;padding:4px;gap:4px}
+.reliquary-results img {width:100%;aspect-ratio:2/3;object-fit:cover}
+.reliquary-results strong {font:600 11px system-ui;overflow-wrap:anywhere}
+.reliquary-results small {font:10px system-ui}
