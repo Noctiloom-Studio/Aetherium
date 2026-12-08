@@ -16,6 +16,8 @@ import {parseStoredSave,createSaveSession} from '../src/save-session.js';
 
 const input={seasons:SEASONS,cards:CARDS,art:CARD_ART,boosters:BOOSTER_REGISTRY,views:BOOSTER_VIEWS,rarities:RARITIES,finishKeys:FINISH_KEYS};
 assert.deepEqual(validateSeasonCatalog(input),[]);
+assert.ok(validateSeasonCatalog({...input,finishKeys:FINISH_KEYS.filter(f=>f!=='aetheric')}).includes('Invalid finish identifiers/order'));
+assert.ok(validateSeasonCatalog({...input,finishKeys:[...FINISH_KEYS].reverse()}).includes('Invalid finish identifiers/order'));
 assert.equal(CARDS.length,72);
 assert.deepEqual(CARDS.map(c=>c.id),Array.from({length:72},(_,i)=>i+1));
 assert.equal(CARD_BY_ID.get(72).signature,true);

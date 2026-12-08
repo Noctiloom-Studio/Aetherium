@@ -69,6 +69,6 @@ export function validateSeasonCatalog({seasons,cards,art,boosters,views,rarities
   for(const id of ids)require(publishedIds.has(id),'Card outside published collection: '+id);
   for(const id of boosters.keys())require(publishedParts.has(id),'Booster outside published collection: '+id);
   for(const id of Object.keys(views))require(publishedParts.has(id),'Presentation outside published collection: '+id);
-  require(JSON.stringify(finishKeys)===JSON.stringify(['normal','calligraphic','chromatic','holographic']),'Invalid finish identifiers/order');
+  require(JSON.stringify(finishKeys)===JSON.stringify(['normal','calligraphic','chromatic','holographic','aetheric']),'Invalid finish identifiers/order');
   return errors;
 }
