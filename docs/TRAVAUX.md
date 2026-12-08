@@ -17,6 +17,7 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 - Publier sur main uniquement sur ordre du propriétaire et après validation des tests.
 
 ## Journal
+- 08/12/2026 : branche temporaire de transfert des six captures Chromium validées vers la bibliothèque. Ajout annoncé d’un workflow isolé, sans secret externe, qui récupère uniquement l’archive de recette et copie les six images. Ne pas fusionner cette branche dans le jeu.
 - 08/12/2026 : les contrats complets et la conformité saisonnière passent. L’audit économique lisait le capital initial par une expression régulière devenue périmée ; il utilise désormais le chargeur réel avec un état vide. L’audit de Forge sépare la consécration, qui ne se finance pas en Éclats. Aucun gain ni coût modifié. Nouvelle recette complète nécessaire.
 - 08/12/2026 : correction de deux contrats bloquant la publication (préchargement des nouveaux modules, conformité des cinq finitions). Les recettes complètes et saisonnières sont désormais déclenchées aussi sur DEV, afin de ne plus découvrir ces écarts après fusion. Aucun changement de sauvegarde ni de gains. Contrôles en cours.
 - 08/12/2026 : limitation du cache d’illustrations décodées (12 grandes images et 24 vignettes), sans modification des originaux ; vérification de la stabilité de la navigation et des conditions saisonnières de consécration. README actualisé sans numéro de release imposé. Recette DEV requise avant publication.
