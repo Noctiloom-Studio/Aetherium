@@ -1,0 +1,32 @@
+name: Transfert isolé des captures de la bibliothèque
+on:
+  push:
+    branches: [captures-bibliotheque]
+    paths: ['.github/workflows/transfert-captures.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: captures-revamp
+          run-id: 48070525829
+          github-token: ${{ github.token }}
+          path: /tmp/captures
+      - name: Sélectionner les captures originales
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p captures-bibliotheque
+          for pair in accueil:hub boosters:boosters collection:collection confrontations:confrontation-combat sanctuaire:sanctuaire-rewards archives:sanctuaire-archives; do
+            cp "/tmp/captures/390x844-${pair#*:}.png" "captures-bibliotheque/aetherium-capture-${pair%:*}.png"
+          done
+          git config user.name "Noctiloom Studio"
+          git config user.email "362254485+NoctiloomStudio@users.noreply.github.com"
+          git add captures-bibliotheque/*.png
+          git commit -m "Archive les six captures originales de la bibliothèque"
+          git push origin HEAD:captures-bibliotheque
