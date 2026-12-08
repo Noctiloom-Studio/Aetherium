@@ -1,0 +1,33 @@
+name: Reconstitution ponctuelle du PNG validé
+on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/transfer-png-once.yml'
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reconstituer et vérifier le blob original
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import os, json, base64, hashlib, urllib.request, struct
+          root = "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/git/blobs"
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "Content-Type": "application/json", "User-Agent": "Aetherium-PNG-transfer"}
+          def request(url, body=None):
+              with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers), timeout=60) as response:
+                  return json.load(response)
+          parts = ["6998fed357abb3f292d1bb69e9ec7dbd7d1eb6f1","18305245d9da291b777d72740db8eeba37cedfc4","f6e49c67c9c65b83d4eb56f39db8cbd96d968255","6c056560bfb9e7c3c7b7bd3f1f19ac5d0b5174da","f8ae07f1a46378900cd70c4da338b43e02f6ce99","5ca4bf78c291eac8e4674fbc94ed7dc26eb7976f"]
+          expected = "c0c3cf466ae5013a433fd967a01815f69b26ba7d"
+          data = b"".join(base64.b64decode(request(root + "/" + part)["content"]) for part in parts)
+          assert len(data) == 3010626
+          assert data[:8] == bytes.fromhex("89504e470d0a1a0a")
+          assert struct.unpack(">II", data[16:24]) == (1536, 1024)
+          assert hashlib.sha1(("blob %d" % len(data)).encode() + bytes([0]) + data).hexdigest() == expected
+          result = request(root, json.dumps({"encoding":"base64","content":base64.b64encode(data).decode()}).encode())
+          assert result["sha"] == expected
+          print("sanctuaire-des-vestiges.png verified", expected, flush=True)
