@@ -900,7 +900,7 @@ function showArchiveOverview(){
  else if(state.screen==='sanctuary'&&sanctuaryTab==='archives'&&dialog.open)dialog.close();
 }
 function renderSanctuary(){
- const sanctuaryArts={rewards:root+'sanctuary/sanctuaire-des-vestiges.png',backs:root+'sanctuary/sanctuaire-dos-de-cartes.png',astral:root+'sanctuary/sanctuaire-aetherique.png',titles:root+'sanctuary/sanctuaire-titres.png'};
+ const sanctuaryArts={rewards:root+'sanctuary/sanctuaire-des-vestiges.png',backs:root+'sanctuary/sanctuaire-dos-de-cartes.png',astral:root+'sanctuary/sanctuaire-aetherique.png',titles:root+'sanctuary/sanctuaire-titres.png',archives:root+'sanctuary/sanctuaire-archives.png'};
  const head=heading('Sanctuaire',true)+'<div class="adventure-hero sanctuary-hero"><img src="'+(sanctuaryArts[sanctuaryTab]||mini+'confrontations-arena.svg')+'" alt=""><h2>Sanctuaire des Vestiges</h2></div>'+switcher(SANCTUARY_TABS,sanctuaryTab,'sanctuaryTab');
  const categories=[['backs','Dos de cartes','Personnalisation de la collection'],['astral','Finition Aethérique','Consécration des cartes'],['titles','Titres','Distinctions honorifiques'],['reliquaries','Reliquaires','Récompenses arcaniques']];
  const statusNames={unknown:'Indisponible',owned:'Obtenu',locked:'À venir',condition:'Condition non remplie',funds:'Vestiges insuffisants',available:'Obtenir'};
