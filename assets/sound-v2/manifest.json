@@ -1,0 +1,511 @@
+{
+  "version": 2,
+  "format": "mp3",
+  "sampleRate": 44100,
+  "files": [
+    {
+      "path": "music/title.mp3",
+      "bytes": 366804,
+      "seconds": 30.51,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/title.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.3529
+    },
+    {
+      "path": "music/hub.mp3",
+      "bytes": 325739,
+      "seconds": 27.07,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/hub.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.45
+    },
+    {
+      "path": "music/trials.mp3",
+      "bytes": 284361,
+      "seconds": 23.63,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/trials.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.2868
+    },
+    {
+      "path": "music/packs.mp3",
+      "bytes": 325739,
+      "seconds": 27.07,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/packs.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.45
+    },
+    {
+      "path": "music/collection.mp3",
+      "bytes": 408182,
+      "seconds": 33.95,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/collection.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.2423
+    },
+    {
+      "path": "music/codex.mp3",
+      "bytes": 408182,
+      "seconds": 33.95,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/codex.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.3208
+    },
+    {
+      "path": "music/forge.mp3",
+      "bytes": 284361,
+      "seconds": 23.63,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/forge.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.45
+    },
+    {
+      "path": "music/ach.mp3",
+      "bytes": 325739,
+      "seconds": 27.07,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/ach.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.45
+    },
+    {
+      "path": "music/profile.mp3",
+      "bytes": 408182,
+      "seconds": 33.95,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/profile.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.45
+    },
+    {
+      "path": "music/rune.mp3",
+      "bytes": 242983,
+      "seconds": 20.19,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/rune.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.3381
+    },
+    {
+      "path": "music/memory.mp3",
+      "bytes": 284361,
+      "seconds": 23.63,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/memory.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.2765
+    },
+    {
+      "path": "music/lock.mp3",
+      "bytes": 242983,
+      "seconds": 20.19,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/lock.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.317
+    },
+    {
+      "path": "music/dig.mp3",
+      "bytes": 325739,
+      "seconds": 27.07,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/dig.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.45
+    },
+    {
+      "path": "music/alchemy.mp3",
+      "bytes": 284361,
+      "seconds": 23.63,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/alchemy.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.45
+    },
+    {
+      "path": "music/arena.mp3",
+      "bytes": 201919,
+      "seconds": 16.75,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/arena.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.45
+    },
+    {
+      "path": "music/reveal.mp3",
+      "bytes": 284361,
+      "seconds": 23.63,
+      "peak": 0.62
+    },
+    {
+      "path": "amb/reveal.mp3",
+      "bytes": 188961,
+      "seconds": 23.55,
+      "peak": 0.45
+    },
+    {
+      "path": "sfx/aetheric.mp3",
+      "bytes": 57096,
+      "seconds": 4.7,
+      "peak": 0.5666
+    },
+    {
+      "path": "sfx/clic.mp3",
+      "bytes": 7568,
+      "seconds": 0.55,
+      "peak": 0.1963
+    },
+    {
+      "path": "sfx/onglet.mp3",
+      "bytes": 23555,
+      "seconds": 1.9,
+      "peak": 0.3641
+    },
+    {
+      "path": "sfx/retour.mp3",
+      "bytes": 17599,
+      "seconds": 1.4,
+      "peak": 0.2576
+    },
+    {
+      "path": "sfx/ouvrir.mp3",
+      "bytes": 24809,
+      "seconds": 2,
+      "peak": 0.2701
+    },
+    {
+      "path": "sfx/refus.mp3",
+      "bytes": 9762,
+      "seconds": 0.75,
+      "peak": 0.1883
+    },
+    {
+      "path": "sfx/page.mp3",
+      "bytes": 11016,
+      "seconds": 0.85,
+      "peak": 0.1098
+    },
+    {
+      "path": "sfx/parchemin.mp3",
+      "bytes": 40482,
+      "seconds": 3.3,
+      "peak": 0.352
+    },
+    {
+      "path": "sfx/selection.mp3",
+      "bytes": 22301,
+      "seconds": 1.8,
+      "peak": 0.2107
+    },
+    {
+      "path": "sfx/booster.mp3",
+      "bytes": 51140,
+      "seconds": 4.2,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/retourne.mp3",
+      "bytes": 9135,
+      "seconds": 0.7,
+      "peak": 0.2003
+    },
+    {
+      "path": "sfx/tas.mp3",
+      "bytes": 7881,
+      "seconds": 0.6,
+      "peak": 0.1665
+    },
+    {
+      "path": "sfx/rareteCommon.mp3",
+      "bytes": 41736,
+      "seconds": 3.4,
+      "peak": 0.4504
+    },
+    {
+      "path": "sfx/rareteUncommon.mp3",
+      "bytes": 43930,
+      "seconds": 3.6,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/rareteRare.mp3",
+      "bytes": 45184,
+      "seconds": 3.7,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/rareteEpic.mp3",
+      "bytes": 51140,
+      "seconds": 4.2,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/rareteLegendary.mp3",
+      "bytes": 69321,
+      "seconds": 5.7,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/nouvelle.mp3",
+      "bytes": 43930,
+      "seconds": 3.6,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/tablette.mp3",
+      "bytes": 9135,
+      "seconds": 0.7,
+      "peak": 0.2117
+    },
+    {
+      "path": "sfx/sceau.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/fouille.mp3",
+      "bytes": 10389,
+      "seconds": 0.8,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/sonde.mp3",
+      "bytes": 34526,
+      "seconds": 2.8,
+      "peak": 0.2548
+    },
+    {
+      "path": "sfx/flacon.mp3",
+      "bytes": 22301,
+      "seconds": 1.8,
+      "peak": 0.1556
+    },
+    {
+      "path": "sfx/melange.mp3",
+      "bytes": 32018,
+      "seconds": 2.6,
+      "peak": 0.3531
+    },
+    {
+      "path": "sfx/forge.mp3",
+      "bytes": 46438,
+      "seconds": 3.8,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/frappe.mp3",
+      "bytes": 10389,
+      "seconds": 0.8,
+      "peak": 0.2817
+    },
+    {
+      "path": "sfx/garde.mp3",
+      "bytes": 26063,
+      "seconds": 2.1,
+      "peak": 0.4568
+    },
+    {
+      "path": "sfx/sort.mp3",
+      "bytes": 46438,
+      "seconds": 3.8,
+      "peak": 0.5677
+    },
+    {
+      "path": "sfx/succesMini.mp3",
+      "bytes": 43930,
+      "seconds": 3.6,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/victoire.mp3",
+      "bytes": 56156,
+      "seconds": 4.6,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/echec.mp3",
+      "bytes": 35780,
+      "seconds": 2.9,
+      "peak": 0.6897
+    },
+    {
+      "path": "sfx/paire.mp3",
+      "bytes": 43930,
+      "seconds": 3.6,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/fanfare.mp3",
+      "bytes": 58350,
+      "seconds": 4.8,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/ecranTitre.mp3",
+      "bytes": 58350,
+      "seconds": 4.8,
+      "peak": 0.7
+    },
+    {
+      "path": "sfx/rune-1.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6573
+    },
+    {
+      "path": "sfx/rune-2.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6404
+    },
+    {
+      "path": "sfx/rune-3.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6637
+    },
+    {
+      "path": "sfx/rune-4.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6379
+    },
+    {
+      "path": "sfx/rune-5.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6556
+    },
+    {
+      "path": "sfx/rune-6.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6385
+    },
+    {
+      "path": "sfx/rune-7.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6345
+    },
+    {
+      "path": "sfx/rune-8.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6407
+    },
+    {
+      "path": "sfx/rune-9.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6366
+    },
+    {
+      "path": "sfx/rune-10.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6523
+    },
+    {
+      "path": "sfx/rune-11.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6472
+    },
+    {
+      "path": "sfx/rune-12.mp3",
+      "bytes": 42676,
+      "seconds": 3.5,
+      "peak": 0.6341
+    },
+    {
+      "path": "sfx/cristal-0.mp3",
+      "bytes": 34526,
+      "seconds": 2.8,
+      "peak": 0.4445
+    },
+    {
+      "path": "sfx/cristal-1.mp3",
+      "bytes": 34526,
+      "seconds": 2.8,
+      "peak": 0.463
+    },
+    {
+      "path": "sfx/cristal-2.mp3",
+      "bytes": 34526,
+      "seconds": 2.8,
+      "peak": 0.4284
+    },
+    {
+      "path": "sfx/cristal-3.mp3",
+      "bytes": 34526,
+      "seconds": 2.8,
+      "peak": 0.4318
+    },
+    {
+      "path": "sfx/cristal-4.mp3",
+      "bytes": 34526,
+      "seconds": 2.8,
+      "peak": 0.4356
+    },
+    {
+      "path": "sfx/cristal-5.mp3",
+      "bytes": 34526,
+      "seconds": 2.8,
+      "peak": 0.4347
+    }
+  ]
+}
