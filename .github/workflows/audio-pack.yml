@@ -1,0 +1,54 @@
+name: Render and verify prerecorded audio
+on:
+  push:
+    branches: [dev]
+    paths:
+      - 'scripts/audio-score-offline.js'
+      - 'scripts/render-audio-pack.mjs'
+      - 'scripts/audio-player-template.js'
+      - 'scripts/test-audio-pack.mjs'
+      - '.github/workflows/audio-pack.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aetherium-audio-dev
+  cancel-in-progress: true
+jobs:
+  render:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install offline rendering tools
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          ffmpeg -version
+      - name: Render compressed music, ambience and SFX
+        run: node scripts/render-audio-pack.mjs
+      - name: Activate prerecorded audio engine
+        run: |
+          cp scripts/audio-player-template.js src/ambiance-sonore.js
+          sed -i 's/ambiance-sonore.js?v=son-4/ambiance-sonore.js?v=son-5/g' index.html
+          grep -q 'ambiance-sonore.js?v=son-5' index.html
+          node --check src/ambiance-sonore.js
+      - name: Test assets and playback in Chromium
+        run: node scripts/test-audio-pack.mjs
+      - name: Save playable audio pack on dev only
+        run: |
+          git config user.name "Noctiloom Audio Build"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/sound-v2 src/ambiance-sonore.js index.html
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "audio: activate validated prerecorded MP3 soundtrack and effects"
+          git push origin HEAD:dev
+      - name: Upload audio manifest for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: aetherium-audio-manifest
+          path: assets/sound-v2/manifest.json
