@@ -128,7 +128,7 @@ function retirePair(pair,fade=.65){
 function refreshScene(){
  if(!ctx||!started||!prefs.on||document.hidden||!sceneId)return;
  const id=sceneId;
- if(activePair?.id===id||pendingScene?.id===id)return;
+ if(activePair?.id===id||pendingScene)return;
  const generation=++sceneGeneration;
  pendingScene={id,generation};
  Promise.all([loadBuffer('music/'+id),loadBuffer('amb/'+id)]).then(([music,amb])=>{
@@ -137,7 +137,7 @@ function refreshScene(){
   activePair={id,voices:[createVoice(music,busMusic,true,t,.65),createVoice(amb,busAmb,true,t,.65)]};
   if(old)retirePair(old);
   resumeAudio();
- }).catch(e=>warnAsset('scene/'+id,e)).finally(()=>{if(pendingScene?.generation===generation)pendingScene=null});
+ }).catch(e=>warnAsset('scene/'+id,e)).finally(()=>{if(pendingScene?.generation===generation){pendingScene=null;if(id!==sceneId)refreshScene()}});
 }
 function startScene(id){
  if(!SCENES[id])return;
@@ -375,7 +375,7 @@ function init(){
  document.addEventListener('pointerdown',first,{capture:true});
  document.addEventListener('keydown',first,{capture:true});
  document.addEventListener('click',onClick,{capture:true});
- document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){++fxGeneration;++sceneGeneration;pendingScene=null;for(const v of [...activeFx])stopVoice(v,.01);ctx.suspend().catch(()=>{})}else if(prefs.on)resumeAudio()});
+ document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){++fxGeneration;++sceneGeneration;pendingScene=null;for(const v of [...activeFx])stopVoice(v,.01);ctx.suspend().catch(()=>{})}else if(prefs.on){resumeAudio();refreshScene()}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 
