@@ -50,17 +50,31 @@ const SCENES={
 
 /* ---------- Moteur audio ---------- */
 let ctx=null,master,busMusic,busSfx,busAmb,reverb,reverbIn,comp,analyser,noiseBuf;
-let reverbSends=null;
+let reverbSends=null,sceneWet=null;
+// Budget par famille : un effet répété ne doit pas étouffer la musique.
+const voiceCount={music:0,sfx:0,amb:0};
+const voiceLimit={music:72,sfx:56,amb:12};
+const voiceFamily=(bus,target)=>target||bus===busMusic?'music':bus===busAmb?'amb':'sfx';
+const safeFreq=f=>Math.max(20,Math.min(f,ctx.sampleRate*.42));
+function releaseVoice(source,nodes,family){
+ voiceCount[family]++;
+ source.onended=()=>{voiceCount[family]=Math.max(0,voiceCount[family]-1);for(const n of [source,...nodes])try{n.disconnect()}catch{}};
+}
+function envelope(g,t,attack,gain,hold,end){
+ g.setValueAtTime(0,t);g.linearRampToValueAtTime(gain,t+attack);
+ g.setValueAtTime(gain,hold);g.exponentialRampToValueAtTime(Math.max(.000001,gain*.001),Math.max(hold+.001,end-.025));g.linearRampToValueAtTime(0,end);
+}
 let sceneId=null,sceneGain=null,sceneStop=null,chordIndex=0,nextChord=0,timer=null,lastTick=0;
 let windGain,windFilter,rumbleGain,ambLevels={vent:0,etincelle:0,feu:0,goutte:0,grondement:0};
 let started=false;
 
 function ensure(){
- if(ctx){if(ctx.state==='suspended')ctx.resume().catch(()=>{});return ctx}
+ if(ctx){if(!document.hidden&&ctx.state==='suspended')ctx.resume().catch(()=>{});return ctx}
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
- ctx=new AC({latencyHint:'interactive'});
- comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.3;
- master=ctx.createGain();master.gain.value=prefs.on?1:0;
+ // Un tampon plus stable est préférable à la latence minimale pour ce jeu.
+ try{ctx=new AC({latencyHint:'playback'})}catch{ctx=new AC()}
+ comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=8;comp.ratio.value=8;comp.attack.value=.003;comp.release.value=.22;
+ master=ctx.createGain();master.gain.value=prefs.on?.62:0;
  analyser=ctx.createAnalyser();analyser.fftSize=1024;
  master.connect(comp);comp.connect(analyser);analyser.connect(ctx.destination);
  busMusic=ctx.createGain();busSfx=ctx.createGain();busAmb=ctx.createGain();
@@ -68,10 +82,10 @@ function ensure(){
  applyVolumes();
  /* Réverbération : réponse impulsionnelle générée (salle de pierre). */
  reverb=ctx.createConvolver();
- const len=Math.floor(ctx.sampleRate*3.2),imp=ctx.createBuffer(2,len,ctx.sampleRate);
+ const len=Math.floor(ctx.sampleRate*1.65),imp=ctx.createBuffer(2,len,ctx.sampleRate);
  for(let c=0;c<2;c++){const d=imp.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
- reverb.buffer=imp;reverbIn=ctx.createGain();reverbIn.gain.value=.55;
- const rOut=ctx.createGain();rOut.gain.value=.7;reverbIn.connect(reverb);reverb.connect(rOut);rOut.connect(master);
+ reverb.buffer=imp;reverbIn=ctx.createGain();reverbIn.gain.value=.36;
+ const rOut=ctx.createGain();rOut.gain.value=.55;reverbIn.connect(reverb);reverb.connect(rOut);rOut.connect(master);
  reverbSends={music:ctx.createGain(),sfx:ctx.createGain(),amb:ctx.createGain()};
  for(const send of Object.values(reverbSends))send.connect(reverbIn);
  applyVolumes();
@@ -83,40 +97,47 @@ function ensure(){
 }
 function applyVolumes(){
  if(!ctx)return;const t=ctx.currentTime;
- master.gain.setTargetAtTime(prefs.on?1:0,t,.05);
- busMusic.gain.setTargetAtTime(prefs.music*.5,t,.1);
- busSfx.gain.setTargetAtTime(prefs.sfx*.9,t,.1);
- busAmb.gain.setTargetAtTime(prefs.amb*.6,t,.1);
+ master.gain.setTargetAtTime(prefs.on?.62:0,t,.05);
+ busMusic.gain.setTargetAtTime(prefs.music*.48,t,.1);
+ busSfx.gain.setTargetAtTime(prefs.sfx*.65,t,.1);
+ busAmb.gain.setTargetAtTime(prefs.amb*.45,t,.1);
  // La réverbération suit aussi les volumes, sans changer le mix par défaut.
  if(reverbSends)for(const k of ['music','sfx','amb'])reverbSends[k].gain.setTargetAtTime(prefs[k]/defaults[k],t,.1);
 }
 
-const reverbSendFor=(bus,target)=>reverbSends[target||bus===busMusic?'music':bus===busAmb?'amb':'sfx'];
+const reverbSendFor=(bus,target)=>target&&sceneWet?sceneWet:reverbSends[voiceFamily(bus,target)];
 
 /* Voix de base : oscillateur enveloppé, avec départ vers la réverbération. */
 function tone({f,type='sine',t=ctx.currentTime,dur=.3,gain=.2,attack=.005,release,bus=busSfx,verb=0,detune=0,filter,slideTo,pan=0,target}){
- const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
- if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
+ const family=voiceFamily(bus,target);
+ if(voiceCount[family]>=voiceLimit[family]||!Number.isFinite(f)||f<=0||f>ctx.sampleRate*.42||gain<=0)return null;
+ t=Math.max(t,ctx.currentTime+.008);attack=Math.max(.006,attack);
+ const o=ctx.createOscillator(),g=ctx.createGain(),nodes=[g];o.type=type;o.frequency.setValueAtTime(safeFreq(f),t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(safeFreq(slideTo),t+Math.max(attack,dur));
  o.detune.value=detune;
  const rel=release??Math.max(.05,dur*.7);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+attack);
- g.gain.setTargetAtTime(0,t+Math.max(attack,dur-rel),rel/3);
+ const hold=t+Math.max(attack,dur-rel),end=Math.max(t+dur+.08,hold+rel+.025);
+ envelope(g.gain,t,attack,gain,hold,end);
  let out=g;o.connect(g);
- if(filter){const bq=ctx.createBiquadFilter();bq.type=filter.type||'lowpass';bq.frequency.value=filter.f;bq.Q.value=filter.q||.7;g.connect(bq);out=bq}
- if(pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;out.connect(p);out=p}
+ if(filter){const bq=ctx.createBiquadFilter();nodes.push(bq);bq.type=filter.type||'lowpass';bq.frequency.value=safeFreq(filter.f);bq.Q.value=filter.q||.7;g.connect(bq);out=bq}
+ if(pan&&ctx.createStereoPanner){const p=ctx.createStereoPanner();nodes.push(p);p.pan.value=pan;out.connect(p);out=p}
  out.connect(target||bus);
- if(verb){const s=ctx.createGain();s.gain.value=verb;out.connect(s);s.connect(reverbSendFor(bus,target))}
- o.start(t);o.stop(t+dur+rel+.1);
+ if(verb){const send=ctx.createGain();nodes.push(send);send.gain.value=verb;out.connect(send);send.connect(reverbSendFor(bus,target))}
+ releaseVoice(o,nodes,family);o.start(t);o.stop(end+.015);
  return o;
 }
 function noise({t=ctx.currentTime,dur=.3,gain=.2,type='bandpass',f=1000,q=1,sweepTo,attack=.01,bus=busSfx,verb=0,target}){
- const s=ctx.createBufferSource(),g=ctx.createGain(),bq=ctx.createBiquadFilter();
- s.buffer=noiseBuf;s.loop=true;bq.type=type;bq.frequency.setValueAtTime(f,t);bq.Q.value=q;
- if(sweepTo)bq.frequency.exponentialRampToValueAtTime(Math.max(20,sweepTo),t+dur);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+attack);g.gain.setTargetAtTime(0,t+attack,dur/3);
+ const family=voiceFamily(bus,target);
+ if(voiceCount[family]>=voiceLimit[family]||gain<=0)return;
+ t=Math.max(t,ctx.currentTime+.008);attack=Math.max(.008,attack);
+ const s=ctx.createBufferSource(),g=ctx.createGain(),bq=ctx.createBiquadFilter(),nodes=[g,bq];
+ s.buffer=noiseBuf;s.loop=true;bq.type=type;bq.frequency.setValueAtTime(safeFreq(f),t);bq.Q.value=q;
+ if(sweepTo)bq.frequency.exponentialRampToValueAtTime(safeFreq(sweepTo),t+Math.max(attack,dur));
+ const end=t+Math.max(attack+.05,dur*1.25+.04);
+ envelope(g.gain,t,attack,gain,t+attack,end);
  s.connect(bq);bq.connect(g);g.connect(target||bus);
- if(verb){const v=ctx.createGain();v.gain.value=verb;g.connect(v);v.connect(reverbSendFor(bus,target))}
- s.start(t,Math.random()*1.5);s.stop(t+dur*1.6+.1);
+ if(verb){const v=ctx.createGain();nodes.push(v);v.gain.value=verb;g.connect(v);v.connect(reverbSendFor(bus,target))}
+ releaseVoice(s,nodes,family);s.start(t,Math.random()*1.5);s.stop(end+.015);
 }
 /* Harpe / clochette : sinus et triangle avec partiels inharmoniques courts. */
 function pluck(f,t,gain=.12,bus=busMusic,target){
@@ -136,7 +157,7 @@ function startAmbienceBeds(){
  const r=mk(70,1.2);rumbleGain=r.g;
  /* Le vent respire : deux oscillateurs lents modulent sa fréquence. */
  for(const [rate,depth] of [[.07,160],[.13,90]]){const l=ctx.createOscillator(),d=ctx.createGain();l.frequency.value=rate;d.gain.value=depth;l.connect(d);d.connect(windFilter.frequency);l.start()}
- const wl=ctx.createOscillator(),wd=ctx.createGain();wl.frequency.value=.09;wd.gain.value=.012;wl.connect(wd);wd.connect(windGain.gain);wl.start();
+ // Pas de modulation bipolaire du gain : elle produisait du souffle même à vent nul.
 }
 function setAmbience(a,fade=2.5){
  ambLevels={vent:0,etincelle:0,feu:0,goutte:0,grondement:0,...a};
@@ -147,8 +168,8 @@ function setAmbience(a,fade=2.5){
 /* Événements ponctuels d'ambiance : braises, gouttes, poussière d'éther. */
 function ambienceTick(dt){
  const L=ambLevels,t=ctx.currentTime;
- if(L.feu&&Math.random()<L.feu*10*dt){
-  noise({t,dur:rand(.02,.07),gain:rand(.04,.14)*L.feu,type:'highpass',f:rand(2500,6500),q:.7,bus:busAmb});
+ if(L.feu&&Math.random()<L.feu*5*dt){
+  noise({t,dur:rand(.02,.07),gain:rand(.025,.075)*L.feu,type:'highpass',f:rand(2500,6500),q:.7,bus:busAmb});
   if(Math.random()<.3)noise({t:t+.03,dur:.05,gain:.05*L.feu,type:'bandpass',f:rand(900,1800),q:2,bus:busAmb});
  }
  if(L.goutte&&Math.random()<L.goutte*.9*dt){
@@ -195,9 +216,10 @@ function startScene(id){
  const c=ensure();if(!c)return;
  if(id===sceneId)return;
  const t=c.currentTime,sc=SCENES[id];
- if(sceneGain){const old=sceneGain;old.gain.cancelScheduledValues(t);old.gain.setTargetAtTime(0,t,.9);setTimeout(()=>{try{old.disconnect()}catch{}},6000)}
+ if(sceneGain){const old=sceneGain,wet=sceneWet;for(const node of [old,wet]){node.gain.cancelScheduledValues(t);node.gain.setTargetAtTime(0,t,.55)}setTimeout(()=>{for(const node of [old,wet])try{node.disconnect()}catch{}},3500)}
  sceneGain=c.createGain();sceneGain.gain.value=0;sceneGain.connect(busMusic);
- sceneGain.gain.setTargetAtTime(1,t,.7);
+ sceneWet=c.createGain();sceneWet.gain.value=0;sceneWet.connect(reverbSends.music);
+ for(const node of [sceneGain,sceneWet])node.gain.setTargetAtTime(1,t,.7);
  sceneId=id;chordIndex=0;nextChord=t+.15;
  setAmbience(sc.amb);
  document.documentElement.dataset.ambianceSonore=id;
@@ -207,12 +229,15 @@ function startScene(id){
 }
 function tick(){
  if(!ctx)return;
- const now=performance.now(),dt=Math.min(.5,(now-lastTick)/1000);lastTick=now;
- const sc=SCENES[sceneId];if(!sc)return;
- while(nextChord<ctx.currentTime+1.5){
+ const now=performance.now(),dt=Math.min(.25,(now-lastTick)/1000);lastTick=now;
+ const sc=SCENES[sceneId];if(!sc||ctx.state!=='running'||document.hidden)return;
+ if(!prefs.on){nextChord=ctx.currentTime+.15;return}
+ // Ne jamais rejouer en rafale les accords manqués durant un blocage du navigateur.
+ if(nextChord<ctx.currentTime+.02)nextChord=ctx.currentTime+.08;
+ if(nextChord<ctx.currentTime+.65){
   playChord(sc,nextChord,sc.dur);chordIndex++;nextChord+=sc.dur*.86;
  }
- if(prefs.on)ambienceTick(dt);
+ if(prefs.amb>0)ambienceTick(dt);
 }
 
 /* ---------- Bruitages ---------- */
@@ -282,7 +307,7 @@ const SFX_LISTE=[
 ];
 const journal=[];
 function jouer(nom,arg){
- if(!prefs.on)return;
+ if(!prefs.on||prefs.sfx<=0||document.hidden)return;
  journal.push(nom);if(journal.length>40)journal.shift();
  const c=ensure();if(!c||c.state!=='running')return;
  try{SFX[nom]?.(arg)}catch(e){console.warn('Ambiance sonore :',e)}
@@ -489,7 +514,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* Accès pour les tests et la démo en navigateur. */
 window.AetheriumSon={SCENES,SFX_LISTE,MODES,journal,optionsMarkup,
  get reglages(){return {...prefs}},
- get etat(){return {contexte:ctx&&ctx.state,scene:sceneId,actif:prefs.on,demarre:started}},
+ get etat(){return {contexte:ctx&&ctx.state,scene:sceneId,actif:prefs.on,demarre:started,voix:{...voiceCount}}},
  niveau(){if(!analyser)return 0;const b=new Uint8Array(1024);analyser.getByteTimeDomainData(b);let m=0;for(const v of b)m=Math.max(m,Math.abs(v-128));return m/128},
  scene:id=>{demoVerrou=true;demarrer();startScene(id)},jouer:(n,a)=>{demarrer();jouer(n,a)}};
 })();
