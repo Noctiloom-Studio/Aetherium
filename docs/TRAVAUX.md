@@ -5,7 +5,7 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 ## En cours
 | Depuis | Qui | Travail | Fichiers concernés |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| 11/12/2026 | ChatGPT | Nexus #3 : bannières du Codex | src/interface.js, assets/scenery, tests |
 
 ## Erreurs remontées
 | Date | Signalé par | Problème | État |
