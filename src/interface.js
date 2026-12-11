@@ -415,7 +415,7 @@ function renderCodex(){
    '</span>'+uiIcon(part.released?'suivant':'verrou','codex-arrow')+'</button>';
  }).join('');
  return '<div class="codex-season-tabs" role="group" aria-label="Saisons">'+SEASONS.map(s=>'<button data-go="codexSeason:'+safe(s.id)+'" aria-pressed="'+(s.id===season.id)+'">Saison '+s.number+'</button>').join('')+'</div>'+
- '<div class="adventure-hero codex-hero"><img src="'+scenery+'reference-left.webp" alt=""><h2>'+safe(season.title)+'</h2></div>'+
+ '<div class="adventure-hero codex-hero"><img src="'+scenery+({'marches-de-verre':'codex-marches-de-verre.webp','plateau-nebuleux':'codex-plateau-nebuleux.webp'}[season.id]||'codex-marches-de-verre.webp')+'" alt=""><h2>'+safe(season.title)+'</h2></div>'+
  '<p class="codex-summary">'+(cards.length?owned+' / '+cards.length+' cartes découvertes':'Saison en préparation · aucune carte publiée')+'</p>'+
  '<div class="codex-chapters">'+rows+'</div>'+(season.id==='marches-de-verre'?button('Journal des découvertes','journalOpen','secondary'):'')+(cards.length?'<div class="codex-finish-summary">'+FINISH_KEYS.map(f=>{const p=finishObjective(cards,sessionInventory.finishCounts,f);return '<span>'+safe(FINISHES[f].label)+' <strong>'+p.unique+'/'+p.total+'</strong></span>'}).join('')+'</div>':'');
 }

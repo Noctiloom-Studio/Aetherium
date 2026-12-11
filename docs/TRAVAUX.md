@@ -5,7 +5,7 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 ## En cours
 | Depuis | Qui | Travail | Fichiers concernés |
 | --- | --- | --- | --- |
-| 11/12/2026 | ChatGPT | Nexus #3 : bannières du Codex | src/interface.js, assets/scenery, tests |
+|  |  |  |  |
 
 ## Erreurs remontées
 | Date | Signalé par | Problème | État |
@@ -17,6 +17,7 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 - Publier sur main uniquement sur ordre du propriétaire et après validation des tests.
 
 ## Journal
+- 11/12/2026 : Nexus #3 — deux bannières du Codex en WebP pixel art HD (1672 × 941), sélection par saison. Empreintes des fichiers vérifiées ; recette navigateur et CI à confirmer avant publication. Aucun changement de sauvegarde ou de gameplay.
 - 08/12/2026 : illustration promotionnelle validée par le propriétaire, transférée via Google Drive en PNG original et intégrée au README. Contrôle de publication requis.
 - 08/12/2026 : les contrats complets et la conformité saisonnière passent. L’audit économique lisait le capital initial par une expression régulière devenue périmée ; il utilise désormais le chargeur réel avec un état vide. L’audit de Forge sépare la consécration, qui ne se finance pas en Éclats. Aucun gain ni coût modifié. Nouvelle recette complète nécessaire.
 - 08/12/2026 : correction de deux contrats bloquant la publication (préchargement des nouveaux modules, conformité des cinq finitions). Les recettes complètes et saisonnières sont désormais déclenchées aussi sur DEV, afin de ne plus découvrir ces écarts après fusion. Aucun changement de sauvegarde ni de gains. Contrôles en cours.
