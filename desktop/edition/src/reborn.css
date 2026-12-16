@@ -1,0 +1,155 @@
+/* Reborn — le même plateau vertical, de la fenêtre PC au téléphone. */
+:root{--ink:#090f26;--gold:#ffdf97;--frost:#bddaff;--edge:#917455;--h: min(1dvh,11px);--ui-or-clair:#ffe5a0}
+body{background:linear-gradient(90deg,#080d21af,#0e1326a0,#080d21af),url(../assets/scenery/codex-marches-de-verre.webp) center/cover; font-family:Georgia,serif}
+body .shell#app{width:min(100%,max(360px,61dvh),620px);height:100dvh;max-height:none;isolation:isolate;border:0;border-inline:1px solid #e6bb7577;background:linear-gradient(#0b1730de,#0c1027e8 50%,#0b0c21fa),url(../assets/scenery/codex-plateau-nebuleux.webp) center/cover;box-shadow:0 0 0 4px #0e1028,0 0 0 5px #997d5c,0 0 95px 40px #02061dcc}
+@media(min-height:990px) and (min-width:800px){body .shell#app{height:min(96dvh,1120px);border:1px solid var(--edge);border-radius:16px}}
+@media(max-width:600px) and (orientation:portrait){body .shell#app{width:100%;border:0}}
+#app button:focus-visible{outline:2px solid #85edff;outline-offset:-3px}
+#app button{transition:filter .15s,box-shadow .2s}
+@media(hover:hover){#app button:enabled:hover{filter:brightness(1.16)}}
+#app button:active{filter:brightness(.86)}
+#app .hud{min-height:clamp(50px,7dvh,74px);display:flex;align-items:center;gap:6px;padding:4px 3%;background:linear-gradient(#172546,#0a122d);border:0;border-bottom:1px solid #b39460;box-shadow:0 3px 12px #02031270;z-index:2}
+#app .hud .brand{display:none}
+#app .wallet{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-left:auto;min-width:0;flex:1}
+#app .wallet span{display:flex;gap:4px;justify-content:center;align-items:center;padding:2px 6px;border-radius:20px;background:#070c20;min-height:30px;border:1px solid #646184;color:#fff4d8;font:600 clamp(11px,1.7dvh,15px) system-ui;min-width:0}
+#app .wallet .hud-icon{width:clamp(18px,2.95dvh,29px);height:clamp(18px,2.95dvh,29px);flex:none}
+#app .hud .profile{width:40px;height:40px;margin:0;padding:0;flex:none}
+#app #nav{display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(#1b2549,#070e23);border:0;border-top:1px solid #bb9763;box-shadow:0 -4px 22px #050512b3;padding:0;gap:0;min-height:58px;height:clamp(58px,8.6dvh,88px)}
+#app #nav button{background:none;border:0;box-shadow:none;border-radius:0;color:#b5c3de;font:600 clamp(10px,1.5dvh,14px)/1.2 system-ui;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;padding:2px;position:relative}
+#app #nav button::before,#app #nav button::after{content:none}
+#app #nav button[aria-current]{background:linear-gradient(#5c8ecd6b,#4680c608);box-shadow:inset 0 3px var(--gold);color:var(--gold)}
+#app #nav .navIcon{width:auto;height:clamp(28px,4.6dvh,47px);filter:drop-shadow(0 3px 4px #05091a);object-fit:contain}
+#stage{padding:10px 3% 12px;scrollbar-width:thin;scrollbar-color:#ad9263 #0c1530;overflow-y:auto;overflow-x:hidden}
+#app .title-screen{background:#12102b url(../assets/icons/aetherium-launch-mobile-v2.webp) center top/100% 100% no-repeat;z-index:12;padding-bottom:calc(6dvh + env(safe-area-inset-bottom));gap:1.6dvh}
+#app .title-screen:after{inset:30% 0 0;background:linear-gradient(transparent 35%,#080d25eb 87%)}
+#app .title-screen .title-menu-secondary{width:85%;max-width:340px}
+#app .title-screen .btn{width:85%;max-width:340px;min-height:50px}
+.rb-fan{display:block;position:relative;isolation:isolate;aspect-ratio:1.6;height:100%;margin:auto;pointer-events:none}
+.rb-fan img{position:absolute;height:87%;width:auto;aspect-ratio:2/3;object-fit:cover;top:3%;left:50%;border:2px solid #ffe4a0;border-radius:6%;box-shadow:0 0 0 2px #503065,inset 0 0 0 3px #ffd284,0 6px 12px #040217cc,0 0 20px #9a72ff88;transform:translateX(-50%);transform-origin:center 85%}
+.rb-fan img:first-child{transform:translateX(-98%) rotate(-18deg);top:15%}
+.rb-fan img:last-child{transform:translateX(-2%) rotate(18deg);top:15%}
+.rb-fan img:nth-child(2){z-index:1;box-shadow:0 0 0 2px #49287a,0 3px 14px #120326,0 0 18px #f3deff}
+.title-screen .rb-fan{height:min(29dvh,50vw);margin:0 auto 4dvh;flex:none}
+@media(prefers-reduced-motion:no-preference){
+ .rb-fan{animation:drift 5s ease-in-out infinite alternate}
+ @keyframes drift{to{translate:0 -5px}}
+ #stage > .rb-home,#stage > .heading,#stage > .pack-gallery{animation:arrive .25s ease-out}
+ @keyframes arrive{from{opacity:.2;translate:0 7px}}
+}
+#app .rb-home{display:grid;flex:1 0 auto;min-height:494px;height:100%;grid-template-rows:minmax(196px,1.28fr) auto auto minmax(156px,1fr) auto;gap:clamp(5px,1.1dvh,12px)}
+#app .rb-home button{padding:0;overflow:hidden;position:relative;color:#fff4d6;background:#131d3a;border:1px solid #9a805c;border-radius:12px;box-shadow:inset 0 0 0 3px #0a0e2380,0 4px 8px #03061a88}
+#app .rb-home .rb-season{display:grid;align-items:center;justify-items:center;grid-template-rows:auto auto 1fr auto;gap:3px;padding:1.5dvh 0 1.4dvh;background:linear-gradient(#06132cbf,#08143422 46%,#120c2dbd),url(../assets/scenery/codex-marches-de-verre.webp) center/cover;border-color:#efc677;isolation:isolate}
+.rb-overline{font:700 clamp(10px,1.4dvh,14px) system-ui;color:#ffe096;letter-spacing:.25em}
+.rb-season strong{font:normal clamp(21px,3.35dvh,34px)/1.12 Georgia,serif;letter-spacing:-.03em;text-shadow:0 2px 4px #000}
+.rb-season .rb-fan{min-height:0;max-height:23dvh;align-self:center}
+#app .rb-gold,#app .btn:not(.arrow){display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 18px;background:linear-gradient(#fff4af,#ffcd69 46%,#eaaa4f 52%,#ffd677);border:1px solid #ffe6aa;border-radius:9px;box-shadow:0 3px 0 #805030,0 5px 12px #080718aa,inset 0 0 0 2px #b1823e;color:#321b20;text-shadow:0 1px #fff4bf;font:700 clamp(15px,2dvh,20px)/1.1 Georgia,serif}
+#app .rb-gold{z-index:1;min-height:36px;padding:7px 22px}
+#app .rb-home .rb-progress{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;padding:7px 14px;background:linear-gradient(110deg,#223257,#162143);border:1px solid #445d85;font:600 14px system-ui}
+.rb-progress img,.rb-shortcuts img{width:clamp(28px,4dvh,43px);height:auto}
+.rb-progress span{flex:1}
+.rb-progress b{float:right;color:#ffdf8d}
+.rb-progress progress{width:100%;display:block;appearance:none;height:6px;margin-top:6px}
+.rb-progress progress::-webkit-progress-bar{background:#060c23;border-radius:6px}
+.rb-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#6e82ff,#79ffff);border-radius:6px}
+.rb-heading{display:flex;align-items:center;gap:12px;font:small-caps 18px Georgia;letter-spacing:.06em;color:#ffdd97;justify-content:center}
+.rb-heading:before,.rb-heading:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#ddad69)}
+.rb-heading:after{rotate:180deg}
+.rb-modes,.rb-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.rb-modes{grid-template-rows:1fr 1fr}
+.rb-modes .hub-art{position:absolute!important;width:100%!important;height:100%!important;inset:0;object-fit:cover}
+.rb-modes strong{position:absolute;inset:auto 0 0;display:block;padding:28px 0 10px;background:linear-gradient(transparent,#070a22ef 82%);font:600 clamp(15px,2dvh,21px)/1.12 Georgia;text-shadow:0 1px 3px #000}
+#app .rb-shortcuts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:linear-gradient(145deg,#2c325c,#141834);font:600 16px Georgia}
+.rb-modes .hub-art{z-index:0}
+#stage{background:linear-gradient(180deg,#0d193c88,#070e23db);--shine:#7dd8ff}
+#stage[data-view=home]{background:none}
+#stage[data-view=packs]{background:linear-gradient(#050f2ad9,#0d124759 43%,#060c23eb 78%),url(../assets/scenery/codex-plateau-nebuleux.webp) center/cover}
+#stage .pack-gallery{isolation:isolate;position:relative;background:radial-gradient(ellipse at 50% 70%,#45218d99,transparent 71%);border:none;box-shadow:none;overflow:hidden}
+.pack-gallery::before{content:'';position:absolute;inset:8% 12%;border-radius:50%;box-shadow:0 0 34px #52ecff44,inset 0 0 24px #87dbff44;border:1px solid #93efff55;z-index:-1}
+.pack-gallery .pack-art{filter:drop-shadow(0 6px 11px #020415aa);object-fit:contain}
+@media(prefers-reduced-motion:no-preference){.pack-gallery .pack-art{animation:drift 3s ease-in-out infinite alternate}}
+#app .heading h1,#app .pack-caption h2,#app .adventure-hero h2{color:#ffebbb;font:normal clamp(22px,3.2dvh,31px)/1.1 Georgia;text-shadow:0 2px 6px #03061e}
+#app :is(.tabs,.pack-choices,.codex-season-tabs){border:1px solid #45527d;border-radius:12px;padding:3px;gap:3px;background:#0b122c}
+#app :is(.tabs,.pack-choices,.codex-season-tabs) button,#app .pager button,#app .secondary,#app .select,#app .season-frame{
+ background:linear-gradient(#26345c,#142044);box-shadow:inset 0 1px #ffffff18,0 2px 4px #01061366;border:1px solid #405582;border-radius:9px;color:#d9e8ff;font-family:system-ui,sans-serif;font-weight:600;text-shadow:none}
+#app :is(.tabs,.pack-choices,.codex-season-tabs) button{padding:4px;line-height:1.16;min-height:37px;flex:1;background:none;border-color:transparent;box-shadow:none;color:#b8c5e0;font-size:clamp(11px,1.5dvh,14px)}
+#app :is(.tabs,.pack-choices,.codex-season-tabs) button[aria-pressed=true]{color:#fff3c9;border-color:#efc474;background:linear-gradient(#564786,#302853);box-shadow:inset 0 -2px #e6af5c,0 0 9px #c697ff36}
+#app .select{font-weight:500;min-height:36px;padding:5px 8px}
+#app option{background:#121d38;color:#fff4d9}
+#app :is(.panel,.profile-stat,.achievement-entry,.adventure-card,.forge-recipe,.achievement-summary,.profile-title,.season-frame,.arena-slot,.collection-empty,.profile-hero,.collection-summary,.profile-utility-actions,.codex-summary){
+ background:linear-gradient(110deg,#223157ec,#101b39ed);border:1px solid #445d85;border-radius:12px;box-shadow:inset 0 1px #a0deff20,0 3px 9px #02051b4d;color:#fff0ce}
+#app :is(.achievement-summary,.profile-hero,.season-frame){background:linear-gradient(110deg,#171e45d9,#212759b3),url(../assets/scenery/codex-plateau-nebuleux.webp) center 38%/cover;border-color:#bb9558}
+#app .collection-summary{padding:8px 10px}
+#app .profile-stat strong,#app .forge-cost,#app .achievement-status,#app .adventure-tag{color:#ffdb8d}
+#app .progress{height:6px;border-radius:10px;background:#060c27;border:none}
+#app .progress i{background:linear-gradient(90deg,#956aff,#65eaff)}
+#app :is(.adventure-hero,.hub-tile,.difficulty-tile){border:1px solid #bc9258;border-radius:13px;overflow:hidden;box-shadow:0 5px 12px #02051699}
+#app .hub-tile .hub-caption{background:linear-gradient(90deg,#0c1735fa,#0e1538d1);border:0;border-top:1px solid #efc2746e}
+#app .hub-copy strong,#app .adventure-copy strong{font-family:Georgia,serif;color:#fff0c2}
+#app .achievement-entry[data-earned=true],#app .forge-recipe[data-affordable=true]{border-color:#e0b15e;background:linear-gradient(115deg,#493875,#172549)}
+#app .card.codex-owned-card,#app .card.codex-sealed-card{background:linear-gradient(#273664,#0c142a);border:1px solid #65759a;border-radius:10px;overflow:hidden;box-shadow:0 4px 12px #020614aa}
+#app .card.codex-sealed-card{border-color:#414f70}
+#app .codex-sealed-card img{filter:saturate(.6) brightness(.8)}
+#app .card-name{color:#ffedc5}
+#app .preview-note,#app :is(.panel,.achievement-copy,.adventure-copy,.forge-name,.profile-stat) small{color:#bfd1eb}
+#app .inspection-info{text-align:center}
+#dialog{background:linear-gradient(150deg,#1d2c53,#090f27 64%);border-radius:17px;border:1px solid #cfab69;box-shadow:0 10px 60px #010412c9,inset 0 0 0 4px #182248}
+#dialog::backdrop{background:#050a1ad9}
+#dialog .close{background:#1b2952;border-radius:50%;border:1px solid #b59c70;color:#fff4c4}
+#dialog .reveal-counter{color:#9fefff;letter-spacing:.1em}
+#dialog .reveal-info strong{color:#ffe3a2}
+#app .reveal-slot .holo-sensor{display:none}
+#app .reveal-pile .holo-sensor{display:none}
+#app .rune-play-cell,#app .arena-action-notice,#app .arena-turn{border-color:#7896c6}
+#stage:is([data-view=runeRun],[data-view=memoryRun],[data-view=alchemyRun],[data-view=excavationRun],[data-view=lockRun],[data-view=arenaBattle]){background:radial-gradient(ellipse at 50% 42%,#443474a8,#07102add)}
+#app .arena-field{background:linear-gradient(140deg,#281c49,#0d1832)}
+#app .sanctuary-offer[data-equipped=true]{border-color:#efbf65}
+#app .title-screen .secondary{min-height:43px;background:#141d40ef;border-color:#a99170}
+@media(max-height:710px){
+ #stage{padding:5px 8px;gap:5px}
+ #app .rb-home{gap:5px}
+ #app .rb-home .rb-season{padding:6px 0 9px}
+ #app .rb-shortcuts button{min-height:38px}
+ #app .rb-home .rb-progress{padding:4px 10px}
+ #app :is(.tabs,.pack-choices,.codex-season-tabs) button{min-height:32px}
+ #app .hud{min-height:44px;padding-block:2px}
+ #app .btn:not(.arrow){min-height:38px;padding:6px}
+}
+@media(max-width:365px){
+ #app .wallet{gap:2px}
+ #app .wallet span{padding:2px 3px;gap:1px}
+ #app .rb-shortcuts button{font-size:14px}
+ #app .rb-modes strong{font-size:14px}
+ #app .hud{padding-inline:6px}
+}
+@media(max-height:520px){
+ #app .title-screen{gap:6px;padding:8px}
+ #app .title-screen .rb-fan{display:none}
+ #app .rb-season .rb-fan{max-height:90px}
+ #stage .pack-gallery{min-height:160px}
+ #stage .trial-tiles{min-height:435px}
+ #stage .collection-grid{min-height:275px}
+}
+#app .rb-link{color:#fff2ca;font:600 14px system-ui;background:none;border:0;text-shadow:0 2px 6px #000;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+#app .title-screen{padding-bottom:max(2dvh,env(safe-area-inset-bottom))}
+#app .title-screen .rb-fan{height:min(25dvh,46vw);margin-bottom:2dvh}
+#dialog .rb-display{height:min(74dvh,720px);display:flex;flex-direction:column;align-items:center;gap:12px}
+#dialog .rb-step{display:flex;align-items:center;justify-content:space-between;width:min(100%,360px);font:20px Georgia;color:var(--gold)}
+#dialog .rb-step button{font-size:24px;width:50px;min-height:42px}
+#dialog .rb-display small{font:13px system-ui;color:#cddcff}
+#dialog .rb-display .recto-host{padding:10px 0}
+#dialog .reveal-grid .recto-lab-card .recto-lab-footer{padding:16cqw 5cqw 3cqw;gap:0}
+#dialog .reveal-grid .recto-lab-card .recto-lab-name{font-size:5.1cqw!important;line-height:1}
+#app .sanctuary-categories{flex:1 0 auto;grid-template-rows:1fr 1fr}
+#app .sanctuary-category{position:relative;overflow:hidden;padding:0 6px 6px;align-items:center;display:flex;flex-direction:column;justify-content:end}
+.rb-sanctuary-cover{width:calc(100% + 12px);height:clamp(54px,11dvh,134px);object-fit:cover;flex:1 1 auto;min-height:40px}
+#app .sanctuary-category .secondary{width:100%}
+#app .finish-select[aria-pressed=true]{border-color:#fbd584;color:#ffdd94;background:#342658}
+@media(max-height:520px){#app .title-screen{padding-bottom:4px}#app .title-screen .btn{min-height:36px}}
+@media (max-width:380px){
+ #app .wallet span{font-size:10px}
+ #app .wallet{flex-wrap:wrap}
+}
+#app .rb-home .rb-season:focus-visible,#app .rb-home button:focus-visible{outline-offset:-4px}
+#app .rb-home .rb-modes button{min-width:0}
+#app .hud{padding-top:max(4px,env(safe-area-inset-top))}
+#app #nav{margin-bottom:env(safe-area-inset-bottom)}

@@ -1,0 +1,12 @@
+AETHERIUM · Chroniques des Arcanes
+Noctiloom Studio
+
+Extraire le dossier entier avant de lancer Aetherium.exe sous Windows x64
+ou Aetherium sous Linux x64. Conserver les fichiers voisins de l’exécutable.
+Sous Linux, une session graphique, GTK 3, NSS, ALSA et la prise en charge
+du bac à sable Chromium sont nécessaires. F11 bascule le plein écran.
+
+Le jeu fonctionne hors connexion. Progression locale dans le profil système.
+Pour transférer une partie, exporter une copie depuis Profil > Sauvegardes
+sur l’appareil source, puis l’importer depuis le même menu. Garder la copie.
+Aucune synchronisation du compte ou des succès avec la bibliothèque dans cette édition.

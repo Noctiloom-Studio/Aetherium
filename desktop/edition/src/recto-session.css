@@ -1,0 +1,225 @@
+/* Only hide the duplicated stat badges: the Codex owns the lore and ledger. */
+#page-collection .inspector.recto-lab-mode-new>.inspector-copy>.stats{display:none!important}
+
+/* RECTO VALIDÉ V8 — original Aetherium back plus calibrated artwork aperture.
+   No fake border assets: the unchanged official back is the base.
+   The card holds only title, illustration, rarity/type and three stats.
+   Lore, season, inventory, finishes and navigation remain outside in Codex. */
+#page-collection .inspector.recto-lab-mode-new{
+  display:grid!important;grid-template-columns:minmax(0,1fr);
+  gap:12px;align-items:start;justify-items:center;
+}
+#page-collection .inspector.recto-lab-mode-new>.recto-lab-card{
+  grid-column:1;grid-row:1;
+}
+#page-collection .inspector.recto-lab-mode-new>.inspector-copy{
+  grid-column:1;grid-row:2;width:100%;min-width:0;
+  max-width:540px;margin:0 auto;
+  border:1px solid #a68c926e;border-radius:10px;
+  background:linear-gradient(155deg,#241a34dd,#111226dd);
+  padding:16px 14px!important;box-sizing:border-box;text-align:left;
+}
+#page-collection .inspector.recto-lab-mode-new>.inspector-copy>h2{
+  text-align:left;margin:0 0 4px!important;
+}
+#page-collection .inspector.recto-lab-mode-new>.inspector-copy>.kicker{
+  justify-content:flex-start;margin:0 0 8px!important;
+}
+#page-collection .inspector.recto-lab-mode-new>.inspector-copy>.kicker::before,
+#page-collection .inspector.recto-lab-mode-new>.inspector-copy>.kicker::after{
+  display:none!important;
+}
+#page-collection .inspector.recto-lab-mode-new>.inspector-copy>.codex-inspector-chapter{
+  text-align:left!important;
+}
+:is(#stage,#dialog) .recto-lab-card{
+  position:relative;flex:none;
+  width:100%;max-width:420px;min-width:0;aspect-ratio:2/3;
+  container-type:inline-size;box-sizing:border-box;padding:0;margin:0 auto;
+  overflow:hidden;border:0;border-radius:13px;
+  background:#140d25;box-shadow:0 12px 30px #050316c7;
+  isolation:isolate;color:#fff0d5;text-align:center;
+}
+#page-collection .inspector.recto-lab-mode-new>.recto-lab-card{display:block!important}
+:is(#stage,#dialog) .recto-lab-card *{box-sizing:border-box;min-width:0}
+:is(#stage,#dialog) .recto-lab-card img{
+  display:block;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;border:0!important;
+  box-shadow:none!important;border-radius:0!important;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-original-back{display:none}
+:is(#stage,#dialog) .recto-lab-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:linear-gradient(115deg,var(--ae-metal),var(--ae-light) 15%,var(--ae-metal) 30%,var(--ae-light) 50%,var(--ae-metal) 73%,var(--ae-light));
+  mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20600%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.6%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%22394%22%20height%3D%22594%22%20rx%3D%2214%22%20stroke-width%3D%225%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22384%22%20height%3D%22584%22%20rx%3D%2212%22%2F%3E%3Cg%20transform%3D%22translate(0%200)%20scale(1%201)%22%3E%3Cpath%20d%3D%22M1%2089L9%2048%2019%2024%2048%209%2089%201M9%2055Q13%2013%2055%209M6%206L23%2014%2029%2029%2014%2023Z%20M10%2010L29%2029%20M2%2066L9%2083%203%20107%20M66%202L83%209%20107%203%20M5%20412L31%20449%2072%20461%20150%20461%20200%20454%20M6%20435L37%20463%20131%20466%20200%20457%20M8%20530H165L200%20535%20M6%20497L24%20521%208%20543%20M9%20558L26%20583%2064%20596%20M8%20579L24%20592%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M8%20398L17%20434%2042%20457%2020%20448%208%20432Z%20M9%20507L17%20521%209%20534Z%20M12%2011L23%2017%2026%2026%2017%2023Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(400%200)%20scale(-1%201)%22%3E%3Cpath%20d%3D%22M1%2089L9%2048%2019%2024%2048%209%2089%201M9%2055Q13%2013%2055%209M6%206L23%2014%2029%2029%2014%2023Z%20M10%2010L29%2029%20M2%2066L9%2083%203%20107%20M66%202L83%209%20107%203%20M5%20412L31%20449%2072%20461%20150%20461%20200%20454%20M6%20435L37%20463%20131%20466%20200%20457%20M8%20530H165L200%20535%20M6%20497L24%20521%208%20543%20M9%20558L26%20583%2064%20596%20M8%20579L24%20592%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M8%20398L17%20434%2042%20457%2020%20448%208%20432Z%20M9%20507L17%20521%209%20534Z%20M12%2011L23%2017%2026%2026%2017%2023Z%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M200%20441L204%20452%20220%20455%20204%20458%20200%20469%20196%20458%20180%20455%20196%20452Z%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-title-plaque{
+  position:absolute;top:78%;left:0;width:100%;height:7.2%;
+  z-index:4;display:flex;align-items:center;justify-content:center;padding:0 7%;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-name{
+  display:block;width:100%;margin:0;color:#fff4dc;
+  font:400 small-caps 19px/1.04 Georgia,serif;text-align:center;
+  text-shadow:0 1px 5px #000;text-wrap:balance;overflow-wrap:anywhere;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-art{
+  position:absolute;inset:0 0 auto;width:100%;height:81%;
+  z-index:1;overflow:hidden;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);
+  place-items:center;background:#0d1027;isolation:isolate;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-illustration{
+  display:block;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center center;min-height:0;
+}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-calligraphic .recto-lab-illustration{
+  filter:grayscale(1) contrast(1.62) brightness(1.12)!important;
+}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-chromatic .recto-lab-illustration{
+  filter:none;
+}
+/* Cartouche Astra — la rareté reste indépendante du métal de finition. */
+.recto-lab-card{--ae-metal:#e4a857;--ae-light:#fff4ba}
+.recto-lab-card.recto-lab-calligraphic{--ae-metal:#ffcb63;--ae-light:#fffbd0}
+.recto-lab-card.recto-lab-chromatic{--ae-metal:#44ffda;--ae-light:#feffdd}
+.recto-lab-card.recto-lab-holographic{--ae-metal:#ff9ceb;--ae-light:#e4faff}
+.recto-lab-card.recto-lab-aetheric{--ae-metal:#72eeff;--ae-light:#fff}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-footer{
+  position:absolute;left:0;width:100%;bottom:0;height:26%;
+  z-index:3;display:grid;grid-template-rows:30% 70%;padding:16cqw 5cqw 3cqw;
+  background:linear-gradient(#2c2146,#100d23 50%,#060611);
+  clip-path:polygon(0 0,10% 12%,34% 13%,50% 7%,66% 13%,90% 12%,100% 0,100% 100%,0 100%);
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-footer::after{
+  content:"✦";position:absolute;bottom:1%;left:50%;transform:translateX(-50%);
+  color:var(--ae-light);background:#080719;padding:0 1.4cqw;font:3cqw/1 Georgia,serif;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-rarity{
+  display:flex;justify-content:center;align-items:center;gap:1.75cqw;
+  white-space:nowrap;color:var(--ae-metal);
+  font:600 2.6cqw/1 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-rarity-label{color:var(--recto-rarity,#e9cba3)}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-divider{color:var(--ae-light)}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-stats{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+  padding-top:1cqw;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-stat{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:1.1cqw;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-stat+.recto-lab-stat::before{
+  content:"";position:absolute;left:0;width:.27cqw;height:10cqw;
+  background:linear-gradient(transparent,var(--ae-metal) 22%,var(--ae-light),var(--ae-metal) 78%,transparent);
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-stat-icon{
+  flex:none;width:9cqw!important;height:9cqw!important;object-fit:contain!important;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-stat-copy{display:grid;justify-items:center;gap:.45cqw}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-stat-copy small{
+  color:var(--ae-metal);font:500 2.25cqw/1 system-ui,sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;
+}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-stat-copy strong{
+  color:#fff4d8;font:400 6.2cqw/1 Georgia,serif;font-variant-numeric:tabular-nums;
+}
+/* Wide view only when the inspector itself has room; the desktop Codex
+   sidebar can remain narrow even on a large monitor. */
+#page-collection .inspector-shell{container:recto-inspection/inline-size}
+@container recto-inspection (min-width:780px){
+  #page-collection .inspector.recto-lab-mode-new{
+    grid-template-columns:minmax(230px,420px) minmax(250px,1fr);
+    align-items:start;justify-items:stretch;column-gap:20px;
+  }
+  #page-collection .inspector.recto-lab-mode-new>.recto-lab-card{
+    grid-column:1;grid-row:1;
+  }
+  #page-collection .inspector.recto-lab-mode-new>.inspector-copy{
+    grid-column:2;grid-row:1;max-width:none;
+  }
+}
+@media(max-width:420px){
+  :is(#stage,#dialog) .recto-lab-card{width:min(100%,390px)}
+  :is(#stage,#dialog) .recto-lab-card .recto-lab-title-plaque{padding-inline:11px}
+  #page-collection .inspector.recto-lab-mode-new>.inspector-copy{padding:12px 10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  :is(#stage,#dialog) .recto-lab-card *{transition:none!important;animation:none!important}
+}
+
+/* Universal front: rarity is independent from finish. */
+:is(#stage,#dialog) .recto-lab-card{display:block;box-shadow:0 0 0 2px var(--recto-rarity,#fff),0 0 13px color-mix(in srgb,var(--recto-rarity,#fff) 50%,transparent),0 12px 30px #050316c7}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-chromatic .recto-lab-art{isolation:isolate;border-color:#d6fff5;padding:3px}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-chromatic .recto-lab-art::before{content:"";position:absolute;inset:-70%;background:conic-gradient(#f9e8bc,#7cf4f1,#9182f3,#f5b4e3,#81d2f2,#ffe5a8,#aa8ff7,#92ffee,#f9e8bc);animation:chromatic-rim-orbit 5.5s linear infinite;pointer-events:none}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-chromatic .recto-lab-illustration{position:relative;z-index:1;background:#0d1027}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-chromatic .recto-lab-art::after{content:none}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-holographic{transform:perspective(950px) rotateX(var(--holo-rx,0deg)) rotateY(var(--holo-ry,0deg));touch-action:pan-y}
+:is(#stage,#dialog) .recto-lab-card .holo-sensor{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);z-index:5;padding:4px 8px;white-space:nowrap;font-size:10px;background:#172c40e8;color:#defdfb;border:1px solid #a4f6e6;border-radius:4px}
+#page-boosters .pull-front .recto-lab-card{width:100%;height:100%;max-width:none;flex:none}
+:is(#stage,#dialog) .recto-lab-card .recto-lab-title-plaque{padding-inline:3cqw}
+@media(prefers-reduced-motion:reduce){:is(#stage,#dialog) .recto-lab-card::before,:is(#stage,#dialog) .recto-lab-card .recto-lab-art::before,:is(#stage,#dialog) .recto-lab-card .recto-lab-art::after{animation:none!important}:is(#stage,#dialog) .recto-lab-card.recto-lab-holographic{transform:none!important;transition:none!important}}
+
+/* Calligraphic finish: mineral ink and paper texture, not a tinted illustration. */
+:is(#stage,#dialog) .recto-lab-card.recto-lab-calligraphic .recto-lab-art{background:#e2dfd8;border-color:#d6c9b0;isolation:isolate}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-calligraphic .recto-lab-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,#2b27240b 3px,transparent 4px);mix-blend-mode:multiply;opacity:.72}
+
+/* Consistent physical card and art window, whatever the source aspect ratio.
+   Portrait originals are cropped toward the top only in the card, never distorted. */
+:is(#stage,#dialog) .recto-lab-card .recto-art-portrait .recto-lab-illustration{
+  object-fit:cover!important;object-position:center 25%;
+}
+#page-collection .inspector.recto-lab-mode-new>.recto-lab-card{justify-self:center;align-self:start}
+#page-collection .recto-full-art-link{display:inline-block;margin:4px 0 8px;color:#d9c2ee;text-decoration:underline;text-underline-offset:3px;font:12px/1.5 system-ui,sans-serif}
+
+#page-collection .recto-full-art-link[hidden]{display:none!important}
+
+:is(#stage,#dialog) .recto-lab-card:is(.recto-lab-chromatic,.recto-lab-holographic) .holo-sensor{top:3%;bottom:auto;left:auto;right:4%;transform:none}
+
+@media(prefers-reduced-motion:no-preference){
+  :is(#stage,#dialog) .recto-lab-holographic .recto-lab-illustration{
+    transform:scale(1.045) translate(calc((50% - var(--holo-x,50%))*.038),calc((50% - var(--holo-y,50%))*.038));
+
+  }
+}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-holographic::after{
+  background:linear-gradient(115deg,#89faff,#fcf,#fff,#84efff,#cf88ff,#fff9a6,#fbaaff,#88eeff);
+  background-size:100% 100%;
+}
+
+/* Æthérique */
+:is(#stage,#dialog) .recto-lab-card.recto-lab-aetheric{
+  --ae-metal:#f7d58b;--ae-light:#fff9d8;
+  box-shadow:0 0 0 1px #edc37c,0 0 14px #76eaff77,0 0 36px #a976ff77,0 14px 28px #050313;
+  touch-action:pan-y;
+}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-aetheric::after,:is(#stage,#dialog) .recto-lab-card.recto-lab-aetheric .recto-lab-footer::after{content:none}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-aetheric .recto-lab-footer{
+  background:radial-gradient(ellipse at 50% 0%,#422465,transparent 58%),linear-gradient(115deg,#020619,#151031,#030a1c);
+}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-aetheric .recto-lab-name{
+  background:linear-gradient(#fffde0 20%,#ffc568 55%,#fff5cd 83%);
+  background-clip:text;color:transparent;text-shadow:none;
+}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-aetheric .recto-lab-illustration{filter:hue-rotate(-9deg) saturate(1.05) contrast(1.09) brightness(.87)}
+:is(#stage,#dialog) .recto-lab-card.recto-lab-aetheric .holo-sensor{top:5%;bottom:auto;left:auto;right:9%;transform:none;z-index:6}
+@media(prefers-reduced-motion:no-preference){
+  :is(#stage,#dialog) .recto-lab-card.recto-lab-aetheric{transform:perspective(900px) rotateX(var(--holo-rx,0deg)) rotateY(var(--holo-ry,0deg));transition:transform .14s ease-out}
+  :is(#stage,#dialog) .recto-lab-card.recto-lab-aetheric .recto-lab-art{transform:scale(1.055) translate(calc((50% - var(--holo-x,50%))*.045),calc((50% - var(--holo-y,50%))*.045));transition:transform .2s ease-out}
+}
+
+@keyframes chromatic-rim-orbit { to { transform:rotate(360deg); } }
+@keyframes chromatic-foil-drift { from { background-position:0 0; } to { background-position:100% 0; } }
+.recto-host { display:flex; flex:1 1 0; min-height:0; justify-content:center; align-items:center; container-type:size; width:100%; }
+:is(#stage,#dialog) .recto-host .recto-lab-card { width:min(100%,420px,66.6667cqh); max-height:100%; flex:none; }
+.recto-host-modal { flex:none; height:clamp(170px,43dvh,350px); }
+.recto-original-link { color:#d9c2ee; background:none; border:0; padding:2px; text-decoration:underline; font:11px system-ui; }
+.codex-compact-filters { display:grid; grid-template-columns:1fr 1fr; gap:5px; flex:none; }
+.codex-compact-filters select,.codex-compact-filters button { min-width:0; font-size:11px; }
+.codex-filter-label { display:flex; flex-direction:column; gap:4px; text-align:left; font:12px system-ui; }
+.codex-filter-label input,.codex-filter-label select { width:100%; }
+.codex-owned-card .finish-art { flex:1 1 0; width:100%; }
+.codex-sealed-card .card-picture > img:first-child { filter:none; opacity:1; }
+.codex-browse { flex:none; }
+.codex-finish-summary { display:grid; grid-template-columns:1fr 1fr; gap:3px; flex:none; font:10px/1.2 system-ui; color:var(--ui-secondaire); }
+.codex-finish-summary span { display:flex; justify-content:space-between; gap:4px; }
+.codex-finish-summary strong { color:var(--ui-or-clair); }
+@media(max-height:520px){.recto-host { min-height:120px; }}

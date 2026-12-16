@@ -1,0 +1,8 @@
+{
+  "name": "aetherium-reborn",
+  "productName": "Aetherium",
+  "author": "Noctiloom Studio",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.cjs"
+}

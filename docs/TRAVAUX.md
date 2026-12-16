@@ -17,6 +17,7 @@ Journal public de maintenance, sans solutions, conditions secrètes ni révélat
 - Publier sur main uniquement sur ordre du propriétaire et après validation des tests.
 
 ## Journal
+- Branche reborn — édition de bureau isolée dans desktop, interface portrait, galerie et cinq finitions. Les ressources et le moteur sont repris depuis le dépôt du studio. Contrôles réussis sur quatre formats et comparaison des fichiers avec les deux paquets livrés. Aucune mise en ligne du jeu. Avant diffusion, vérifier le lancement sous Windows, le son et les commandes sur matériel réel.
 - 11/12/2026 : Nexus #3 — deux bannières du Codex en WebP pixel art HD (1672 × 941), sélection par saison. Empreintes des fichiers vérifiées ; recette navigateur et CI à confirmer avant publication. Aucun changement de sauvegarde ou de gameplay.
 - 08/12/2026 : illustration promotionnelle validée par le propriétaire, transférée via Google Drive en PNG original et intégrée au README. Contrôle de publication requis.
 - 08/12/2026 : les contrats complets et la conformité saisonnière passent. L’audit économique lisait le capital initial par une expression régulière devenue périmée ; il utilise désormais le chargeur réel avec un état vide. L’audit de Forge sépare la consécration, qui ne se finance pas en Éclats. Aucun gain ni coût modifié. Nouvelle recette complète nécessaire.
