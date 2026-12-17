@@ -5,6 +5,7 @@ from functools import partial
 from threading import Thread
 from playwright.sync_api import sync_playwright
 import shutil
+from PIL import Image
 class LocalFiles(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 from prepare import prepare
@@ -27,10 +28,18 @@ with sync_playwright() as pw:
         def screen(view):
             page.wait_for_selector('#stage[data-view="'+view+'"]')
             assert page.evaluate('document.querySelector("#stage").scrollWidth<=document.querySelector("#stage").clientWidth+1'),view
+        assert page.locator('.title-screen .rb-fan img[src$="-thumb.webp"]').count()==3
         for n,f in enumerate(['normal','calligraphic','chromatic','holographic','aetheric']):
             click('rbGallery:'+str(n))
             page.wait_for_selector('#dialog .recto-lab-'+f)
+            if n>=2:
+                card=page.locator('#dialog .recto-lab-card')
+                card.dispatch_event('pointermove',dict(clientX=1,clientY=1,pointerType='mouse'))
+                page.wait_for_function('''()=>document.querySelector('#dialog .recto-lab-card').style.getPropertyValue('--holo-x')==='0.00%' ''')
+                card.dispatch_event('pointerleave',dict(pointerType='mouse'))
+                page.wait_for_function('''()=>document.querySelector('#dialog .recto-lab-card').style.getPropertyValue('--holo-x')==='50.00%' ''')
         click('close')
+        page.wait_for_selector('#dialog .recto-lab-card',state='detached')
         click('enter')
         screen('home')
         for action in ['expeditions','circuits','confrontations','rbSanctuary','rbForge']:
@@ -49,8 +58,15 @@ with sync_playwright() as pw:
         page.wait_for_selector('.reveal-pile .recto-lab-card')
         click('revealAll')
         assert page.locator('.reveal-grid .recto-lab-card').count()==5
+        assert page.locator('.reveal-grid .recto-lab-illustration[src*="-thumb.webp"]').count()==5
+        vignette=page.locator('.reveal-grid .recto-lab-illustration').first.get_attribute('src')
+        original=vignette.split('?')[0].replace('-thumb.webp','.webp')
         click('revealInspect:0')
         page.wait_for_selector('.full-card-host .recto-lab-card')
+        full=page.locator('.full-card-host .recto-lab-illustration')
+        assert full.get_attribute('src').split('?')[0]==original
+        with Image.open(root/original) as source:
+            assert full.evaluate('async i=>{await i.decode();return [i.naturalWidth,i.naturalHeight]}')==list(source.size)
         click('close')
         click('close')
         page.reload()

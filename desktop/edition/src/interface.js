@@ -97,7 +97,7 @@ const hubArtworks={trials:'epreuves',expeditions:'expeditions',circuits:'circuit
 const hubAssetRoot=root+'ui-v2/hub/';
 function hubArtwork(action,image){
  const name=hubArtworks[action];if(!name)return '<img class="hub-art" src="'+mini+image+'" alt="">';
- return '<img class="hub-art" src="'+hubAssetRoot+name+'-1080.webp" srcset="'+hubAssetRoot+name+'-1080.webp 1080w, '+hubAssetRoot+name+'-2000.webp 2000w" sizes="(min-width: 700px) 540px, (min-width: 480px) 460px, calc(100vw - 20px)" alt="" decoding="async">';
+ return '<img class="hub-art" loading="lazy" src="'+hubAssetRoot+name+'-600.webp" srcset="'+hubAssetRoot+name+'-600.webp 600w, '+hubAssetRoot+name+'-1080.webp 1080w" sizes="min(47vw, 290px)" alt="" decoding="async">';
 }
 function hubEmblem(action,icon){
  if(action==='trials')return '<img class="hub-emblem" src="'+hubAssetRoot+'icone-epreuves-256.webp" srcset="'+hubAssetRoot+'icone-epreuves-256.webp 1x, '+hubAssetRoot+'icone-epreuves-512.webp 2x" alt="">';
@@ -112,7 +112,7 @@ const hubTile=([action,title,subtitle,image,icon])=>`<button class="hub-tile" da
   </span>
 </button>`;
 function fan(){
- return '<span class="rb-fan" aria-hidden="true">'+['veilleuse-de-nacre','astra-reine-fractale','vyrath-fleau-celeste'].map(n=>'<img alt="" src="./assets/cards/'+n+'.webp">').join('')+'</span>';
+ return '<span class="rb-fan" aria-hidden="true">'+['veilleuse-de-nacre','astra-reine-fractale','vyrath-fleau-celeste'].map(n=>'<img alt="" src="./assets/cards/'+n+'-thumb.webp">').join('')+'</span>';
 }
 function renderHub(){
  const found=state.owned.size;
@@ -321,10 +321,8 @@ function renderPacks(){
 function renderCollectionCards(){
  const group=CARDS.filter(c=>state.group==='all'||c.series===state.group),p=codexProgress(group,sessionInventory.owned,sessionInventory.shiny),filtered=visibleCollection();
  const max=Math.max(1,Math.ceil(filtered.length/6));state.page=Math.max(0,Math.min(state.page,max-1));
- // Précharge : vignettes de la page courante et des voisines, grandes images des cartes visibles (ouverture instantanée).
- {const owned=c=>state.owned.has(c.id),at=(from)=>filtered.slice(from*6,from*6+6),page=at(state.page);
- preloadCardIllustrations(page.filter(owned),'thumbnail');preloadCardIllustrations(page.filter(owned));
- preloadCardIllustrations([...at(state.page+1),...at(state.page-1)].filter(owned),'thumbnail');}
+ // Les vignettes visibles sont prioritaires. Une seule page d’avance, sans décoder les originaux.
+ preloadCardIllustrations(filtered.slice(state.page*6,state.page*6+12).filter(c=>state.owned.has(c.id)),'thumbnail');
  const select=(id,label,options,value)=>'<select class="select" id="'+id+'" aria-label="'+label+'">'+options.map(([k,t])=>'<option value="'+safe(k)+'" '+(k===value?'selected':'')+'>'+safe(t)+'</option>').join('')+'</select>';
  return '<div class="collection-summary"><span>Cartes découvertes</span><strong>'+p.discovered+' / '+p.total+'</strong><div class="progress" role="progressbar" aria-label="Cartes découvertes" aria-valuemin="0" aria-valuemax="'+p.total+'" aria-valuenow="'+p.discovered+'"><i style="width:'+p.percent+'%"></i></div></div>'+
  '<div class="collection-controls">'+uiIcon('filtre')+select('group','Collection',[['all','Toutes les collections'],...packs.map(p=>[p[1],p[1]])],state.group)+'</div>'+
@@ -352,7 +350,6 @@ function collectionBrowseBar(){
 let inspectedCard=null,lastReveal=null,lastDrawSummary=null,inspectionFinish='normal',revealStep=0,revealFace=false;
 const finishNames={normal:'Normale',chromatic:'Chromatique',holographic:'Holographique',calligraphic:'Calligraphique',aetheric:'Aethérique'};
 function renderCardDetail(c){
- {const list=visibleCollection(),i=list.findIndex(x=>x.id===c.id);preloadCardIllustrations([list[i],list[i+1],list[i-1]].filter(x=>x&&state.owned.has(x.id)));}
  const owned=state.owned.has(c.id),back=collectionBrowseBar()+button('Retour à la collection','inspectionBack','secondary');
  if(!owned)return heading('Archive scellée',true)+'<div class="collection-inspection"><img class="inspection-art" src="'+activeBackUrl()+'" alt="Archive scellée"><div class="inspection-info panel"><p>Archive '+String(c.id).padStart(3,'0')+'</p><p>'+safe(c.signature?'Signature obtenue en terminant la finale.':'Carte à découvrir.')+'</p></div></div>'+back;
  const finish=finishQuantity(sessionInventory.finishCounts,inspectionFinish,c.id)>0?inspectionFinish:preferredFinish(sessionInventory.finishCounts,c.id);
@@ -365,8 +362,16 @@ function mountOfficialRecto(host){
  const id=Number(host.dataset.rectoId),c=CARD_BY_ID.get(id),finish=host.dataset.rectoFinish;
  if(!c||!state.owned.has(id)||!finishQuantity(sessionInventory.finishCounts,finish,id))return null;
  const artwork=document.createElement('span'),img=document.createElement('img');
- applyCardIllustration(img,c,{shiny:finish==='chromatic',size:'full'});artwork.append(img);
- const front=createCardFront({card:c,finish,artwork});host.replaceChildren(front);
+ const recap=!!host.closest('.reveal-grid');
+ applyCardIllustration(img,c,{shiny:finish==='chromatic',size:recap?'thumbnail':'full',delivery:recap?'codex':'default'});
+ artwork.append(img);
+ const front=createCardFront({card:c,finish,artwork,compact:recap});
+ // À l’ouverture depuis la grille, garder la vignette déjà chargée jusqu’à l’arrivée de la HD.
+ if(host.closest('.collection-inspection')&&CARD_ART[id]&&!img.complete){
+  img.style.background='center / cover no-repeat url("'+CARD_ART[id].thumbnail+'")';
+  img.addEventListener('load',()=>img.style.removeProperty('background'),{once:true});
+ }
+ host.replaceChildren(front);
  return front;
 }
 function finishArt(c,finish,full=false){
@@ -403,6 +408,9 @@ function paintReveal(){
  dialog.querySelector('#modal-title').textContent=revealDone()?'Cartes révélées':'Ouverture du booster';
  if(revealDone()){body.querySelectorAll('.reveal-grid .recto-host').forEach(mountOfficialRecto);}
  else if(revealFace){const front=mountOfficialRecto(body.querySelector('.recto-host'));enableHolographicInspection(canTilt(front)?front:null)}
+ // Pendant le retournement, préparer uniquement le prochain recto à montrer.
+ const next=lastReveal[revealStep+(revealFace?1:0)];
+ if(next)preloadCardIllustrations([CARD_BY_ID.get(next.id)]);
  if(!revealDone())body.querySelector('.reveal-pile')?.focus({preventScroll:true});
 }
 function renderReveal(){
@@ -866,7 +874,7 @@ function ownedAllianceCards(){return CARDS.filter(c=>state.owned.has(c.id)&&alli
 function selectedAlliance(){return ownedAllianceCards().filter(c=>alliance[c.type]===c.id);}
 function confrontationArtwork(rank, extraClass=''){
  const fallback=hubAssetRoot+'confrontations-1080.webp';
- const artwork=confrontationArtworkPath(rank);
+ const artwork=confrontationArtworkPath(rank)?.replace(/\.png$/,'.webp');
  const cls=extraClass?' class="'+extraClass+'"':'';
  return '<img'+cls+' src="'+(artwork?root+artwork:fallback)+'" alt="" decoding="async"'+(artwork?' data-confrontation-art="'+safe(fallback)+'"':'')+'>';
 }
@@ -925,7 +933,7 @@ function showArchiveOverview(){
  else if(state.screen==='sanctuary'&&sanctuaryTab==='archives'&&dialog.open)dialog.close();
 }
 function renderSanctuary(){
- const sanctuaryArts={rewards:root+'sanctuary/sanctuaire-des-vestiges.png',backs:root+'sanctuary/sanctuaire-dos-de-cartes.png',astral:root+'sanctuary/sanctuaire-aetherique.png',titles:root+'sanctuary/sanctuaire-titres.png',archives:root+'sanctuary/sanctuaire-archives.png'};
+ const sanctuaryArts={rewards:root+'sanctuary/sanctuaire-des-vestiges.webp',backs:root+'sanctuary/sanctuaire-dos-de-cartes.webp',astral:root+'sanctuary/sanctuaire-aetherique.webp',titles:root+'sanctuary/sanctuaire-titres.webp',archives:root+'sanctuary/sanctuaire-archives.webp'};
  const head=heading('Sanctuaire',true)+'<div class="adventure-hero sanctuary-hero"><img src="'+(sanctuaryArts[sanctuaryTab]||mini+'confrontations-arena.svg')+'" alt=""><h2>Sanctuaire des Vestiges</h2></div>'+switcher(SANCTUARY_TABS,sanctuaryTab,'sanctuaryTab');
  const categories=[['backs','Dos de cartes','Personnalisation de la collection'],['astral','Finition Aethérique','Consécration des cartes'],['titles','Titres','Distinctions honorifiques'],['reliquaries','Reliquaires','Récompenses arcaniques']];
  const statusNames={unknown:'Indisponible',owned:'Obtenu',locked:'Verrouillé',condition:'Condition non remplie',funds:'Vestiges insuffisants',available:'Obtenir'};
@@ -1237,7 +1245,13 @@ function openFullCard(id){
  enableHolographicInspection(canTilt(front)?front:null);
 }
 dialog.addEventListener('close',()=>{
- if(dialog.open||!dialog.classList.contains('reveal-dialog'))return;
+ if(dialog.open)return;
+ if(dialog.querySelector('.rb-display')){
+  enableHolographicInspection(null);
+  $('#modal-content').replaceChildren();
+  return;
+ }
+ if(!dialog.classList.contains('reveal-dialog'))return;
  // A closed full-screen viewer must not retain mounted card fronts.
  $('#modal-content').replaceChildren();
  dialog.classList.remove('reveal-dialog','art-dialog','reveal-detail-dialog');
@@ -1362,7 +1376,7 @@ if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='packSeason'){changePackSeason(Number(v));return}
 if(a==='pack'){const available=availablePackIndexes(),i=available.indexOf(state.pack),delta=Number(v);if(i>=0&&(delta===-1||delta===1)){state.pack=available[(i+delta+available.length)%available.length];render()}return}
 if(a==='packSelect'){const i=Number(v);if(Number.isInteger(i)&&availablePackIndexes().includes(i)){state.pack=i;render()}return}
-if(a==='open'){if(dialog.open||state.tab!=='packs'||!availablePackIndexes().includes(state.pack))return;const priorShiny={...sessionInventory.shiny};const draw=collectSessionPack(state,sessionInventory,packs[state.pack][0]);if(!draw)return;for(const d of draw.results){const firstChromatic=d.finish==='chromatic'&&!priorShiny[d.id];if(firstChromatic||d.isNew)recentFinds=recordRecentFind(recentFinds,d.id,firstChromatic?'chromatic':'new');if(firstChromatic)priorShiny[d.id]=true;}lastDrawSummary=draw;lastReveal=draw.results;revealStep=0;revealFace=false;preloadCardIllustrations(draw.results.map(d=>CARD_BY_ID.get(d.id)).filter(Boolean));render();renderReveal();return}
+if(a==='open'){if(dialog.open||state.tab!=='packs'||!availablePackIndexes().includes(state.pack))return;const priorShiny={...sessionInventory.shiny};const draw=collectSessionPack(state,sessionInventory,packs[state.pack][0]);if(!draw)return;for(const d of draw.results){const firstChromatic=d.finish==='chromatic'&&!priorShiny[d.id];if(firstChromatic||d.isNew)recentFinds=recordRecentFind(recentFinds,d.id,firstChromatic?'chromatic':'new');if(firstChromatic)priorShiny[d.id]=true;}lastDrawSummary=draw;lastReveal=draw.results;revealStep=0;revealFace=false;render();renderReveal();return}
 if(a==='packContents'){if(!availablePackIndexes().includes(state.pack))return;inspectedCard=null;state.tab='collection';state.section='cards';state.group=packs[state.pack][1];resetCollectionFilters();render();return}
 if(a==='section'){inspectedCard=null;state.section=v;render();return}
 if(a==='codexSeason'){if(SEASONS.some(s=>s.id===v)){codexSeason=v;render()}return}
@@ -1422,7 +1436,8 @@ function showFinishes(index){
  enableHolographicInspection(canTilt(front)?front:null);
 }
 function titleMenuMarkup(){return fan()+button('Entrer dans les Marches','enter')+'<div class="title-menu-secondary">'+button('Guide','titleNews','secondary')+button('Options','titleOptions','secondary')+'</div>'+button('Galerie des finitions','rbGallery:0','rb-link');}
-render();const title=document.createElement('div');title.className='title-screen';title.innerHTML=titleMenuMarkup();$('#app').append(title);
+const title=document.createElement('div');title.className='title-screen';title.innerHTML=titleMenuMarkup();$('#app').append(title);
+render();
 // Le kit peut créer son bouton après le chargement ou après une navigation.
 new MutationObserver(secureInstallButton).observe(document.body,{childList:true});
 secureInstallButton();

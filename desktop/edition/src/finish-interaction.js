@@ -16,10 +16,21 @@ export function mountInspection(shell){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x=.5,y=.5,usingSensor=false,zero=null,raf=0,pendingPermission=false;
   let sensor=null,stopSensor=()=>{};
-  const visible=()=>shell.isConnected&&shell.getClientRects().length>0&&!document.hidden;
+  let pointer=null,lastX,lastY;
+  const visible=()=>shell.isConnected&&!document.hidden;
   const update=()=>{
     raf=0;
     if(signal.aborted||!visible())return;
+    // Un seul relevé de géométrie par image, même si plusieurs événements arrivent.
+    if(pointer){
+      const rect=shell.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      x=clamp((pointer.clientX-rect.left)/rect.width,0,1);
+      y=clamp((pointer.clientY-rect.top)/rect.height,0,1);
+      pointer=null;
+    }
+    if(x===lastX&&y===lastY)return;
+    lastX=x;lastY=y;
     const dx=(x-.5)*2,dy=(y-.5)*2;
     shell.style.setProperty('--holo-x',(x*100).toFixed(2)+'%');
     shell.style.setProperty('--holo-y',(y*100).toFixed(2)+'%');
@@ -29,23 +40,19 @@ export function mountInspection(shell){
   };
   const schedule=()=>{if(!raf&&!signal.aborted&&visible())raf=requestAnimationFrame(update)};
   const position=(clientX,clientY)=>{
-    if(!visible())return;
-    const rect=shell.getBoundingClientRect();
-    if(!rect.width||!rect.height)return;
-    x=clamp((clientX-rect.left)/rect.width,0,1);
-    y=clamp((clientY-rect.top)/rect.height,0,1);
+    pointer={clientX,clientY};
     schedule();
   };
   shell.addEventListener('pointermove',e=>{if(!usingSensor)position(e.clientX,e.clientY)},{signal,passive:true});
   shell.addEventListener('pointerdown',e=>{if(!usingSensor)position(e.clientX,e.clientY)},{signal,passive:true});
   shell.addEventListener('pointerleave',e=>{
-    if(!usingSensor&&e.pointerType==='mouse'){x=.5;y=.5;schedule()}
+    if(!usingSensor&&e.pointerType==='mouse'){pointer=null;x=.5;y=.5;schedule()}
   },{signal});
   shell.addEventListener('pointerup',e=>{
-    if(!usingSensor&&e.pointerType!=='mouse'){x=.5;y=.5;schedule()}
+    if(!usingSensor&&e.pointerType!=='mouse'){pointer=null;x=.5;y=.5;schedule()}
   },{signal});
   shell.addEventListener('pointercancel',()=>{
-    if(!usingSensor){x=.5;y=.5;schedule()}
+    if(!usingSensor){pointer=null;x=.5;y=.5;schedule()}
   },{signal});
   const supported=matchMedia('(pointer:coarse)').matches&&('DeviceOrientationEvent' in window)&&window.isSecureContext;
   if(supported){
@@ -67,7 +74,7 @@ export function mountInspection(shell){
         usingSensor=false;zero=null;stopSensor();
         sensor.textContent='Activer l’inclinaison';
         sensor.setAttribute('aria-pressed','false');
-        x=.5;y=.5;schedule();return;
+        pointer=null;x=.5;y=.5;schedule();return;
       }
       if(pendingPermission||signal.aborted||!visible())return;
       pendingPermission=true;
@@ -76,7 +83,7 @@ export function mountInspection(shell){
            await window.DeviceOrientationEvent.requestPermission()!=='granted')return;
         // A permission prompt can outlive the card that opened it.
         if(signal.aborted||!visible())return;
-        usingSensor=true;zero=null;
+        usingSensor=true;zero=null;pointer=null;
         window.addEventListener('deviceorientation',orient,{signal,passive:true});
         sensor.setAttribute('aria-pressed','true');
         sensor.textContent='Désactiver l’inclinaison';

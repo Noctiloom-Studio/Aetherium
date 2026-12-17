@@ -28,7 +28,7 @@ function cardLabel(card){
   return names[card.rarity]||card.rarity;
 }
 
-export function createCardFront({card,finish='normal',artwork}){
+export function createCardFront({card,finish='normal',artwork,compact=false}){
   const front=element('article','recto-lab-card recto-lab-'+finish);
   front.dataset.rarity=card.rarity;
   front.dataset.cardId=String(card.id);
@@ -84,7 +84,8 @@ export function createCardFront({card,finish='normal',artwork}){
     stat.append(icon,statCopy);stats.append(stat);
   }
   footer.append(rarity,stats);front.append(footer);
-  requestAnimationFrame(()=>fitTitle(title));
+  // Le bilan impose déjà sa taille en unités relatives à la carte.
+  if(compact)return front;
   if(typeof ResizeObserver==='function'){
     // Observe only while mounted; release detached cards after resizing.
     const observer=new ResizeObserver(()=>{
@@ -92,7 +93,7 @@ export function createCardFront({card,finish='normal',artwork}){
       fitTitle(title);
     });
     observer.observe(front);
-  }
+  }else requestAnimationFrame(()=>fitTitle(title));
   return front;
 }
 export function attachRectoLabInspector({panel,card,finish,artwork}){
@@ -323,7 +324,16 @@ function buildOilMap(w,h){
     sx[i]=.8*sin(u)+.45*cos(v*1.8);
     sy[i]=.9*cos(v)+.42*sin(u*1.7);
   }
-  return {thickness,sx,sy};
+  // Un tour du spectre en 4096 valeurs, partagé par toutes les cartes.
+  const spectrum=new Uint8ClampedArray(4096*4);
+  for(let i=0;i<4096;i++){
+    const phase=i*Math.PI/2048;
+    spectrum[4*i]=255*(.5+.5*cos(phase+.8))**2;
+    spectrum[4*i+1]=255*(.5+.5*cos(phase-1.3))**2;
+    spectrum[4*i+2]=255*(.5+.5*cos(phase-3.4))**2;
+    spectrum[4*i+3]=82*(.5+.5*cos(phase))**10;
+  }
+  return {thickness,sx,sy,spectrum};
 }
 function mountOilFilm(front,layer,shadow){
   const canvas=document.createElement('canvas'),w=canvas.width=220,h=canvas.height=268;
@@ -333,7 +343,7 @@ function mountOilFilm(front,layer,shadow){
   shadow.append(canvas);
   layer.style.mixBlendMode='screen';
   layer.style.maskImage='radial-gradient(ellipse 29% 24% at 50% 24%,#0004,black)';
-  const {thickness,sx,sy}=oilMap??=buildOilMap(w,h);
+  const {thickness,sx,sy,spectrum}=oilMap??=buildOilMap(w,h);
   const frame=ctx.createImageData(w,h),pixels=frame.data;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let raf=0,tx=0,ty=0;
@@ -343,17 +353,21 @@ function mountOilFilm(front,layer,shadow){
       const a=sx[i],b=sy[i];
       const phase=1.65*thickness[i]+tx*(2.6+a*1.45)+ty*(2.2+b*1.7);
       const glint=Math.max(0,1-.6*((a-tx)**2+(b-ty)**2));
-      const crest=.5+.5*Math.cos(phase);
-      pixels[j]=255*(.5+.5*Math.cos(phase+.8))**2;
-      pixels[j+1]=255*(.5+.5*Math.cos(phase-1.3))**2;
-      pixels[j+2]=255*(.5+.5*Math.cos(phase-3.4))**2;
-      pixels[j+3]=14+glint*114+crest**10*82;
+      const k=(Math.round(phase*(2048/Math.PI))&4095)*4;
+      pixels[j]=spectrum[k];
+      pixels[j+1]=spectrum[k+1];
+      pixels[j+2]=spectrum[k+2];
+      pixels[j+3]=14+glint*114+spectrum[k+3];
     }
     ctx.putImageData(frame,0,0);
   }
   function tilt(x,y){
-    tx=motion.matches?0:x;ty=motion.matches?0:y;
-    if(!raf)raf=requestAnimationFrame(paint);
+    if(motion.matches)x=y=0;
+    if(x===tx&&y===ty)return;
+    tx=x;ty=y;
+    // Le contrôleur a déjà regroupé les entrées dans requestAnimationFrame.
+    if(front.hasAttribute('data-tilt-control'))paint();
+    else if(!raf)raf=requestAnimationFrame(paint);
   }
   paint();
   // The Codex controller also supplies calibrated device orientation.
@@ -465,26 +479,27 @@ function illuminateRelief(front,shadow,image){
   if(!ctx)return;
   shadow.prepend(film);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let normals=null,raf=0;
+  let relief=null,raf=0,lastX,lastY;
   const output=ctx.createImageData(w,h);
   function paint(){
     raf=0;
-    if(!normals)return;
+    if(!relief)return;
     const axis=k=>reduced.matches?0:(parseFloat(front.style.getPropertyValue('--holo-'+k))-50)/50;
     const x=front.style.getPropertyValue('--holo-x')?axis('x'):0;
     const y=front.style.getPropertyValue('--holo-y')?axis('y'):0;
+    if(x===lastX&&y===lastY)return;
+    lastX=x;lastY=y;
+    // Seule la direction de la lumière change. Addition des angles en deux produits.
+    const shift=x*.58+y*.26,angle=2*y-9*shift;
+    const sin=Math.sin(angle),cos=Math.cos(angle);
     const pixels=output.data;
-    for(let i=w;i<w*(h-1);i++){
-      const a=normals[i+1]-normals[i-1],b=normals[i+w]-normals[i-w];
-      const edge=Math.min(1,(a*a+b*b)*9);
-      const u=i%w/w-.5,v=i/(w*h)-.5;
-      const d=u+v*.45-x*.58-y*.26+a*.36+b*.24;
-      const luster=edge*(.16+.84/(1+100*d*d));
-      const gold=.5+.5*Math.sin(9*d+4*a+2*y);
-      pixels[4*i]=73+182*gold;
-      pixels[4*i+1]=232;
-      pixels[4*i+2]=255-149*gold;
-      pixels[4*i+3]=222*luster;
+    for(let j=4*w;j<4*w*(h-1);j+=4){
+      const d=relief[j]-shift;
+      const gold=.5+.5*(relief[j+2]*cos+relief[j+3]*sin);
+      pixels[j]=73+182*gold;
+      pixels[j+1]=232;
+      pixels[j+2]=255-149*gold;
+      pixels[j+3]=relief[j+1]*(.16+.84/(1+100*d*d));
     }
     ctx.putImageData(output,0,0);
   }
@@ -496,11 +511,24 @@ function illuminateRelief(front,shadow,image){
     let data;
     try{data=ctx.getImageData(0,0,w,h).data}
     catch{film.remove();return}
-    normals=new Float32Array(w*h);
+    const normals=new Float32Array(w*h);
     for(let i=0;i<normals.length;i++)normals[i]=(data[i*4]+2*data[i*4+1]+data[i*4+2])/1020;
+    relief=new Float32Array(w*h*4);
+    for(let i=w;i<w*(h-1);i++){
+      const a=normals[i+1]-normals[i-1],b=normals[i+w]-normals[i-w];
+      const d=i%w/w-.5+(i/(w*h)-.5)*.45+a*.36+b*.24;
+      relief[4*i]=d;
+      relief[4*i+1]=222*Math.min(1,(a*a+b*b)*9);
+      relief[4*i+2]=Math.sin(9*d+4*a);
+      relief[4*i+3]=Math.cos(9*d+4*a);
+    }
+    lastX=lastY=undefined;
     paint();
   }
-  image.addEventListener('load',prepare);
-  if(image.complete)prepare();
-  new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(paint)}).observe(front,{attributes:true,attributeFilter:['style']});
+  if(image.complete&&image.naturalWidth)prepare();
+  else image.addEventListener('load',prepare,{once:true});
+  new MutationObserver(()=>{
+    if(front.hasAttribute('data-tilt-control'))paint();
+    else if(!raf)raf=requestAnimationFrame(paint);
+  }).observe(front,{attributes:true,attributeFilter:['style']});
 }

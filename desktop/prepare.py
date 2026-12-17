@@ -1,5 +1,6 @@
 """Assembler l’édition de bureau sans modifier les sources de la version web."""
 import shutil
+from textures import prepare_textures
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,7 @@ def prepare(target, *, tests=False):
     shutil.copytree(edition, target, dirs_exist_ok=True,
                     ignore=None if tests else shutil.ignore_patterns(
                         'tests', 'finitions.html', 'recto-lab.css'))
+    prepare_textures(target / "assets")
     return target
 
 if __name__ == '__main__':
