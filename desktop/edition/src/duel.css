@@ -1,0 +1,193 @@
+/* Arène des Marches — scène bord à bord, commandes dans la zone basse. */
+#app:has(.du-screen)>.hud,#app:has(.du-combat)>#nav{display:none}
+#app:has(.du-screen){grid-template-rows:minmax(0,1fr) auto}
+#app:has(.du-combat){grid-template-rows:minmax(0,1fr)}
+#app #stage:is([data-view=confrontations],[data-view=arenaBattle]){
+ padding:0;gap:0;display:block;background:#090e25;container-type:size
+}
+#app .du-screen{
+ --cream:#ffedbd;--line:#c99856;--cold:#97ebff;--pad:4cqw;
+ position:relative;display:grid;grid-template-rows:minmax(max(245px,44cqh),1fr) auto;
+ width:100%;height:100%;min-height:min-content;gap:0;color:#fffbf0;
+ background:#0b0f28;font:500 clamp(12px,3.35cqw,16px)/1.25 system-ui,sans-serif
+}
+.du-screen :is(h1,h2,h3,p){margin:0}
+.du-screen button,.du-roster button{padding:0;border:0;background:none;color:inherit}
+.du-scene{position:relative;isolation:isolate;overflow:hidden;text-align:center;user-select:none;background:radial-gradient(#3c4888,#080d21)}
+.du-carousel{touch-action:pan-y pinch-zoom}
+.du-scene .du-art,.du-scene:after,.du-sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.du-scene .du-art{object-fit:cover;object-position:center 37%;z-index:-3}
+.du-scene:after{content:"";z-index:-2;background:linear-gradient(#060921ee,transparent 30%,transparent 53%,#090e288a 68%,#0a0f27 100%),linear-gradient(90deg,#090b2838,transparent 26% 74%,#090b2838)}
+.du-sparks{z-index:-1}
+.du-sparks i{position:absolute;width:3px;height:3px;background:#a5faff;box-shadow:0 0 5px 1px #65eaff;rotate:45deg}
+.du-sparks i:nth-child(odd){width:4px;height:4px;background:#fff2ba;box-shadow:0 0 6px #ffc067}
+.du-bar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:0 3cqw;height:clamp(48px,7.3cqh,77px);background:linear-gradient(180deg,#1b2246,#090d23);border-bottom:1px solid #efa95577;box-shadow:0 2px 6px #0104164a}
+.du-bar h1,.du-bar .arena-turn{display:block;color:var(--cream);font:500 clamp(20px,5.9cqw,31px)/1 Georgia,serif;text-shadow:0 2px 3px #01051c;letter-spacing:.015em}
+.du-bar .du-back,.du-bar .du-help{height:44px;width:44px;font:38px/.8 Georgia;color:var(--cream);text-shadow:0 2px 2px #070621}
+.du-bar .du-help{justify-self:end;font-size:23px}
+.du-bar .du-balance{display:flex;align-items:center;justify-self:end;min-height:44px;gap:4px;font-weight:700;color:#e3ddff}
+.du-screen .vestige-small{width:clamp(20px,5.4cqw,31px);height:auto;object-fit:contain}
+.du-rank{position:relative;display:inline-grid;place-items:center;height:clamp(36px,5.1cqh,56px);padding:0 9cqw 4px;letter-spacing:.16em;font-size:.86em;font-weight:750;color:#ffe9ad;text-transform:uppercase;background:linear-gradient(120deg,#1b224de6,#111531fa 50%,#302655e6);clip-path:polygon(0 0,100% 0,89% 84%,50% 100%,11% 84%)}
+.du-rank:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#935b2b,#ffe4a0,#9c622f);pointer-events:none;clip-path:polygon(0 0,11% 79%,50% 94%,89% 79%,100% 0,100% 100%,0 100%)}
+.du-rank select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.du-rank:focus-within{background:#275d7e}
+.du-scene :is(.du-prev,.du-next){position:absolute;top:48%;translate:0 -50%;width:clamp(50px,14cqw,75px);height:22%;display:grid;place-items:center}
+.du-prev{left:1%}.du-next{right:1%;scale:-1 1}
+.du-prev i,.du-next i{display:grid;place-items:center;rotate:45deg;width:52%;aspect-ratio:1;border:1px solid #ffe6a9;background:#101636df;box-shadow:0 0 0 2px #100e24bb,inset 0 0 10px #6882cc77}
+.du-prev i:after,.du-next i:after{content:"";width:34%;height:34%;margin:12% 0 0 12%;border-left:3px solid #ffe8ad;border-bottom:3px solid #ffe8ad}
+.du-identity{position:absolute;bottom:0;left:2%;width:96%;text-shadow:0 2px 5px #04051b,0 1px 3px #04051b}
+.du-scene h2{color:#fff2c6;font:600 clamp(21px,6.65cqw,37px)/1.08 Georgia,serif;text-shadow:0 2px 2px #1f1339,0 1px 9px #060616}
+.du-strength,.du-score,.du-energy{display:flex;justify-content:center;align-items:center;gap:4px}
+.du-strength{margin-top:5px;font-weight:550;color:#e4e6ff}
+.du-strength b{font-size:1.2em;color:white}.du-strength em{margin:0 .7em;color:#eab97a;font-size:.65em}
+.du-stat{width:1.55em;height:1.55em;object-fit:contain;vertical-align:middle}
+.du-track{display:flex;align-items:center;justify-content:center;gap:clamp(9px,3cqw,18px);height:clamp(28px,5.2cqh,60px)}
+.du-track i{height:7px;aspect-ratio:1;rotate:45deg;border:1px solid #919abb;background:#182343}
+.du-track .won{background:#92edff}
+.du-track .current{scale:1.54;border-color:#fffccc;background:#ffdd85;box-shadow:0 0 8px #ffc55aab}
+.du-deck{position:relative;display:grid;gap:clamp(5px,1.3cqh,16px);padding:1.5cqh var(--pad) 2cqh;
+ background:radial-gradient(ellipse at 50% 0,#47599c66,transparent 80%),linear-gradient(120deg,#17234c,#0f1631 55%,#161d42);border-top:1px solid #f1c47b;box-shadow:inset 0 3px #15172d,inset 0 4px #aa884c66}
+.du-deck:before,.du-deck:after{content:"";position:absolute;pointer-events:none;left:50%;top:-1px;translate:-50% -50%}
+.du-deck:before{width:50%;height:18px;background:linear-gradient(90deg,#967143,#fff7cb,#ffcb70,#fff7cb,#967143);clip-path:polygon(0 50%,33% 39%,38% 27%,43% 35%,50% 0,57% 35%,62% 27%,67% 39%,100% 50%,65% 58%,57% 65%,50% 100%,43% 65%,35% 58%)}
+.du-deck:after{rotate:45deg;width:12px;height:12px;border:2px solid #fff3b7;background:linear-gradient(135deg,#dcffff,#5fecff 44%,#0175bd 45%,#051359);box-shadow:0 0 9px #66ecff99,0 0 0 1px #956443}
+.du-teamline,.du-party{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.du-teamline h3{font:500 clamp(18px,5.3cqw,28px)/1.1 Georgia;color:var(--cream)}
+.du-teamline h3 small{font:600 .65em system-ui;color:#b9c9ed}
+.du-teamline button{min-height:36px;padding:3px .86em;color:#a6f5ff;font-size:.96em;font-weight:650;border:1px solid #70cef380;background:linear-gradient(#264771,#17243f);border-radius:5px;box-shadow:inset 0 0 0 2px #12203a}
+.du-score{gap:1px;font-weight:bold}.du-score img{margin-left:4px}
+.du-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:2.4cqw}
+.du-role-0{--hue:#ffbb69}.du-role-1{--hue:#70eadb}.du-role-2{--hue:#bb96ff}.du-role-3{--hue:#86caff}
+.du-slots .du-slot,.du-launch button,.du-deck .du-gold,.du-screen .du-command{--edge:polygon(0 9px,9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px));clip-path:var(--edge);position:relative}
+.du-slots .du-slot{padding:2px;height:clamp(80px,min(28cqw,15cqh),168px);background:linear-gradient(140deg,#fff3cb,var(--hue) 28%,#4c4667 46%,var(--hue) 90%,#fff)}
+.du-inset{position:relative;display:grid;place-items:center;width:100%;height:100%;clip-path:var(--edge);background:radial-gradient(ellipse at 50% 39%,color-mix(in srgb,var(--hue) 25%,#101630),#090e26 72%)}
+.du-inset:before{content:"";border:1px solid var(--hue);opacity:.28;position:absolute;width:55%;aspect-ratio:1;rotate:45deg;top:19%;box-shadow:0 0 0 3px #070e24,0 0 0 4px var(--hue)}
+.du-emblem{width:63%;height:60%;object-fit:contain;z-index:1;margin-bottom:19%}
+.du-face{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 27%}
+.du-kind{position:absolute;inset:auto 0 0;z-index:1;padding:20% 0 6%;background:linear-gradient(transparent,#070c22ed 62%);color:var(--hue);font:bold clamp(11px,3.25cqw,17px) Georgia;letter-spacing:.015em;text-shadow:0 1px 3px #000}
+.du-add{position:absolute;right:0;top:0;background:#0b102cf2;color:var(--hue);padding:3px 4px 5px;border-radius:0 0 0 9px;font-size:1.1em;font-weight:bold;line-height:1}
+.du-hint{color:#d8e6ff;text-align:center;font-size:.96em}
+.du-screen .du-loot{display:flex;align-items:center;gap:6px;min-height:30px;font-size:1.03em}
+.du-loot:before,.du-loot:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ba9558)}
+.du-loot:after{scale:-1 1}
+.du-loot strong{color:#efe1ff}.du-loot span{color:#ffe09b;font-size:.9em;background:#533246;border:1px solid #9a6b54;border-radius:4px;padding:3px 6px}
+.du-launch{display:grid;grid-template-columns:24% 1fr;gap:3cqw}
+.du-deck .du-gold,.du-launch .du-shrine{display:flex;align-items:center;justify-content:center;height:clamp(54px,8cqh,84px)}
+.du-launch .du-shrine{flex-direction:column;background:linear-gradient(#35477c,#192244);box-shadow:inset 0 0 0 1px #939bc4;color:#e7eaff;font-size:.86em}
+.du-shrine img{height:56%;max-width:70%;object-fit:contain}
+.du-deck .du-gold{gap:.35em;color:#3e1b09;text-shadow:0 1px #fff3bf;font:700 clamp(18px,5.1cqw,29px) Georgia;
+ background:linear-gradient(#fff4b8,#c68031 7%,#ffec9b 9%,#ffd677 48%,#ffbe51 50%,#e59636 86%,#ffdd83 90%,#955329 93%);
+ box-shadow:inset 0 0 0 1px #ffee9c,inset 0 0 0 4px #84432880}
+.du-gold img{height:67%;width:auto;object-fit:contain}
+.du-gold:disabled{opacity:.65;filter:saturate(.28)}
+.du-gold:before,.du-gold:after{content:"";position:absolute;left:4%;width:6px;height:6px;rotate:45deg;border:1px solid #9a5419;background:#ffefb5}
+.du-gold:after{left:auto;right:4%}
+.du-roster{display:grid;gap:8px;margin-bottom:10px}
+.du-roster button{display:grid;grid-template-columns:54px auto 24px;gap:10px;align-items:center;text-align:left;background:#18254a;border:1px solid #586491;border-radius:6px;overflow:hidden}
+.du-roster button[aria-pressed=true]{border-color:#ffdb91;background:#3e3350}
+.du-roster button>img{width:100%;height:65px;object-fit:cover;object-position:center 22%}
+.du-roster small{display:flex;align-items:center;gap:3px;margin-top:3px;font:600 13px system-ui}
+.du-roster b{color:#ffe6a3;font-size:19px}
+.du-scene{--bar:clamp(48px,7.3cqh,77px)}
+.du-scene .du-art{top:var(--bar);height:calc(100% - var(--bar))}
+.du-screen .du-bar h1:before,.du-screen .du-bar h1:after{content:"";display:inline-block;width:.27em;aspect-ratio:1;rotate:45deg;vertical-align:middle;margin:0 .55em;background:#d7ac62}
+.du-screen .du-bar h1{display:flex;align-items:center;justify-content:center}
+.du-screen .du-bar .du-balance{font-size:.92em;gap:2px;letter-spacing:-.03em}
+/* Combat */
+.du-combat .du-scene{--bar:clamp(110px,16.5cqh,172px)}
+.du-combat .du-art{object-position:center 21%}
+.du-combat .du-scene:after{background:linear-gradient(#0b102b var(--bar),transparent calc(var(--bar) + 10%),transparent 68%,#0a0f27 99%)}
+.du-enemy{position:relative;padding:1.15cqh var(--pad) 0}
+.du-enemy h2{font-size:clamp(19px,5.4cqw,29px);margin-bottom:4px}
+.du-combat .arena-meter{gap:4px;color:#e3eaff;font:600 clamp(12px,3.2cqw,16px)/1.1 system-ui;text-align:left;text-shadow:0 1px 3px #010519}
+.du-combat .arena-meter strong{color:#fff;font-size:1.07em}
+#app .du-combat .arena-progress{height:clamp(10px,1.56cqh,19px);border:1px solid #be985f;border-radius:4px;background:#100b21;box-shadow:0 0 0 2px #0a0a1e,0 1px 8px #010417}
+#app .du-combat .arena-progress i{display:block;height:100%;border-radius:1px;background:linear-gradient(#baffff,#4aecc4 35%,#09c6a0 55%,#088c86)}
+#app .du-enemy .arena-progress i{background:linear-gradient(#ffe69e,#ff805f 30%,#ee3b5f 60%,#ab1e4a)}
+.du-combat .arena-progress:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#090f264d calc(10% - 1px) 10%)}
+.du-combat .arena-phase-tick{background:#ffdf80;width:3px}
+.du-intention,.du-end{position:absolute;bottom:2.1cqh;left:2%;width:96%;display:grid;justify-items:center;gap:5px;text-shadow:0 1px 3px black}
+.du-intent{display:flex;align-items:center;gap:.45em;background:linear-gradient(100deg,#191932ef,#35263fee,#151637f5);border:1px solid #e6b07f;border-radius:5px;padding:.6em 1em;color:#ffe9ce;box-shadow:0 2px 6px #0008,inset 0 0 0 2px #140f27}
+.du-intent .arena-symbol{width:1.6em;height:1.6em;color:#ffc070}
+.du-intent strong{font:700 1.24em Georgia;color:#ffe596}
+.du-intent[data-intent=garde] .arena-symbol{color:#a7faff}
+.du-intention .arena-statuses{justify-content:center;font:600 .94em system-ui;color:#baedff}
+.du-party{gap:8px;min-height:44px}
+.du-faces{display:flex;min-width:0;gap:1cqw}
+.du-faces img{width:clamp(33px,10.4cqw,60px);aspect-ratio:1;object-fit:cover;object-position:center 20%;border:1px solid #efc37a;border-radius:5px;box-shadow:0 0 0 2px #10132e}
+.du-energy{gap:1.8cqw;font-size:1.05em;color:#e4e6ff;font-weight:650}
+.du-energy span{display:flex;gap:1.35cqw}
+.du-energy i{width:3.1cqw;aspect-ratio:1;rotate:45deg;background:#111232;border:1px solid #7d76b0}
+.du-energy .lit{background:linear-gradient(135deg,#fff,#a4f6ff 34%,#488dfb 47%,#6051d4 80%);box-shadow:0 0 8px #4bdcff88;border-color:#96ebff}
+#app .du-combat .du-log{display:grid;place-items:center;min-height:2.6em;height:auto;padding:0 3px;margin:0;background:none;color:#dfe7ff;border:0;text-align:center;font:500 1em/1.3 system-ui}
+.du-screen .arena-actions{gap:2cqw}
+.du-screen .du-command{--tone:#ffb063;--tint:#863445;display:flex;flex-direction:column;justify-content:start;align-items:center;gap:3px;min-height:clamp(112px,17cqh,178px);padding:1cqh 1px 6px;background:linear-gradient(135deg,#fff8c4,var(--tone) 17%,#745067 55%,var(--tone) 85%,white);isolation:isolate;text-shadow:0 1px 3px #010318}
+.du-screen .du-command:before{content:"";position:absolute;inset:2px;clip-path:inherit;background:radial-gradient(ellipse at 50% 0,var(--tint) 5%,#0b102b 94%);z-index:-1}
+.du-screen .du-cmd-spell{--tone:#cb9cff;--tint:#5b37bb}
+.du-screen .du-cmd-guard{--tone:#70ebff;--tint:#106c91}
+.du-command img{height:clamp(32px,5.5cqh,65px);width:auto}
+.du-command strong{color:var(--tone);font:700 clamp(17px,4.7cqw,26px)/1.05 Georgia}
+.du-screen .du-command small{font:500 clamp(11px,3cqw,15px)/1.15 system-ui}
+.du-screen .du-command .arena-action-notice{font-weight:750;color:#ffe583}
+.du-end{bottom:4cqh;color:#ffdd8d;letter-spacing:.28em;font-size:.98em;text-transform:uppercase}
+.du-end strong{display:block;width:100%;font:600 clamp(36px,10cqw,66px)/1.4 Georgia;color:#fff4c2;text-shadow:0 1px 2px #753e0b,0 0 18px #ffa34c88;background:linear-gradient(90deg,transparent,#1a183cbb 23% 77%,transparent)}
+[data-status=loss] .du-end strong{color:#dddcff;text-shadow:0 0 20px #657bae}
+.du-impact{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;animation:du-impact-out .74s both}
+.du-impact i{position:absolute;width:95%;height:4%;border-radius:100%;background:#fffeeb;box-shadow:0 0 15px 6px #ff8a45;rotate:-38deg;animation:du-cut .36s both}
+.du-fx-spell i,.du-fx-guard i{width:55%;height:auto;aspect-ratio:1;background:radial-gradient(#fff5,transparent,#c2b9ff88);border:3px solid white;box-shadow:0 0 15px 6px #ba85ff;animation:du-burst .53s both}
+.du-fx-guard i{box-shadow:0 0 15px 6px #67ddff;rotate:0deg;border-radius:10% 10% 50% 50%}
+.du-impact b{font:900 12cqw Georgia;color:#fff2b7;paint-order:stroke;-webkit-text-stroke:5px #3e1932;text-shadow:0 4px 10px #08051f;animation:du-number .74s both}
+.du-hit{animation:du-hit .28s .15s}
+@keyframes du-hit{25%,75%{translate:-3px 0}50%{translate:3px 0}}
+@keyframes du-number{from{transform:translateY(50%) scale(.6)}35%{transform:scale(1.2)}to{transform:translateY(-65%)}}
+@keyframes du-cut{from{transform:scaleX(0)}40%{transform:scaleX(1)}to{opacity:0;transform:scaleY(.08)}}
+@keyframes du-burst{from{scale:.2}to{scale:1.4;opacity:0}}
+@keyframes du-impact-out{0%,55%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .du-sparks i{animation:du-float 5.7s ease-in-out infinite}
+ .du-carousel .du-art{animation:du-arrive .32s ease-out}
+ .du-end{animation:du-win .48s ease-out}
+ @keyframes du-float{0%,100%{opacity:0;transform:translateY(12px)}38%{opacity:1}85%{opacity:.15;transform:translateY(-52px)}}
+ @keyframes du-arrive{from{transform:scale(1.035)}}
+ @keyframes du-win{from{transform:scale(1.14);opacity:0}}
+}
+@container(max-height:680px){
+ #app .du-screen{grid-template-rows:minmax(246px,1fr) auto}
+ .du-deck{gap:5px;padding-block:9px 10px}
+ .du-scene h2{font-size:5.7cqw}
+ .du-teamline button{min-height:32px}
+ .du-slots .du-slot{height:clamp(72px,14.7cqh,99px)}
+ .du-track{height:26px}
+ .du-strength{margin-top:2px}
+ .du-identity{background:linear-gradient(transparent,#090e28b3 58%)}
+ .du-screen .du-loot{min-height:26px}
+ .du-deck .du-gold,.du-launch .du-shrine{height:50px}
+ .du-screen .du-command{gap:2px}
+}
+@container(max-width:365px){
+ .du-screen .du-bar h1:after,.du-screen .du-bar h1:before{display:none}
+ .du-teamline button{padding-inline:.4em}
+ .du-score{font-size:.94em}
+ .du-energy{font-size:.95em}
+}
+.du-trail{position:absolute;inset-block:0;background:#fff2a3;transform-origin:left;animation:du-drain .48s .08s both}
+@keyframes du-drain{to{transform:scaleX(0);opacity:0}}
+.du-end strong:before,.du-end strong:after{
+ content:"";display:inline-block;width:11cqw;height:.49em;vertical-align:middle;margin:0 2cqw;
+ background:linear-gradient(#fffdca,#e0a847 60%,#fffcad);
+ clip-path:polygon(0 0,68% 7%,100% 52%,74% 100%,45% 88%,74% 78%,22% 62%,10% 40%,64% 48%,13% 27%)}
+.du-end strong:after{scale:-1 1}
+.du-end strong{letter-spacing:.065em;font-size:min(9.2cqw,60px)}
+.du-end span{padding:4px 14px;background:linear-gradient(90deg,transparent,#0b102bdb 20% 80%,transparent)}
+.du-screen .du-command .arena-action-notice{margin-top:auto;margin-bottom:2px;line-height:1.15}
+.du-screen .du-command:disabled{opacity:.68}
+@container(max-height:550px){
+ .du-scene h2{font-size:19px}
+ .du-screen .du-bar h1{font-size:20px}
+ .du-screen .du-bar h1:before,.du-screen .du-bar h1:after{display:none}
+ .du-screen .du-command{min-height:98px}
+ .du-screen .du-faces img{width:32px}
+ .du-screen .du-deck{gap:4px;padding-block:8px}
+ .du-screen .du-hint{font-size:11px}
+ .du-scene .du-rank{height:30px}
+ .du-screen .du-teamline button{min-height:30px}
+}

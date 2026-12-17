@@ -869,9 +869,10 @@ let sanctuaryTab='rewards',sanctuaryPending=null,aethericSelected=0,aethericPend
 const activeBackUrl=()=>root+'cards/'+cardBack(confrontationProgress).art;
 const backThumbnail=item=>'<button class="sanctuary-back-preview" data-go="sanctuaryPreview:'+safe(item.id)+'" aria-label="Agrandir '+safe(item.name)+'"><img src="'+root+'cards/'+item.art+'" alt=""></button>';
 const sanctuaryIcon=()=>'<img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png?v=tablette-3" alt="">';
-const sanctuaryLink=()=>'<button class="secondary sanctuary-link" data-go="sanctuary">'+sanctuaryIcon()+'<strong>Sanctuaire des Vestiges</strong><span aria-hidden="true">›</span></button>';
 function ownedAllianceCards(){return CARDS.filter(c=>state.owned.has(c.id)&&allianceRoles.includes(c.type));}
-function selectedAlliance(){return ownedAllianceCards().filter(c=>alliance[c.type]===c.id);}
+function selectedAlliance(){
+ return allianceRoles.map(role=>CARD_BY_ID.get(alliance[role])).filter(c=>c&&state.owned.has(c.id));
+}
 function confrontationArtwork(rank, extraClass=''){
  const fallback=hubAssetRoot+'confrontations-1080.webp';
  const artwork=confrontationArtworkPath(rank)?.replace(/\.png$/,'.webp');
@@ -886,26 +887,115 @@ document.addEventListener('error',event=>{
   img.src=fallback;
  }
 },true);
+// Les portraits, la liste des rangs et le combat partagent le même catalogue.
+const arenaRanks=enemies.map((_,rank)=>rank).filter(isConfrontationAvailable);
+const arenaFighter=c=>c.type==='Héros'||c.type==='Créature';
+const arenaIcon=(key,label='')=>'<img class="du-stat" src="./assets/icons/stat-'+key+'-hd.webp" alt="'+safe(label)+'">';
+const arenaRoleIcons=['jouer','expeditions','astral','coffre'];
+function arenaStars(){
+ return '<span class="du-sparks" aria-hidden="true">'+Array.from({length:14},(_,i)=>
+  '<i style="left:'+((i*37+7)%96)+'%;top:'+(23+i*17%58)+'%;animation-delay:-'+i*.39+'s"></i>').join('')+'</span>';
+}
+function arenaBar(b){
+ const active=b?.status==='active';
+ return `<header class="du-bar">
+  <button data-go="${active?'duLeave':b?'arenaBack':'back'}" aria-label="${active?'Abandonner la confrontation':'Retour'}" class="du-back">‹</button>
+  <h1>${b?'<span class="arena-turn">Tour '+b.turn+'</span>':'Confrontations'}</h1>
+  ${b?'<button data-go="duGuide" class="du-help" aria-label="Guide du combat">?</button>':
+   '<button class="du-balance" data-go="sanctuary" aria-label="Sanctuaire, '+confrontationProgress.vestiges+' Vestiges">'+sanctuaryIcon()+confrontationProgress.vestiges+'</button>'}
+ </header>`;
+}
+function arenaRankPicker(enemy){
+ const tiers=[...new Set(arenaRanks.map(i=>enemies[i].difficulty))];
+ return `<label class="du-rank">${safe(enemy.difficulty)}　${enemy.power} ▾
+  <select id="arena-rank" aria-label="Choisir l’adversaire">${tiers.map(tier=>
+   '<optgroup label="'+safe(tier)+'">'+arenaRanks.filter(i=>enemies[i].difficulty===tier).map(i=>{
+    const e=enemies[i],reward=confrontationReward(confrontationProgress,confrontationId(i));
+    return '<option value="'+i+'" '+(battleRank===i?'selected':'')+'>'+e.power+' · '+safe(e.name)+' · +'+reward.total+' V'+(reward.firstVictory?'':' ✓')+'</option>';
+   }).join('')+'</optgroup>').join('')}</select>
+ </label>`;
+}
+function arenaSlot(role,i,owned){
+ const choices=owned.filter(c=>c.type===role),card=choices.find(c=>c.id===alliance[role]);
+ const label=card?role+' · '+card.name:choices.length?'Choisir un '+role:'Découvrir une carte · '+role;
+ return `<button data-go="duPick:${i}" class="du-slot du-role-${i}" aria-label="${safe(label)}" title="${safe(label)}">
+  <span class="du-inset">${card?'<img class="du-face" src="'+CARD_ART[card.id].thumbnail+'" alt="">':uiIcon(arenaRoleIcons[i],'du-emblem')}
+   <span class="du-kind">${safe(role)}</span>
+  </span>
+  <span class="du-add" aria-hidden="true">${card?'✎':choices.length?'+':'◇'}</span>
+ </button>`;
+}
+function arenaPick(i){
+ const role=allianceRoles[i];if(!role)return;
+ const cards=ownedAllianceCards().filter(c=>c.type===role);
+ if(!cards.length){
+  modal(role,'<p>Aucune carte de ce type dans ta collection. Ouvre un booster pour agrandir ton alliance.</p>'+button('Voir les boosters','duPacks'));
+  return;
+ }
+ modal(role,`<div class="du-roster">${cards.map(c=>{
+  const st=stats(c);
+  return `<button data-go="duCard:${c.id}" aria-pressed="${alliance[role]===c.id}">
+   <img loading="lazy" src="${CARD_ART[c.id].thumbnail}" alt="">
+   <span><strong>${safe(c.name)}</strong><small>${arenaIcon('eclat','Éclat')} ${st.attack}　${arenaIcon('garde','Garde')} ${st.health}　${arenaIcon('flux','Flux')} ${st.flux}</small></span>
+   <b>${alliance[role]===c.id?'✓':'+'}</b></button>`;
+ }).join('')}</div>`+(alliance[role]?button('Libérer la place','duClear:'+i,'secondary'):''));
+}
+function fillAlliance(){
+ const owned=ownedAllianceCards();
+ for(const role of allianceRoles){
+  if(alliance[role])continue;
+  const score=c=>c.attack+c.health+stats(c).flux;
+  const best=owned.filter(c=>c.type===role).sort((a,b)=>score(b)-score(a))[0];
+  if(best)alliance[role]=best.id;
+ }
+}
+function changeRank(direction){
+ if(state.tab!=='play'||state.screen!=='confrontations'||dialog.open)return;
+ battleRank=arenaRanks[(arenaRanks.indexOf(battleRank)+direction+arenaRanks.length)%arenaRanks.length];
+ render();
+}
+// Laisser le défilement vertical et le zoom à l’appareil.
+let swipeStart=null;
+stage.addEventListener('pointerdown',e=>{
+ swipeStart=e.isPrimary&&e.target.closest('.du-carousel')&&!e.target.closest('button,select,label')?[e.pointerId,e.clientX,e.clientY]:null;
+},{passive:true});
+stage.addEventListener('pointercancel',()=>{swipeStart=null});
+stage.addEventListener('pointerup',e=>{
+ if(!swipeStart||e.pointerId!==swipeStart[0])return;
+ const dx=e.clientX-swipeStart[1],dy=e.clientY-swipeStart[2];swipeStart=null;
+ if(Math.abs(dx)>Math.max(46,Math.abs(dy)*1.5))changeRank(dx<0?1:-1);
+},{passive:true});
 function renderConfrontations(){
- const owned=ownedAllianceCards(),team=selectedAlliance(),valid=team.some(c=>['Héros','Créature'].includes(c.type));
- const eligible=owned.some(c=>['Héros','Créature'].includes(c.type));
- const title=heading('Confrontations',true)+'<div class="adventure-hero arena-hero">'+confrontationArtwork(eligible?battleRank:-1)+'<h2>Compose ton alliance</h2></div>';
- if(!eligible)return title+'<div class="panel arena-empty"><strong>Une alliance reste à former</strong><p>Découvre au moins un Héros ou une Créature dans les boosters.</p></div>'+button('Découvrir les boosters','tab:packs')+'<p class="preview-note">Gagne des Vestiges en remportant des Confrontations.</p>'+sanctuaryLink();
- const slots=allianceRoles.map((role,i)=>{
-  const choices=owned.filter(c=>c.type===role),selected=choices.find(c=>c.id===alliance[role]);
-  const st=selected?stats(selected):null;
-  return '<label class="arena-slot"><span><strong>'+safe(role)+'</strong><small>'+(st?'Éclat '+st.attack+' · Garde '+st.health+' · Flux '+st.flux:'Emplacement libre')+'</small></span><select class="select" data-arena-role="'+i+'" aria-label="'+safe(role)+'"><option value="">Aucun</option>'+choices.map(c=>'<option value="'+c.id+'" '+(selected?.id===c.id?'selected':'')+'>'+safe(c.name)+'</option>').join('')+'</select></label>';
- }).join('');
- const reward=confrontationReward(confrontationProgress,confrontationId(battleRank));
- const rankOptions=[...new Set(enemies.filter((_,rank)=>isConfrontationAvailable(rank)).map(enemy=>enemy.difficulty))].map(difficulty=>{
-  const options=enemies.flatMap((enemy,index)=>enemy.difficulty!==difficulty||!isConfrontationAvailable(index)?[]:[
-   '<option value="'+index+'" '+(index===battleRank?'selected ':'')+(enemy.playable?'':'disabled')+'>'+enemy.power+' · '+safe(enemy.playable?enemy.name:'Verrouillé')+(enemy.playable?(' · +'+confrontationReward(confrontationProgress,confrontationId(index)).total+' V'+(confrontationProgress.opponents[confrontationId(index)]?.wins?' ✓':' *')):'')+'</option>'
-  ]).join('');
-  return '<optgroup label="'+safe(difficulty)+'">'+options+'</optgroup>';
- }).join('');
- return title+'<div class="arena-team">'+slots+'</div><label class="arena-rank"><span>Adversaire</span><select id="arena-rank" class="select">'+rankOptions+'</select></label>'+
- '<p class="hint arena-summary">'+(valid?team.length+' / 4 cartes · Garde '+team.reduce((s,c)=>s+c.health,0)+' · Adversaire '+enemies[battleRank].hp:'Une carte par catégorie · Héros ou Créature obligatoire')+'</p>'+
- '<button class="btn" data-go="arenaStart" '+(!valid?'disabled':'')+'>Entrer dans l’arène</button><p class="preview-note arena-reward" data-first="'+reward.firstVictory+'" data-reward="'+reward.total+'"><img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png?v=tablette-3" alt=""><strong>+'+reward.total+' Vestiges</strong><span>'+(reward.firstVictory?'1re victoire ×3':'Déjà vaincu')+'</span></p>'+sanctuaryLink();
+ const owned=ownedAllianceCards(),team=selectedAlliance(),valid=team.some(arenaFighter),eligible=owned.some(arenaFighter);
+ const enemy=enemies[battleRank],reward=confrontationReward(confrontationProgress,confrontationId(battleRank));
+ const fillable=owned.some(c=>!alliance[c.type]);
+ const hint=valid?'':eligible?'Choisis un Héros ou une Créature pour combattre.':'Découvre un Héros ou une Créature dans les boosters.';
+ const power=valid?createReleasedBattle(team,battleRank):null;
+ return `<section class="du-screen">
+  <div class="du-scene du-carousel">
+   ${confrontationArtwork(battleRank,'du-art')}${arenaStars()}${arenaBar()}${arenaRankPicker(enemy)}
+   <button class="du-prev" data-go="duRank:-1" aria-label="Adversaire précédent"><i></i></button>
+   <button class="du-next" data-go="duRank:1" aria-label="Adversaire suivant"><i></i></button>
+   <div class="du-identity">
+    <h2>${safe(enemy.name)}</h2>
+    <div class="du-strength">${arenaIcon('garde')} Garde <b>${enemy.hp}</b><em>◆</em>${arenaIcon('eclat')} Attaque <b>${enemy.attack}</b></div>
+    <div class="du-track" aria-hidden="true">${arenaRanks.map(i=>'<i class="'+(battleRank===i?'current':confrontationProgress.opponents[confrontationId(i)]?.wins?'won':'')+'"></i>').join('')}</div>
+   </div>
+  </div>
+  <div class="du-deck">
+   <div class="du-teamline"><h3>Alliance <small>${team.length}/4</small></h3>
+    ${power?`<span class="du-score">${arenaIcon('eclat','Éclat')}${power.attack}${arenaIcon('garde','Garde')}${power.maxHealth}${arenaIcon('flux','Flux')}${power.spell}</span>`:''}
+    ${fillable&&eligible?'<button data-go="duAuto" aria-label="Compléter automatiquement l’alliance">✦ Auto</button>':team.length?'<button data-go="duReset">Retirer tout</button>':'<button data-go="duGuide">Guide　?</button>'}
+   </div>
+   <div class="du-slots">${allianceRoles.map((role,i)=>arenaSlot(role,i,owned)).join('')}</div>
+   ${hint?'<p class="du-hint">'+hint+'</p>':''}
+   <div class="du-loot arena-reward" data-first="${reward.firstVictory}" data-reward="${reward.total}">${sanctuaryIcon()} <strong>+${reward.total} Vestiges</strong><span>${reward.firstVictory?'1re victoire ×3':'Déjà vaincu ✓'}</span></div>
+   <div class="du-launch">
+    <button class="du-shrine" data-go="sanctuary">${uiIcon('astral')}Sanctuaire</button>
+    ${eligible?`<button class="du-gold" data-go="arenaStart" ${valid?'':'disabled'}>${uiIcon('jouer')} Combattre</button>`:'<button class="du-gold" data-go="tab:packs">'+uiIcon('boosters')+' Voir les boosters</button>'}
+   </div>
+  </div>
+ </section>`;
 }
 function archiveRate(rate){return rate===null?'—':rate+' %';}
 function renderArchiveOverview(){
@@ -1056,12 +1146,15 @@ function arenaTurn(action){
  if(state.screen!=='arenaBattle'||!arenaBattle)return;
  const before=arenaBattle.status,previousVestiges=confrontationProgress.vestiges;
  const next=playTurn(arenaBattle,action);
+ if(next===arenaBattle)return;
+ const damage=arenaBattle.enemyHp-next.enemyHp,incoming=arenaBattle.hp-next.hp;
  const id=confrontationId(battleRank);
  const reward=before==='active'&&next.status==='win'?confrontationReward(confrontationProgress,id):null;
  const progress=recordConfrontationResult(confrontationProgress,id,before,next.status,reward?{turns:arenaBattle.turn,hp:next.hp,maxHealth:next.maxHealth}:undefined);
  confrontationProgress=progress;
  arenaBattle=reward?{...next,vestigesReward:progress.vestiges-previousVestiges,vestigesBonus:Math.min(reward.bonus,progress.vestiges-previousVestiges),firstVictory:reward.firstVictory}:next;
  render();
+ showArenaImpact(action,damage,incoming);
 }
 function arenaSymbol(kind){
  const paths={attaque:'M4 20 17 7m-2-3 5 5 1-6-6 1M3 15l6 6M2 22l4-4',charge:'m13 2-9 12h7l-1 8 10-13h-7z',garde:'M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z',siphon:'M12 3v18m-5-5 5 5 5-5M4 8h16',riposte:'M19 11a7 7 0 1 0-7 8m2-13 5 5 3-5',spell:'m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z',breach:'m13 2-7 10h6l-2 10 8-13h-6z'};
@@ -1082,22 +1175,72 @@ function renderArenaBattle(){
  const protection=shield?'<span class="arena-protection">'+arenaSymbol(shield==='attack'?'garde':'spell')+'<span>'+safe('Protection '+(shield==='attack'?'physique':'magique')+(b.breach?' ignorée':' · −50 %'))+'</span></span>':'';
  const breach=b.breach?'<span class="arena-breach">'+arenaSymbol('breach')+'<span>Brèche · +50 % dégâts</span></span>':'';
  const statuses=[phaseLabel?'<span class="arena-phase-label">'+safe(phaseLabel)+'</span>':'',protection,breach].filter(Boolean).join('');
- const actions=[['attack','Éclat'],['spell','Flux'],['guard','Garde']].map(([id,label])=>{
+ const actions=(active?[['attack','Éclat'],['spell','Flux'],['guard','Garde']]:[]).map(([id,label])=>{
   if(id==='spell'&&b.energy<2)return [id,label,'Nécessite 2 Flux',''];
   const outcome=turnOutcome(b,id),lethal=outcome.damage>=b.enemyHp;
-  const detail=id==='guard'?outcome.incoming+' subis · '+outcome.energy+' Flux':outcome.damage+' infligés · '+outcome.incoming+' subis · '+outcome.energy+' Flux';
+  const received=outcome.incoming+(outcome.incoming===1?' subi':' subis');
+  const detail=id==='guard'?received+' · '+outcome.energy+' Flux':outcome.damage+(outcome.damage===1?' infligé':' infligés')+' · '+received+' · '+outcome.energy+' Flux';
   const notice=lethal?'Victoire':outcome.incoming>=b.hp?'Défaite':[
    outcome.nextBreach?'Brèche':'',outcome.changesPhase?outcome.nextPhase+' : '+moveNames[outcome.nextIntent]:outcome.changesShield?'Protection modifiée':''
   ].filter(Boolean).join(' · ');
   return [id,label,detail,notice];
  });
  const phaseTicks=b.enemy.phases.slice(1).map(p=>p.at);
- return heading('Confrontations',true)+'<div class="adventure-hero arena-battle-hero">'+confrontationArtwork(battleRank)+'<h2>'+safe(b.enemy.difficulty+' '+b.enemy.power+' · '+b.enemy.name)+'</h2></div>'+
- '<div class="panel arena-field" data-status="'+b.status+'"><div class="arena-turn"><strong>'+(active?'Tour '+b.turn:b.status==='win'?'Victoire !':'Défaite')+'</strong><span>Flux : '+b.energy+' / 5</span></div>'+
- arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp,phaseTicks)+arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)+(active?'<div class="arena-intent" data-intent="'+move+'"><span>'+arenaSymbol(move)+'<strong>'+safe(moveNames[move])+'</strong> · '+safe(moveHint)+'</span>'+(forecast?'<small>'+safe(forecast)+'</small>':'')+'</div>'+(statuses?'<div class="arena-statuses">'+statuses+'</div>':''):'')+'</div>'+
- '<p class="rune-play-status arena-log" role="status">'+safe(b.log)+'</p>'+
- (active?'<div class="arena-actions">'+actions.map(([id,label,detail,notice])=>'<button class="secondary" data-go="arenaTurn:'+id+'" '+(id==='spell'&&b.energy<2?'disabled':'')+'><strong>'+label+'</strong><small>'+safe(detail)+'</small>'+(notice?'<small class="arena-action-notice">'+safe(notice)+'</small>':'')+'</button>').join('')+'</div>'+button('Abandonner la confrontation','arenaBack','secondary'):button('Recomposer mon alliance','arenaBack'))+
- (b.status==='win'?'<p class="preview-note arena-reward arena-reward-win" data-reward="'+(b.vestigesReward??0)+'"><img class="vestige-small" src="./assets/ui-v2/hd/icons/vestige.png?v=tablette-3" alt=""><strong>+'+(b.vestigesReward??0)+' Vestiges</strong><span>'+(b.firstVictory?'1re victoire · bonus +'+(b.vestigesBonus??0):'Solde : '+confrontationProgress.vestiges)+'</span></p>':'<p class="preview-note">'+(b.status==='loss'?'Aucun Vestige · aucune perte de carte.':'Vestiges en cas de victoire · aucune perte de carte.')+'</p>');
+ const won=b.status==='win',team=selectedAlliance();
+ const cuts=Array.from({length:5},(_,i)=>'<i class="'+(i<b.energy?'lit':'')+'"></i>').join('');
+ const commands=actions.map(([id,label,detail,notice],i)=>{
+  const disabled=id==='spell'&&b.energy<2;
+  return `<button class="du-command du-cmd-${id}" data-go="arenaTurn:${id}" ${disabled?'disabled':''}>
+   ${arenaIcon(['eclat','flux','garde'][i])}<strong>${label}</strong>
+   <small>${safe(detail).replace(' · ','<br>')}</small>
+   ${notice?'<small class="arena-action-notice">'+safe(notice)+'</small>':''}
+  </button>`;
+ }).join('');
+ const outcome=won?`<div class="du-loot arena-reward arena-reward-win" data-reward="${b.vestigesReward??0}">${sanctuaryIcon()}<strong>+${b.vestigesReward??0} Vestiges</strong><span>${b.firstVictory?'Bonus +'+b.vestigesBonus:'Solde '+confrontationProgress.vestiges}</span></div>`:'<p class="du-hint">Aucun Vestige · aucune perte de carte</p>';
+ return `<section class="du-screen du-combat arena-field" data-status="${b.status}">
+  <div class="du-scene">
+   ${confrontationArtwork(battleRank,'du-art')}${arenaStars()}${arenaBar(b)}
+   <div class="du-enemy"><h2>${safe(b.enemy.name)}</h2>${arenaMeter('Garde adverse',b.enemyHp,b.enemy.hp,phaseTicks)}</div>
+   ${active?`<div class="du-intention">
+    <div class="du-intent" data-intent="${move}">${arenaSymbol(move)} <strong>${safe(moveNames[move])}</strong> · ${safe(moveHint)}</div>
+    ${forecast?'<small>'+safe(forecast)+'</small>':''}
+    ${statuses?'<div class="arena-statuses">'+statuses+'</div>':''}
+   </div>`:`<div class="du-end"><span>◆　${safe(b.enemy.difficulty)}　${b.enemy.power}　◆</span><strong>${won?'Victoire':'Défaite'}</strong></div>`}
+  </div>
+  <div class="du-deck">
+   <div class="du-party">
+    <div class="du-faces">${team.map(c=>'<img alt="'+safe(c.name)+'" src="'+CARD_ART[c.id].thumbnail+'">').join('')}</div>
+    <div class="du-energy">Flux <span aria-hidden="true">${cuts}</span> ${b.energy}/5</div>
+   </div>
+   ${arenaMeter('Garde de l’alliance',b.hp,b.maxHealth)}
+   <p class="du-log arena-log rune-play-status" role="status">${safe(b.log)}</p>
+   ${active?'<div class="arena-actions">'+commands+'</div>':outcome+
+    '<button class="du-gold" data-go="arenaBack">Recomposer mon alliance</button>'}
+  </div>
+ </section>`;
+}
+// Les effets sont déclenchés par le résultat réel, sans minuterie sur les tours.
+function showArenaImpact(action,damage,incoming){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const scene=stage.querySelector('.du-scene');if(!scene)return;
+ // La jauge se vide immédiatement. Un éclat bref montre la portion perdue.
+ for(const [meter,loss] of [['.du-enemy',damage],['.du-deck',incoming]]){
+  if(!loss)continue;
+  const bar=stage.querySelector(meter+' .arena-progress');
+  const max=Number(bar.getAttribute('aria-valuemax'));
+  const tail=document.createElement('span');
+  tail.className='du-trail';
+  tail.style.left=Number(bar.getAttribute('aria-valuenow'))*100/max+'%';
+  tail.style.width=loss*100/max+'%';
+  bar.append(tail);
+ }
+ const impact=document.createElement('div');
+ impact.setAttribute('aria-hidden','true');
+ impact.className='du-impact du-fx-'+action;
+ impact.innerHTML='<i></i><b>'+(damage?'−'+damage:action==='guard'?'Garde':'Bloqué')+'</b>';
+ scene.append(impact);
+ impact.addEventListener('animationend',e=>{if(e.target===impact)impact.remove()});
+ if(incoming)stage.querySelector('.du-party')?.classList.add('du-hit');
 }
 function modal(title,body){dialog.classList.remove('reveal-dialog','art-dialog','reveal-detail-dialog');if(dialog.open)dialog.close();$('#modal-content').innerHTML='<h2 id="modal-title">'+safe(title)+'</h2>'+body;dialog.showModal();dialog.scrollTop=0}
 function preview(title){modal(title,'<p>Interface en construction. Le moteur de jeu de cette section n’est pas encore raccordé.</p>'+button('Retour','close'))}
@@ -1277,7 +1420,6 @@ document.addEventListener('change',e=>{
  if(e.target.id==='backup-file'){const file=e.target.files?.[0];e.target.value='';prepareBackup(file);return;}
  if(e.target.id==='aetheric-card'&&state.screen==='sanctuary'&&sanctuaryTab==='astral'){aethericSelected=Number(e.target.value);render();return;}
  if(e.target.id==='collection-finish'){collectionFinish=e.target.value==='all'||FINISH_KEYS.includes(e.target.value)?e.target.value:'all';state.page=0;render()}
- if(state.screen==='confrontations'&&e.target.matches('[data-arena-role]')){const role=allianceRoles[Number(e.target.dataset.arenaRole)],id=Number(e.target.value);if(role){if(ownedAllianceCards().some(c=>c.id===id&&c.type===role))alliance[role]=id;else delete alliance[role];render()}}
  if(state.screen==='confrontations'&&e.target.id==='arena-rank'){const rank=Number(e.target.value);if(isConfrontationAvailable(rank)){battleRank=rank;render()}}
  if(e.target.id==='group'){state.group=e.target.value;state.page=0;render()}
  if(e.target.id==='achievement-filter'&&(e.target.value==='all'||Object.hasOwn(achievementGroups,e.target.value))){achievementFilter=e.target.value;achievementPage=0;render()}
@@ -1369,9 +1511,27 @@ if(a==='alchemyValue'){selectAlchemyIngredient(Number(v));return}
 if(a==='alchemyMix'){mixAlchemy();return}
 if(a==='alchemyGrimoire'){grimoirePage=0;showAlchemyGrimoire();return}
 if(a==='alchemyGrimoirePage'){grimoirePage+=Number(v);showAlchemyGrimoire();return}
+if(a==='duGuide'){
+ modal('Confrontations','<p>Choisis un Héros ou une Créature. Chaque rôle accueille une carte. Auto complète les places libres en privilégiant la somme des trois statistiques.</p><p><strong>Éclat</strong> attaque et génère 1 Flux. <strong>Flux</strong> dépense 2 cristaux pour lancer un sort. <strong>Garde</strong> réduit les dégâts reçus et génère 2 Flux.</p><p>Lis l’intention adverse et les prévisions des trois actions. Une victoire rapporte des Vestiges à dépenser au Sanctuaire.</p>'+button('Compris','close'));return;
+}
+if(a==='duLeave'&&state.screen==='arenaBattle'){
+ modal('Quitter le combat ?', '<p>Cette confrontation prendra fin sans récompense.</p>'+button('Continuer','close')+button('Abandonner','arenaBack','secondary'));return;
+}
+if(a==='duRank'){changeRank(Number(v));return}
+if(state.screen==='confrontations'&&state.tab==='play'){
+ if(a==='duPick'){arenaPick(Number(v));return}
+ if(a==='duAuto'){fillAlliance();render();return}
+ if(a==='duReset'){alliance={};render();return}
+ if(a==='duClear'){delete alliance[allianceRoles[Number(v)]];dialog.close();render();return}
+ if(a==='duCard'){
+  const card=ownedAllianceCards().find(c=>c.id===Number(v));
+  if(card){alliance[card.type]=card.id;dialog.close();render()}return;
+ }
+ if(a==='duPacks'){dialog.close();state.screen='home';state.tab='packs';render();return}
+}
 if(a==='arenaStart'){startArena();return}
 if(a==='arenaTurn'){arenaTurn(v);return}
-if(a==='arenaBack'){if(state.screen==='arenaBattle'){arenaBattle=null;state.screen='confrontations';render()}return}
+if(a==='arenaBack'){if(state.screen==='arenaBattle'){if(dialog.open)dialog.close();arenaBattle=null;state.screen='confrontations';render()}return}
 if(a==='preview'){preview('Moteur à raccorder');return}
 if(a==='packSeason'){changePackSeason(Number(v));return}
 if(a==='pack'){const available=availablePackIndexes(),i=available.indexOf(state.pack),delta=Number(v);if(i>=0&&(delta===-1||delta===1)){state.pack=available[(i+delta+available.length)%available.length];render()}return}

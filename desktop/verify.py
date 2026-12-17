@@ -87,6 +87,43 @@ with sync_playwright() as pw:
         click('backupOpen')
         with page.expect_download() as save:click('backupExport')
         assert save.value.suggested_filename.endswith('.json')
+        # Le bac à sable fournit toutes les cartes dans ce profil local isolé.
+        page.goto('http://127.0.0.1:%s/?sandbox=1'%server.server_port)
+        click('enter')
+        click('confrontations')
+        screen('confrontations')
+        assert page.locator('#arena-rank option').count()==10
+        assert page.locator('[data-go="arenaStart"]').is_disabled()
+        click('duRank:-1')
+        assert page.locator('#arena-rank').input_value()=='9'
+        click('duPick:0')
+        click('duCard:1')
+        click('arenaStart')
+        screen('arenaBattle')
+        click('duLeave')
+        click('close')
+        click('arenaTurn:attack')
+        assert page.locator('.arena-field').get_attribute('data-status')=='loss'
+        click('arenaBack')
+        click('duAuto')
+        assert page.locator('.du-face').count()==4
+        assert 'Veilleuse' in page.locator('.du-role-0').get_attribute('aria-label')
+        page.select_option('#arena-rank','0')
+        reward=int(page.locator('.arena-reward').get_attribute('data-reward'))
+        before=int(page.locator('#vestiges').text_content())
+        click('arenaStart')
+        click('arenaTurn:guard')
+        assert 'Tour 2' in page.inner_text('.arena-turn')
+        click('arenaTurn:spell')
+        assert page.locator('.arena-field').get_attribute('data-status')=='win'
+        assert int(page.locator('#vestiges').text_content())==before+reward
+        assert page.evaluate('document.querySelector("#stage").scrollHeight<=document.querySelector("#stage").clientHeight+1')
+        page.locator('.du-gold').click()
+        assert page.locator('.arena-reward').get_attribute('data-first')=='false'
+        click('duReset')
+        assert page.locator('[data-go="arenaStart"]').is_disabled()
+        click('sanctuary')
+        screen('sanctuary')
         assert not errors,errors[:5]
         print(width,height,'OK',flush=True)
         page.close()
